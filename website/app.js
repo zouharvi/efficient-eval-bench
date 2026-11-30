@@ -1,6 +1,6 @@
 (async () => {
   "use strict";
-  const { metrics, lowerIsBetter, averageScenarios } = BenchmarkView;
+  const { metrics, lowerIsBetter, averageScenarios, scoreColor } = BenchmarkView;
   const resultsSection = document.getElementById("results");
   const controls = document.querySelectorAll(".controls select, [data-sort]");
   resultsSection.setAttribute("aria-busy", "true");
@@ -92,6 +92,7 @@
       const cell = document.createElement("td");
       const value = numericValue(method, key);
       if (key === sortKey) cell.classList.add("sorted-cell");
+      cell.style.backgroundColor = scoreColor(key, value);
       cell.textContent = format(value);
       cell.title = `${metricNames[key]}: ${Number.isFinite(value) ? value : "not available"}`;
       if (scenario.value === "all") {

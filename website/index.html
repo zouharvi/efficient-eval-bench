@@ -19,8 +19,9 @@
     <header class="masthead">
       <h1 id="page-title">Efficient Eval Bench</h1>
       <nav aria-label="Main navigation">
+        <a href="index.html" aria-current="page">Results</a>
+        <a href="visualizations.html">Visualizations</a>
         <a href="https://github.com/zouharvi/efficient-eval-bench">GitHub</a>
-        <a class="download-link" href="../computed/01-results_all.toml" download="efficient-eval-bench-results.toml">Download results <span class="file-type">TOML</span></a>
       </nav>
     </header>
     <main>
@@ -34,6 +35,10 @@
                 <option value="base">Loading scenarios…</option>
               </select>
             </div>
+          </div>
+          <div class="score-legend" title="Fixed appendix scales: item MAE 0–0.5; benchmark MAE 0–0.05; both ranking correlations 0.8–1. Values outside these ranges use the endpoint color. Colors represent absolute scores, not comparison with random.">
+            <span>Absolute score · appendix scale</span>
+            <span class="score-legend-scale">Better <span class="score-gradient" aria-hidden="true"></span> Worse</span>
           </div>
         </div>
         <div class="table-scroll" tabindex="0" role="region" aria-label="Benchmark results. Scroll horizontally on small screens.">
@@ -51,6 +56,7 @@
             <tbody id="result-rows"></tbody>
           </table>
         </div>
+        <p><a class="download-link" href="../computed/01-results_all.toml" download="efficient-eval-bench-results.toml">Download results <span class="file-type">TOML</span></a></p>
         <p id="result-status" class="sr-only" role="status" aria-live="polite">Loading results…</p>
         <noscript><p>Enable JavaScript to explore results, or download the TOML using the link above.</p></noscript>
       </section>

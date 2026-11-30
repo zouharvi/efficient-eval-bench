@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compare efficient evaluation methods with random sampling across four objectives and every benchmark scenario.">
+  <meta name="theme-color" content="#ffffff">
+  <title>Visualizations · Efficient Eval Bench</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="visualizations.css">
+  <script src="scenarios.js" defer></script>
+  <script src="results-parser.js" defer></script>
+  <script src="results-view.js" defer></script>
+  <script src="visualizations.js" defer></script>
+</head>
+<body class="visualizations-page">
+  <a class="skip-link" href="#visualizations">Skip to visualizations</a>
+  <div class="page">
+    <header class="masthead">
+      <a class="site-title" href="index.html">Efficient Eval Bench</a>
+      <nav aria-label="Main navigation">
+        <a href="index.html">Results</a>
+        <a href="visualizations.html" aria-current="page">Visualizations</a>
+        <a href="https://github.com/zouharvi/efficient-eval-bench">GitHub</a>
+      </nav>
+    </header>
+    <main id="visualizations" aria-labelledby="page-title">
+      <h1 id="page-title" class="sr-only">Visualizations</h1>
+      <div class="outcome-legend" aria-label="Histogram colors">
+        <span><i class="swatch worse" aria-hidden="true"></i>Worse than random</span>
+        <span><i class="swatch better" aria-hidden="true"></i>Better than random</span>
+      </div>
+      <p id="load-error" role="alert" hidden></p>
+      <div class="controls visualization-controls">
+        <div class="scenario-control">
+          <label for="scenario-group">Scenario group</label>
+          <div class="select-wrap"><select id="scenario-group" disabled><option value="all">All scenarios</option></select></div>
+        </div>
+        <div class="scenario-control">
+          <label for="objective">Objective</label>
+          <div class="select-wrap">
+            <select id="objective" disabled>
+              <option value="all">All four objectives</option>
+              <option value="mae_item">Item-level Score Estimation</option>
+              <option value="mae_model">Benchmark-level Score Estimation</option>
+              <option value="corr_tau">Global Model Ranking</option>
+              <option value="corr_wtau">Top-Weighted Model Ranking</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <p id="visualization-status" class="sr-only" role="status" aria-live="polite">Loading visualizations…</p>
+      <div id="scenario-visualizations"></div>
+      <noscript><p>Enable JavaScript to view visualizations, or <a href="../computed/01-results_all.toml" download>download the results TOML</a>.</p></noscript>
+    </main>
+  </div>
+</body>
+</html>

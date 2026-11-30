@@ -1,6 +1,8 @@
 # Efficient Eval Bench website
 
-A single page for exploring the benchmark results.
+A static website for exploring benchmark scores for Efficient Eval Bench.
+
+## Local preview
 
 To preview it, run this from the repository root:
 
@@ -8,18 +10,19 @@ To preview it, run this from the repository root:
 python3 -m http.server 8000
 ```
 
-Open http://localhost:8000/website/.
+Open [http://localhost:8000/website/](http://localhost:8000/website/).
 
-The page loads `computed/01-results_all.toml` directly. After updating the results,
-reload the page to see the changes.
+The site loads `computed/01-results_all.toml` directly. 
 
 ## Editing
 
 - `index.html`: page text and layout
 - `style.css`: colours, fonts, and spacing
 - `app.js`: loading, sorting, and scenario selection
+- `results-view.js`: scenario averaging, appendix color scales, comparisons, and histogram bins
 - `scenarios.js`: scenario names and descriptions
 - `results-parser.js`: reads the results TOML
+- `visualizations.html`, `visualizations.css`, `visualizations.js`: chart layout and interactions
 
 Keep scenario descriptions in sync with `efficient_eval_bench/data/__init__.py`.
 
@@ -30,19 +33,14 @@ directory structure as the repository.
 
 ## Table behaviour
 
-All methods are displayed; random sampling stays in the sorted table and is
-marked with bold text and borders. Cells have no colour shading.
-The page keeps only the title, controls, and table.
+All methods are displayed. Select a column heading to sort; Random (uniform)
+stays in the sorted table and is marked with bold text and borders.
 
-The base scenario is selected by default. “All scenarios averaged” is an option
-that takes an unweighted arithmetic mean of the finite
-reported values for each method and metric. Each named scenario contributes once,
-including `base` and `16 models`. Missing values are excluded; score tooltips show
-coverage. The download remains the original, unmodified results TOML.
+The base scenario is selected by default. “All scenarios averaged” takes an
+unweighted arithmetic mean of finite reported values for each method and metric.
 
-`results-view.js` contains the scenario averaging calculations.
-Run its regression checks with:
 
-```sh
-node --require ./website/results-view.js website/tests/results-view.test.js
-```
+## Visualizations
+
+Each scenario has four objective histograms, arranged in one row  Scenario-group and objective
+filters can be used for viewing. Each finite non-baseline method contributes one observation per scenario and objective.

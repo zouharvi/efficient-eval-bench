@@ -1,0 +1,46 @@
+/* Chart-page styles are loaded only by visualizations.html. */
+.visualizations-page .site-title { font-family: "Iowan Old Style", Georgia, serif; font-size: 1.85rem; letter-spacing: -.025em; line-height: 1.2; text-decoration: none; }
+.outcome-legend { display: flex; flex-wrap: wrap; gap: 12px 24px; padding: 24px 0; font-size: .875rem; }
+.outcome-legend > span { display: inline-flex; align-items: center; gap: 8px; }
+.swatch { display: inline-block; width: 14px; height: 14px; border: 1px solid #0002; border-radius: 2px; }
+.swatch.worse { background: #ffcfc7; }
+.swatch.better { background: #b4dc9b; }
+.visualizations-page summary { cursor: pointer; color: var(--accent); }
+.visualizations-page summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.visualization-controls { border-top: 1px solid var(--line); padding-top: 24px; margin-bottom: 14px; }
+.scenario-section { border-top: 1px solid var(--line); padding: 20px 0 26px; }
+.scenario-heading { margin-bottom: 14px; }
+.scenario-heading h2 { margin: 0; font-family: "Iowan Old Style", Georgia, serif; font-weight: 400; font-size: 1.65rem; }
+.visualization-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.visualization-card { margin: 0; padding: 12px 10px; border: 1px solid var(--line); border-radius: 5px; min-width: 0; }
+.visualization-card figcaption { min-height: 96px; }
+.visualization-card h3 { font-size: .875rem; line-height: 1.4; min-height: 2.8em; margin: 0 0 4px; font-weight: 600; }
+.visualization-subtitle { font-size: .8125rem; line-height: 1.4; color: var(--muted); margin: 0 0 10px; }
+.visualization-chart { width: 100%; height: auto; display: block; overflow: visible; font-variant-numeric: tabular-nums; }
+.visualization-chart text { font-family: inherit; fill: var(--muted); font-size: 14px; }
+.visualization-chart .bar-worse { fill: #ffcfc7; stroke: #bc7166; }
+.visualization-chart .bar-better { fill: #b4dc9b; stroke: #739251; }
+.visualization-chart .bar-worse:hover, .visualization-chart .bar-better:hover { stroke: var(--ink); stroke-width: 2; }
+.visualization-chart .grid-line { stroke: #e6eae7; }
+.visualization-chart .zero-line { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.visualization-chart .axis-line { stroke: #aebbb1; }
+.outcome-counts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; font-size: .875rem; line-height: 1.4; }
+.outcome-counts > span { display: inline-flex; align-items: center; gap: 5px; padding: 3px 7px; background: #f7f9f7; border-radius: 3px; }
+.outcome-counts .count-worse { background: #fff0ed; }
+.outcome-counts .count-better { background: #edf5e6; }
+.outcome-counts strong { font-size: inherit; font-weight: 600; }
+.method-breakdown { margin-top: 8px; font-size: .875rem; }
+.method-breakdown h4 { margin: 16px 0 6px; font-size: .875rem; }
+.method-breakdown ul { margin: 0; padding-left: 20px; }
+.method-breakdown li { margin: 5px 0; overflow-wrap: anywhere; }
+.chart-empty { min-height: 190px; display: grid; place-items: center; color: var(--muted); }
+@media (max-width: 1099px) {
+  .visualization-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .visualization-grid { grid-template-columns: 1fr; }
+  .visualization-card figcaption { min-height: 0; }
+  .visualization-card h3 { min-height: 0; }
+  .scenario-heading h2 { font-size: 1.4rem; }
+  .visualizations-page .site-title { font-size: 1.65rem; }
+}

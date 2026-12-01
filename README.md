@@ -10,7 +10,7 @@
 ## Repository
 
 First install this repository locally with `pip install -e .`.
-The `efficient_eval_really/methods` includes all the methods with unified callable signature that is run on all the setups in `efficient_eval_really/data` when running
+The `efficient_eval_bench/methods` includes all the methods with unified callable signature that is run on all the setups in `efficient_eval_bench/data` when running
 ```bash
 python scripts/01-run_all.py
 ```

@@ -1,6 +1,6 @@
 import numpy as np
 
-from efficient_eval_bench.methods import Budgets, Data, ModelScoresAtBudget
+from efficient_eval_bench.methods import Budgets, Data, ModelScoresAtBudget, subset_scores
 from efficient_eval_bench.methods.tiny_benchmarks import _binarize
 
 
@@ -173,7 +173,7 @@ def _fisher_select(
             results.append({m: [item["scores"][m] for item in data] for m in models})
             continue
         selected = order[:k].tolist()
-        results.append({m: [data[i]["scores"][m] for i in selected] for m in models})
+        results.append({m: subset_scores(data, m, selected) for m in models})
     return results
 
 

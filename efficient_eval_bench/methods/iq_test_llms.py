@@ -62,6 +62,16 @@ def iq_test_llms_budgets(
             continue
 
         coreset = selected[:k]
-        results.append({m: [float(data[idx]["scores"][m]) for idx in coreset] for m in models})
+        item_means = S.mean(axis=1)
+        model_scores = {}
+        for m in models:
+            y = np.array([data[idx]["scores"][m] for idx in coreset], dtype=float)
+            # fit y - mu = c + F theta on the coreset (c absorbs the metric-vs-score offset), predict all items
+            F = np.column_stack([np.ones(n_items), transformed])
+            coef = np.linalg.lstsq(F[coreset], y - item_means[coreset], rcond=None)[0]
+            pred = item_means + F @ coef
+            pred[coreset] = y
+            model_scores[m] = pred.tolist()
+        results.append(model_scores)
 
     return results

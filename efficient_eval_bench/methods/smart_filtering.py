@@ -1,7 +1,7 @@
 import numpy as np
 from sklearn.metrics.pairwise import cosine_similarity
 
-from efficient_eval_bench.methods import Budgets, Data, ModelScoresAtBudget
+from efficient_eval_bench.methods import Budgets, Data, ModelScoresAtBudget, subset_scores
 
 
 def smart_filtering_budgets(
@@ -72,6 +72,6 @@ def smart_filtering_budgets(
             continue
 
         coreset = kept_indices[:k]
-        results.append({m: [float(data[idx]["scores"][m]) for idx in coreset] for m in models})
+        results.append({m: subset_scores(data, m, coreset) for m in models})
 
     return results

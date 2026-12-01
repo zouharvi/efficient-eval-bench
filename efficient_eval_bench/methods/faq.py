@@ -1,7 +1,7 @@
 import numpy as np
 import scipy.special
 
-from efficient_eval_bench.methods import Budgets, Data, ModelScoresAtBudget
+from efficient_eval_bench.methods import Budgets, Data, ModelScoresAtBudget, subset_scores
 
 
 def faq_budgets(
@@ -43,6 +43,7 @@ def faq_budgets(
     cov_u = np.cov(U, rowvar=False) if n_models > 1 else np.eye(k)
     cov_u = np.atleast_2d(cov_u) + 0.1 * np.eye(k)
 
+    rng = np.random.default_rng(seed)
     results_map = {}
     sorted_budgets = sorted(set(budgets))
 
@@ -57,8 +58,8 @@ def faq_budgets(
             u = u_prior.copy()
             cov = cov_u.copy()
 
-            administered: list[int] = []
-            available = set(range(n_items))
+            aipw_terms: list[float] = []
+            sampled: list[int] = []
 
             for t in range(n_b):
                 logits = V @ u
@@ -82,14 +83,12 @@ def faq_budgets(
                 sum_h = max(1e-12, float(np.sum(h_cat)))
                 q_t = (tau_mix / n_items) + (1.0 - tau_mix) * (h_cat / sum_h)
 
-                cand_list = list(available)
-                q_cand = q_t[cand_list]
-                best_item = cand_list[int(np.argmax(q_cand))]
-
-                administered.append(best_item)
-                available.remove(best_item)
+                q_t = q_t / q_t.sum()
+                best_item = int(rng.choice(n_items, p=q_t))
 
                 z_obs = float(data[best_item]["scores"][m])
+                sampled.append(best_item)
+                aipw_terms.append(float(np.mean(p_hat)) + (z_obs - p_hat[best_item]) / (n_items * q_t[best_item]))
                 p_obs = p_hat[best_item]
                 w_obs = var_hat[best_item]
                 v_item = V[best_item]
@@ -100,7 +99,8 @@ def faq_budgets(
                 cov = cov - (w_obs / max(1e-12, denom)) * np.outer(c_vec, c_vec)
                 u = u + cov @ (v_item * (z_obs - p_obs))
 
-            model_scores[m] = [data[i]["scores"][m] for i in administered]
+            # sampled with replacement, so items can repeat
+            model_scores[m] = subset_scores(data, m, sampled, estimate=np.mean(aipw_terms))
 
         results_map[budget] = model_scores
 

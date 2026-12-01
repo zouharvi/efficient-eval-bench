@@ -8,7 +8,7 @@ from sklearn.kernel_ridge import KernelRidge
 from sklearn.linear_model import RidgeCV
 from sklearn.model_selection import GridSearchCV, LeaveOneOut
 
-from efficient_eval_bench.methods import Budgets, Data, ModelScoresAtBudget
+from efficient_eval_bench.methods import Budgets, Data, ModelScoresAtBudget, subset_scores
 
 Method = Literal["mid", "miq", "relevance"]
 Regressor = Literal["ridge", "kernel_ridge"] | None
@@ -406,7 +406,7 @@ def feature_selection_regression_budgets(
     data: Data,
     budgets: Budgets,
     method: Method = "miq",
-    regressor: Regressor = None,
+    regressor: Regressor = "kernel_ridge",
     binary_mi_k: int = 5,
     continuous_mi_k: int = 8,
     kernel_degree: int = 2,
@@ -449,12 +449,10 @@ def feature_selection_regression_budgets(
     for coreset_size in coreset_sizes:
         coreset = full_coreset[:coreset_size]
         if regressor is None:
-            results.append({model: [float(true_scores[model_i, item_i]) for item_i in coreset] for model_i, model in enumerate(models)})
+            results.append({model: subset_scores(data, model, coreset) for model in models})
         else:
-            X = true_scores[:, coreset]
-            y = metric_scores.mean(-1)
-            predictor.fit_regressor(X, y)
-            predictions = predictor.predict(X)
-            results.append({model: [float(prediction)] for model, prediction in zip(models, predictions)})
+            predictor.fit_regressor(metric_scores[:, coreset], metric_scores.mean(-1))
+            predictions = predictor.predict(true_scores[:, coreset])
+            results.append({model: subset_scores(data, model, coreset, estimate=prediction) for model, prediction in zip(models, predictions)})
 
     return results

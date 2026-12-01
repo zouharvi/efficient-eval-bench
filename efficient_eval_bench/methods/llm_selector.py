@@ -1,6 +1,6 @@
 import numpy as np
 
-from efficient_eval_bench.methods import Budgets, Data, ModelScoresAtBudget
+from efficient_eval_bench.methods import Budgets, Data, ModelScoresAtBudget, subset_scores
 
 
 def llm_selector_budgets(
@@ -67,7 +67,7 @@ def llm_selector_budgets(
             available.remove(picked_item)
             current_cost += float(costs[picked_item] * n_models)
 
-        results_map[b] = {m: [data[i]["scores"][m] for i in selected_items] for m in models}
+        results_map[b] = {m: subset_scores(data, m, selected_items) for m in models}
 
     return [results_map[b] for b in budgets]
 
@@ -135,6 +135,6 @@ def select_llm_budgets(
             available.remove(picked_item)
             current_cost += float(costs[picked_item] * n_models)
 
-        results_map[b] = {m: [data[i]["scores"][m] for i in selected_items] for m in models}
+        results_map[b] = {m: subset_scores(data, m, selected_items) for m in models}
 
     return [results_map[b] for b in budgets]

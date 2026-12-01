@@ -2,7 +2,7 @@ import random
 import statistics
 from collections.abc import Callable
 
-from efficient_eval_bench.methods import Budgets, Data, ModelScoresAtBudget
+from efficient_eval_bench.methods import Budgets, Data, ModelScoresAtBudget, subset_scores
 
 
 def weighted_sampling_with_priors(data: Data, budgets: Budgets, gamma: float = 0.95, coldstart=5, seed=0, **kwargs) -> ModelScoresAtBudget:
@@ -85,7 +85,8 @@ def weighted_sampling_with_priors(data: Data, budgets: Budgets, gamma: float = 0
             if added == 0:
                 break
 
-        results_map[b] = {models[i]: list(model_scores[i]) for i in range(n_models)}
+        # each model's items are a prefix of the data order
+        results_map[b] = {models[i]: subset_scores(data, models[i], range(counts[i])) for i in range(n_models)}
 
     return [results_map[b] for b in budgets]
 
@@ -199,6 +200,7 @@ def weighted_sampling_with_priors_corrected(
             if added == 0:
                 break
 
-        results_map[b] = {models[i]: list(model_scores[i]) for i in range(n_models)}
+        # each model's items are a prefix of the data order
+        results_map[b] = {models[i]: subset_scores(data, models[i], range(counts[i])) for i in range(n_models)}
 
     return [results_map[b] for b in budgets]

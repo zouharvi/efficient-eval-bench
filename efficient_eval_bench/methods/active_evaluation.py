@@ -1,6 +1,6 @@
 import numpy as np
 
-from efficient_eval_bench.methods import Budgets, Data, ModelScoresAtBudget
+from efficient_eval_bench.methods import Budgets, Data, ModelScoresAtBudget, subset_scores
 
 
 def active_evaluation_budgets(
@@ -28,10 +28,12 @@ def active_evaluation_budgets(
         [[item["scores_metrics"][m][metric] for m in models] for item in data],
         dtype=float,
     ).T  # (n_models, n_items)
+    Y = np.array([[item["scores"][m] for m in models] for item in data], dtype=float).T
     costs = np.array([item["cost"] for item in data], dtype=float)
 
     # Fast state tracking with running sums, counts, and boolean mask
     sums = np.zeros(n_models, dtype=float)
+    sum_sqs = np.zeros(n_models, dtype=float)
     counts = np.zeros(n_models, dtype=int)
     evaluated_mask = np.zeros((n_models, n_items), dtype=bool)
     evaluated: list[list[int]] = [[] for _ in range(n_models)]
@@ -42,7 +44,8 @@ def active_evaluation_budgets(
     for m in range(n_models):
         evaluated[m].append(initial_item)
         evaluated_mask[m, initial_item] = True
-        sums[m] += S[m, initial_item]
+        sums[m] += Y[m, initial_item]
+        sum_sqs[m] += Y[m, initial_item] ** 2
         counts[m] += 1
         current_cost += float(costs[initial_item])
 
@@ -54,7 +57,10 @@ def active_evaluation_budgets(
         while current_cost < b:
             # Vectorized mean and confidence bound
             means = sums / np.maximum(1, counts)
-            radius = exploration_c * np.sqrt(np.log(n_models + 1) / np.maximum(1, counts))
+            # radius in units of the pooled std of the observed scores, so it adapts to the score scale
+            n_obs = counts.sum()
+            sigma = np.sqrt(max(sum_sqs.sum() / n_obs - (sums.sum() / n_obs) ** 2, 1e-12))
+            radius = exploration_c * sigma * np.sqrt(2.0 * np.log(n_models + 1) / np.maximum(1, counts))
 
             ucb = means + radius
             lcb = means - radius
@@ -73,7 +79,11 @@ def active_evaluation_budgets(
                 if counts[m_pick] >= n_items:
                     avail_active = [m for m in active_models if counts[m] < n_items]
                     if not avail_active:
-                        break
+                        # active models are exhausted, keep spending budget on the remaining ones
+                        active_models = np.where(counts < n_items)[0]
+                        if len(active_models) == 0:
+                            break
+                        avail_active = list(active_models)
                     m_pick = avail_active[0]
 
                 unvisited = np.where(~evaluated_mask[m_pick])[0]
@@ -89,7 +99,8 @@ def active_evaluation_budgets(
 
                 evaluated_mask[m_pick, j_pick] = True
                 evaluated[m_pick].append(j_pick)
-                sums[m_pick] += S[m_pick, j_pick]
+                sums[m_pick] += Y[m_pick, j_pick]
+                sum_sqs[m_pick] += Y[m_pick, j_pick] ** 2
                 counts[m_pick] += 1
                 current_cost += float(costs[j_pick])
                 added += 1
@@ -98,7 +109,6 @@ def active_evaluation_budgets(
                 break
 
         # Construct results
-        model_scores = {m: [data[j]["scores"][m] for j in evaluated[i]] for i, m in enumerate(models)}
-        results_map[b] = model_scores
+        results_map[b] = {m: subset_scores(data, m, evaluated[i]) for i, m in enumerate(models)}
 
     return [results_map[b] for b in budgets]

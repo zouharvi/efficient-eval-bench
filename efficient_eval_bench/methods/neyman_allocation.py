@@ -1,6 +1,6 @@
 import numpy as np
 
-from efficient_eval_bench.methods import Budgets, Data, ModelScoresAtBudget
+from efficient_eval_bench.methods import Budgets, Data, ModelScoresAtBudget, subset_scores
 
 
 def neyman_allocation_budgets(
@@ -16,7 +16,7 @@ def neyman_allocation_budgets(
 
     Allocation Methods:
       'proxy' : allocation based on within stratum standard deviation (SC), more budget to uncertain strata
-      'oracle': allocation based on true score standard deviation in strata
+      'oracle': allocation based on the true (paid) score standard deviation in strata; uses ground truth, reference only
       'proportional': allocation based on proportional size of strata.
 
     Returns Horvitz-Thompson (HT) stratified estimate"""
@@ -57,9 +57,10 @@ def neyman_allocation_budgets(
     # Allocation Methods
     if method == "proxy":
         p_h = np.array([sc_proxy[np.array(s, dtype=int)].mean() for s in strata])
-        weights = N_h * np.sqrt(np.clip(p_h * (1.0 - p_h) + delta, 0.0, None))
+        weights = N_h * (np.sqrt(np.clip(p_h * (1.0 - p_h), 0.0, None)) + delta)
     elif method == "oracle":
-        sigma_h = np.array([S[np.array(s, dtype=int)].std() for s in strata])
+        S_true = np.array([[item["scores"][m] for m in models] for item in data], dtype=float)
+        sigma_h = np.array([S_true[np.array(s, dtype=int)].std() for s in strata])
         weights = N_h * (sigma_h + 1e-8)
     elif method == "proportional":
         weights = N_h.copy()
@@ -96,10 +97,11 @@ def neyman_allocation_budgets(
         sampled: list[list[int]] = [rng.choice(strata[h], size=int(m_h[h]), replace=False).tolist() for h in range(H)]
 
         # Horvitz-Thompson estimator (correcting for strata sampling rate)
-        out: dict[str, list[float]] = {}
+        items = [i for s in sampled for i in s]
+        out = {}
         for m in models:
             ht = sum(N_h[h] * float(np.mean([data[i]["scores"][m] for i in sampled[h]])) for h in range(H))
-            out[m] = [ht / n_items]
+            out[m] = subset_scores(data, m, items, estimate=ht / n_items)
         results.append(out)
 
     return results

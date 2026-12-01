@@ -3,9 +3,10 @@ import warnings
 import numpy as np
 from sklearn.cluster import KMeans
 from sklearn.exceptions import ConvergenceWarning
+from sklearn.linear_model import RidgeCV
 from sklearn.metrics import pairwise_distances
 
-from efficient_eval_bench.methods import Budgets, Data, ModelScoresAtBudget
+from efficient_eval_bench.methods import Budgets, Data, ModelScoresAtBudget, subset_scores
 
 
 def sparseeval_budgets(
@@ -91,6 +92,9 @@ def sparseeval_budgets(
             candidates_set.add(worst_anchor_idx)
 
         final_anchors = list(anchors_set)
-        results.append({m: [data[i]["scores"][m] for i in final_anchors] for m in models})
+        # fit anchors -> full mean on the free metric, apply to the paid scores on the anchors
+        rgs = RidgeCV(alphas=np.logspace(-4, 2, 13)).fit(S[final_anchors, :].T, y)
+        y_hat = rgs.predict(np.array([[data[i]["scores"][m] for i in final_anchors] for m in models]))
+        results.append({m: subset_scores(data, m, final_anchors, estimate=v) for m, v in zip(models, y_hat)})
 
     return results

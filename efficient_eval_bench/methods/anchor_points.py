@@ -1,6 +1,6 @@
 import numpy as np
 
-from efficient_eval_bench.methods import Budgets, Data, ModelScoresAtBudget
+from efficient_eval_bench.methods import Budgets, Data, ModelScoresAtBudget, subset_scores
 from efficient_eval_bench.methods.tailored_benchmarks import _kmedoids
 
 
@@ -24,6 +24,10 @@ def anchor_points_budgets(data: Data, budgets: Budgets, seed: int = 0, **kwargs)
             continue
 
         medoids = _kmedoids(D, k, seed=seed)
-        results.append({m: [data[i]["scores"][m] for i in medoids] for m in models})
+        # paper's estimate: medoid scores weighted by cluster size
+        weights = np.bincount(np.argmin(D[:, medoids], axis=1), minlength=k) / n_items
+        results.append(
+            {m: subset_scores(data, m, medoids, estimate=sum(w * data[i]["scores"][m] for i, w in zip(medoids, weights))) for m in models}
+        )
 
     return results

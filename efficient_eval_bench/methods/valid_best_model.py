@@ -8,96 +8,93 @@ def valid_best_model_budgets(
     data: Data,
     budgets: Budgets,
     rank: int = 2,
-    tau: int = 25,
-    eta: float = 1.0,
+    batch_frac: float = 0.05,
+    tau: int = 10,
+    explore_a: float = 1.0,
     seed: int = 0,
     **kwargs,
 ) -> ModelScoresAtBudget:
     """Prediction-Powered Unbiased Low-Rank Sequential Evaluation (PULSE).
 
-    Algorithm from Tolochinsky, Tenzer & Romano (2026):
+    Algorithm 1 from Tolochinsky, Tenzer & Romano (2026):
     'Valid Best-Model Identification for LLM Evaluation via Low-Rank Factorization'
 
-    Combines Multi-Armed Bandit arm selection with low-rank matrix factorization (SVD)
-    to impute unobserved model-item evaluations. Explores arm-instance pairs maximizing
-    an optimistic upper bound of observed performance plus imputed control variates.
+    Warm-up of one uniform batch per model, then UCB over models (mu_i + range * sqrt(a / |O_i|)).
+    The chosen model gets a uniform batch from its unobserved items, and its round estimate is
+    (1/n) [sum_O S + lambda sum_U S_hat + sum_batch (S - lambda S_hat) / pi], pi = |batch| / |U|,
+    with S_hat from a low-rank completion refitted every tau rounds. mu_i averages the round estimates.
+    No training split exists here, so the completion is fitted on the observed paid scores only.
     """
     rng = np.random.default_rng(seed)
     models = list(data[0]["scores"].keys())
     n_models = len(models)
     n_items = len(data)
 
-    scores_mat = np.array([[item["scores"][m] for m in models] for item in data], dtype=float)
+    scores_mat = np.array([[item["scores"][m] for m in models] for item in data], dtype=float).T
     costs_arr = np.array([item["cost"] for item in data], dtype=float)
+    batch = max(1, int(round(batch_frac * n_items)))
 
-    scores_matrix = np.zeros((n_models, n_items), dtype=float)
     observed = np.zeros((n_models, n_items), dtype=bool)
     cost = 0.0
+    for i in range(n_models):
+        items = rng.choice(n_items, size=min(batch, n_items), replace=False)
+        observed[i, items] = True
+        cost += costs_arr[items].sum()
 
-    # Stage 1: Warm-up phase
-    n_warmup = min(max(2, int(0.05 * n_items)), n_items)
-    for m_idx in range(n_models):
-        items_w = rng.choice(n_items, size=n_warmup, replace=False)
-        for j in items_w:
-            scores_matrix[m_idx, j] = scores_mat[j, m_idx]
-            observed[m_idx, j] = True
-            cost += costs_arr[j]
+    # warm-up batch is a uniform sample, so its mean is the first unbiased round estimate
+    round_est = [[float(scores_mat[i, observed[i]].mean())] for i in range(n_models)]
+    residuals = [[] for _ in range(n_models)]
+    lo, hi = float(scores_mat[observed].min()), float(scores_mat[observed].max())
+    spread = max(hi - lo, 1e-8)
 
-    actual_rank = min(rank, n_models, n_warmup)
+    def _complete() -> np.ndarray:
+        M = np.where(observed, scores_mat, np.nan)
+        M = np.where(observed, M, np.nanmean(M, axis=1, keepdims=True))
+        r = min(rank, n_models - 1, n_items - 1)
+        if r >= 1:
+            svd = TruncatedSVD(n_components=r, random_state=seed)
+            M = svd.inverse_transform(svd.fit_transform(M))
+        return np.clip(M, lo, hi)
+
+    S_hat = _complete()
     step = 0
-    S_hat = scores_matrix.copy()
-    R = np.ones((n_models, n_items), dtype=float)
-    tau_step = max(50, n_models)
-
     results_map = {}
-    sorted_budgets = sorted(set(budgets))
-
-    # Stage 2: Adaptive low-rank bandit selection (incremental across sorted budgets)
-    for budget in sorted_budgets:
+    for budget in sorted(set(budgets)):
         while cost < budget:
-            if step % tau_step == 0:
-                M = scores_matrix.copy()
-                row_obs_any = np.any(observed, axis=1)
-                for i in range(n_models):
-                    if row_obs_any[i]:
-                        M[i, ~observed[i]] = np.mean(M[i, observed[i]])
-                    else:
-                        M[i, ~observed[i]] = 0.5
-
-                if actual_rank >= 1 and n_models > 1:
-                    svd = TruncatedSVD(n_components=actual_rank, random_state=seed)
-                    S_hat = svd.inverse_transform(svd.fit_transform(M))
-                else:
-                    S_hat = M
-
-                R = np.abs(M - S_hat) + (1.0 - observed.astype(float))
-
-            row_val = np.where(observed, scores_matrix, S_hat + eta * R)
-            B = np.mean(row_val, axis=1)
-
-            unobs_models = np.where(~np.all(observed, axis=1))[0]
-            if len(unobs_models) == 0:
+            n_obs = observed.sum(axis=1)
+            open_models = np.where(n_obs < n_items)[0]
+            if len(open_models) == 0:
                 break
-            best_m_idx = unobs_models[np.argmax(B[unobs_models])]
+            mu = np.array([np.mean(r) for r in round_est])
+            ucb = mu + spread * np.sqrt(explore_a / np.maximum(n_obs, 1))
+            i = open_models[np.argmax(ucb[open_models])]
 
-            unobs_items = np.where(~observed[best_m_idx])[0]
-            if len(unobs_items) == 0:
-                break
-            best_item = unobs_items[np.argmax(R[best_m_idx, unobs_items])]
+            unobs = np.where(~observed[i])[0]
+            b = int(min(batch, len(unobs), max(1, budget - cost)))
+            picked = rng.choice(unobs, size=b, replace=False)
+            pi = b / len(unobs)
 
-            scores_matrix[best_m_idx, best_item] = scores_mat[best_item, best_m_idx]
-            observed[best_m_idx, best_item] = True
-            cost += costs_arr[best_item]
-            step += 1
-
-        model_scores = {}
-        for m_idx, m in enumerate(models):
-            obs_indices = np.where(observed[m_idx])[0]
-            if len(obs_indices) > 0:
-                model_scores[m] = [float(scores_matrix[m_idx, idx]) for idx in obs_indices]
+            s_hat_u = S_hat[i, unobs]
+            if residuals[i] and np.sum(s_hat_u**2) > 0:
+                lam = 1.0 - np.sum(s_hat_u) * np.mean(residuals[i]) / (len(unobs) * np.sum(s_hat_u**2))
+                lam = float(np.clip(lam, 0.0, 1.0))
             else:
-                model_scores[m] = [float(data[0]["scores"][m])]
+                lam = 1.0
+            z = np.sum(scores_mat[i, picked] - lam * S_hat[i, picked]) / pi
+            theta = (scores_mat[i, observed[i]].sum() + lam * s_hat_u.sum() + z) / n_items
+            round_est[i].append(float(theta))
+            residuals[i].extend((scores_mat[i, picked] - S_hat[i, picked]).tolist())
 
-        results_map[budget] = model_scores
+            observed[i, picked] = True
+            cost += costs_arr[picked].sum()
+            step += 1
+            if step % tau == 0:
+                S_hat = _complete()
+
+        # per-item vector: observed scores and completion, shifted so its mean is mu_i
+        pred = np.where(observed, scores_mat, _complete())
+        mu = np.array([np.mean(r) for r in round_est])
+        pred = pred + (mu - pred.mean(axis=1))[:, None]
+        results_map[budget] = {m: pred[i].tolist() for i, m in enumerate(models)}
 
     return [results_map[b] for b in budgets]

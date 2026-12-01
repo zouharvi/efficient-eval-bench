@@ -2,7 +2,7 @@ import math
 
 import numpy as np
 
-from efficient_eval_bench.methods import Budgets, Data, ModelScoresAtBudget
+from efficient_eval_bench.methods import Budgets, Data, ModelScoresAtBudget, subset_scores
 
 
 def optimal_eval_efficiency_budgets(
@@ -11,12 +11,16 @@ def optimal_eval_efficiency_budgets(
     n_iter: int = 10000,
     T_start: float = 1.0,
     T_end: float = 1e-3,
+    n_calib: int = 200,
     seed: int = 0,
     **kwargs,
 ) -> ModelScoresAtBudget:
     """
     Item subset selection via simulated annealing to minimise the L2 error
     between subset-mean and full-benchmark-mean model scores.
+
+    T_start and T_end are relative to the median |change in objective| of random swaps
+    from the initial subset, so the schedule does not depend on the score scale.
     """
     models = list(data[0]["scores"].keys())
     metric = next(iter(data[0]["scores_metrics"][models[0]]))
@@ -48,9 +52,17 @@ def optimal_eval_efficiency_budgets(
         current_obj = _obj(current_sum)
         best, best_obj = list(current), current_obj
 
+        calib_ri = rng.integers(k, size=n_calib)
+        calib_ai = rng.integers(n_items - k, size=n_calib)
+        calib_deltas = [
+            abs(_obj(current_sum - S[current[ri]] + S[not_in[ai]]) - current_obj) for ri, ai in zip(calib_ri, calib_ai)
+        ]
+        scale = float(np.median(calib_deltas)) or 1e-12
+        T0, T1 = T_start * scale, T_end * scale
+
         # simulated annealing search
         for step in range(n_iter):
-            T = T_start * (T_end / T_start) ** (step / n_iter)
+            T = T0 * (T1 / T0) ** (step / n_iter)
 
             # swapping items
             ri = int(rng.integers(k))
@@ -63,7 +75,7 @@ def optimal_eval_efficiency_budgets(
             delta = c_obj - current_obj
 
             # accept if better, or with metropolis probability
-            if delta < 0 or (T > 1e-10 and rng.random() < math.exp(-delta / T)):
+            if delta < 0 or (T > 0 and rng.random() < math.exp(-delta / T)):
                 current[ri] = add
                 not_in[ai] = remove
                 current_sum = candidate_sum
@@ -71,6 +83,6 @@ def optimal_eval_efficiency_budgets(
                 if current_obj < best_obj:
                     best, best_obj = list(current), current_obj
 
-        results.append({m: [data[i]["scores"][m] for i in best] for m in models})
+        results.append({m: subset_scores(data, m, best) for m in models})
 
     return results

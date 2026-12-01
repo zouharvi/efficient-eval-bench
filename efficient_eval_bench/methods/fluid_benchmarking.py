@@ -2,6 +2,7 @@ import numpy as np
 import scipy.special
 
 from efficient_eval_bench.methods import Budgets, Data, ModelScoresAtBudget
+from efficient_eval_bench.methods.irt_chatbots import _irt_predict
 
 
 def fluid_benchmarking_budgets(
@@ -28,6 +29,7 @@ def fluid_benchmarking_budgets(
         [[item["scores_metrics"][m][metric] for m in models] for item in data],
         dtype=float,
     ).T  # (n_models, n_items)
+    Y = np.array([[item["scores"][m] for m in models] for item in data], dtype=float).T
     costs = np.array([item["cost"] for item in data], dtype=float)
 
     # Estimate 2PL item parameters (a_j: discrimination, b_j: difficulty)
@@ -75,12 +77,12 @@ def fluid_benchmarking_budgets(
 
                 # Online Bayesian update on theta:
                 # theta_new = theta + step * a_j * (y_j - P_j(theta))
-                y_obs = S[m_idx, picked_item]
+                y_obs = Y[m_idx, picked_item]
                 step = 1.0 / (1.0 + 0.1 * len(visited))
                 theta += step * a_params[picked_item] * (y_obs - p_theta[best_c])
                 theta = float(np.clip(theta, -4.0, 4.0))
 
-            model_scores[m] = [data[j]["scores"][m] for j in visited]
+            model_scores[m] = _irt_predict(a_params, b_params, visited, [data[j]["scores"][m] for j in visited])
 
         results_map[b] = model_scores
 

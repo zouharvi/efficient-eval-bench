@@ -2,7 +2,7 @@ import numpy as np
 import scipy.optimize
 import scipy.stats
 
-from efficient_eval_bench.methods import Budgets, Data, ModelScoresAtBudget
+from efficient_eval_bench.methods import Budgets, Data, ModelScoresAtBudget, subset_scores
 
 
 def _precompute_gittins_roots(H: int, c: float, v0: float = 0.04, tau2: float = 0.25) -> np.ndarray:
@@ -118,6 +118,10 @@ def cost_aware_gittins_budgets(
             current_cost += costs_arr[item_idx]
             item_indices[chosen_idx] += 1
 
-        results_map[budget] = {m: list(model_scores[i]) if len(model_scores[i]) > 0 else [mu0] for i, m in enumerate(models)}
+        # each model's items are a prefix of the data order
+        results_map[budget] = {
+            m: subset_scores(data, m, range(item_indices[i])) if item_indices[i] > 0 else {"items": [], "scores": [], "estimate": float(mu0)}
+            for i, m in enumerate(models)
+        }
 
     return [results_map[b] for b in budgets]

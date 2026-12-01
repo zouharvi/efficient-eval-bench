@@ -2,6 +2,7 @@ import numpy as np
 import scipy.special
 
 from efficient_eval_bench.methods import Budgets, Data, ModelScoresAtBudget
+from efficient_eval_bench.methods.arena_lite import _snapshot
 
 
 def adaptive_arena_budgets(
@@ -24,6 +25,7 @@ def adaptive_arena_budgets(
        is evaluated on a prompt, it automatically battles against all other models already
        evaluated on that prompt for 0 additional generation cost.
     4. Updates ratings and information matrix online via Sherman-Morrison rank-1 updates.
+    5. Reports Bradley-Terry ratings fitted on all battles, mapped to the score scale (arena_lite._snapshot).
     """
     np.random.default_rng(seed)
     models = list(data[0]["scores"].keys())
@@ -48,8 +50,10 @@ def adaptive_arena_budgets(
 
     wins = np.zeros(n_models, dtype=float)
     matches = np.zeros(n_models, dtype=float)
+    pair_wins = np.zeros((n_models, n_models), dtype=float)
     evaluated_mask = np.zeros((n_items, n_models), dtype=bool)
     model_scores = [[] for _ in range(n_models)]
+    model_items = [[] for _ in range(n_models)]
     current_cost = 0.0
 
     sorted_budgets = sorted(set(budgets))
@@ -65,6 +69,7 @@ def adaptive_arena_budgets(
             return
         current_cost += costs_arr[item]
         model_scores[m].append(scores_mat[item, m])
+        model_items[m].append(int(item))
 
         s_m = scores_mat[item, m]
         others = np.where(evaluated_mask[item])[0]
@@ -77,6 +82,8 @@ def adaptive_arena_budgets(
             w_others = (s_others > s_m).astype(float) + 0.5 * (s_others == s_m).astype(float)
             wins[others] += w_others
             matches[others] += 1.0
+            pair_wins[m, others] += 1.0 - w_others
+            pair_wins[others, m] += w_others
 
         evaluated_mask[item, m] = True
 
@@ -84,8 +91,7 @@ def adaptive_arena_budgets(
         target_budget = sorted_budgets[budget_idx]
 
         if current_cost >= target_budget or current_cost >= max_possible_cost:
-            rates = np.where(matches > 0, wins / matches, 0.5)
-            results_map[target_budget] = {m: list(model_scores[i]) if len(model_scores[i]) > 0 else [float(rates[i])] for i, m in enumerate(models)}
+            results_map[target_budget] = _snapshot(data, models, model_items, pair_wins)
             budget_idx += 1
             continue
 
@@ -141,16 +147,15 @@ def adaptive_arena_budgets(
         if current_cost == cost_before:
             while budget_idx < len(sorted_budgets):
                 tb = sorted_budgets[budget_idx]
-                rates = np.where(matches > 0, wins / matches, 0.5)
-                results_map[tb] = {m: list(model_scores[i]) if len(model_scores[i]) > 0 else [float(rates[i])] for i, m in enumerate(models)}
+                results_map[tb] = _snapshot(data, models, model_items, pair_wins)
                 budget_idx += 1
             break
 
         r -= np.mean(r)
 
-    rates = np.where(matches > 0, wins / matches, 0.5)
     for b in sorted_budgets:
         if b not in results_map:
-            results_map[b] = {m: list(model_scores[i]) if len(model_scores[i]) > 0 else [float(rates[i])] for i, m in enumerate(models)}
+            results_map[b] = _snapshot(data, models, model_items, pair_wins)
 
     return [results_map[b] for b in budgets]
+

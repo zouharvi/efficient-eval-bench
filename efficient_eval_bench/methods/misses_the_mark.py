@@ -1,7 +1,7 @@
 import numpy as np
 from sklearn.linear_model import Ridge
 
-from efficient_eval_bench.methods import Budgets, Data, ModelScoresAtBudget
+from efficient_eval_bench.methods import Budgets, Data, ModelScoresAtBudget, subset_scores
 
 
 def misses_the_mark_budgets(
@@ -61,7 +61,7 @@ def misses_the_mark_budgets(
 
             # AIPW estimator: ppi = mean(y_train) + (mean(y_pred_test) - mean(y_pred_train)) / (1 + n / N)
             ppi_part = float(np.mean(y_train) + (np.mean(y_pred_test) - np.mean(y_pred_train)) / (1.0 + n / max(1, N)))
-            model_scores[m] = [ppi_part]
+            model_scores[m] = subset_scores(data, m, coreset_indices, estimate=ppi_part)
 
         results.append(model_scores)
 

@@ -1,7 +1,7 @@
 import numpy as np
 
 from efficient_eval_bench.methods import Budgets, Data, ModelScoresAtBudget
-from efficient_eval_bench.methods.irt_chatbots import _fit_2pl_irt
+from efficient_eval_bench.methods.irt_chatbots import _fit_2pl_irt, _irt_predict
 
 
 def atlas_budgets(data: Data, budgets: Budgets, seed: int = 0, **kwargs) -> ModelScoresAtBudget:
@@ -63,7 +63,7 @@ def atlas_budgets(data: Data, budgets: Budgets, seed: int = 0, **kwargs) -> Mode
                 hess = np.sum(l_fisher) + 0.1
                 theta = float(np.clip(theta + grad / hess, -4.0, 4.0))
 
-            model_scores[m] = [float(data[idx]["scores"][m]) for idx in administered]
+            model_scores[m] = _irt_predict(a, b, administered, [data[idx]["scores"][m] for idx in administered])
 
         results.append(model_scores)
 

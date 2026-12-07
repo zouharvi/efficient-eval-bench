@@ -226,6 +226,3 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
-
-repro/**/data/
-repro/**/orig.commit

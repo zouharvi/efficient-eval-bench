@@ -13,11 +13,9 @@ def _fit_psn_irt(
     embed: int = 128,
     seed: int = 0,
 ):
-    """Fit PSN-IRT.
-
-    Architecture:
-      model_branch: Embedding(n_models, hidden) + bias -> ReLU -> Linear(hidden, embed) -> Linear(embed, 1) = theta
-      item_branch:  Embedding(n_items,  hidden) + bias -> ReLU -> Linear(hidden, embed) -> Linear(embed, 4) = b, a, c_raw, d_raw
+    """Fit PSN-IRT as the original train.py: same modules in the same creation order (same init for a seed),
+    reshuffled every epoch. Linear(n, hidden) on a one-hot input is applied as a column lookup of its weight,
+    which gives the same forward pass, gradients and weight decay without building one-hot vectors.
 
     Returns arrays a, b, c, d (each shape (n_items,)) and scalar mean_theta.
     """
@@ -31,71 +29,60 @@ def _fit_psn_irt(
     class _PSN(nn.Module):
         def __init__(self):
             super().__init__()
-
-            # Faithful equivalent of the original Linear(n_models, hidden) on one-hot input:
-            # Linear(n, h)(e_i) = W[:,i] + b  =  Embedding[i] + shared_bias
-            self.model_embed = nn.Embedding(n_models, hidden)
-            self.model_bias = nn.Parameter(torch.zeros(hidden))
-            self.model_net = nn.Sequential(nn.ReLU(), nn.Linear(hidden, embed))
-            self.model_ability_out = nn.Linear(embed, 1)
-
-            # item branch (same structure)
-            self.item_embed = nn.Embedding(n_items, hidden)
-            self.item_bias = nn.Parameter(torch.zeros(hidden))
+            self.student_in = nn.Linear(n_models, hidden)
+            self.student_net = nn.Sequential(nn.ReLU(), nn.Linear(hidden, embed))
+            self.student_ability_out = nn.Linear(embed, 1)
+            self.item_in = nn.Linear(n_items, hidden)
             self.item_net = nn.Sequential(nn.ReLU(), nn.Linear(hidden, embed))
-            self.item_params_out = nn.Linear(embed, 4)  # b, a, c_raw, d_raw
+            self.item_param_out = nn.Linear(embed, 4)  # b, a, c_raw, d_raw
+
+        def theta(self, model_idx):
+            return self.student_ability_out(self.student_net(self.student_in.weight[:, model_idx].T + self.student_in.bias))
+
+        def raw(self, item_idx):
+            return self.item_param_out(self.item_net(self.item_in.weight[:, item_idx].T + self.item_in.bias))
 
         def forward(self, model_idx, item_idx):
-            theta = self.model_ability_out(self.model_net(self.model_embed(model_idx) + self.model_bias))
-            raw = self.item_params_out(self.item_net(self.item_embed(item_idx) + self.item_bias))
+            theta = self.theta(model_idx)
+            raw = self.raw(item_idx)
             b = raw[:, 0:1]
             a = raw[:, 1:2]
             c = torch.sigmoid(raw[:, 2:3])
             d = torch.sigmoid(raw[:, 3:4])
-            prob = c + (d - c) * torch.sigmoid(a * (theta - b))
-            return prob
+            return c + (d - c) * torch.sigmoid(a * (theta - b))
 
     psn = _PSN().to(device)
     optimizer = torch.optim.Adam(psn.parameters(), lr=lr, weight_decay=1e-4)
     criterion = nn.BCELoss()
 
-    # Build (model_idx, item_idx, label) triplets
+    # triplets in the original IRTDataset order (model-major, missing entries skipped)
     rows, cols = np.where(~np.isnan(Y))
-    labels = Y[rows, cols].astype(np.float32)
-    perm = np.random.default_rng(seed).permutation(len(rows))
-    rows, cols, labels = rows[perm], cols[perm], labels[perm]
-    n_triplets = len(rows)
+    rows_t = torch.tensor(rows, dtype=torch.long, device=device)
+    cols_t = torch.tensor(cols, dtype=torch.long, device=device)
+    labels_t = torch.tensor(Y[rows, cols].astype(np.float32), device=device)
+    # a shuffled DataLoader over indices draws the same per-epoch permutations as the original's
+    loader = torch.utils.data.DataLoader(range(len(rows)), batch_size=batch_size, shuffle=True)
 
     for _ in range(epochs):
         psn.train()
-        for start in range(0, n_triplets, batch_size):
-            end = min(start + batch_size, n_triplets)
-            sid = torch.tensor(rows[start:end], dtype=torch.long, device=device)
-            qid = torch.tensor(cols[start:end], dtype=torch.long, device=device)
-            lbl = torch.tensor(labels[start:end], device=device)
-
-            prob = psn(sid, qid).squeeze()
-            loss = criterion(prob, lbl)
+        for idx in loader:
+            idx = idx.to(device)
+            prob = psn(rows_t[idx], cols_t[idx]).squeeze()
+            loss = criterion(prob, labels_t[idx])
             optimizer.zero_grad()
             loss.backward()
             optimizer.step()
 
-    # Extract parameters for all items
     psn.eval()
     a_parts, b_parts, c_parts, d_parts = [], [], [], []
     with torch.no_grad():
         for start in range(0, n_items, batch_size):
-            end = min(start + batch_size, n_items)
-            qid = torch.arange(start, end, dtype=torch.long, device=device)
-            raw = psn.item_params_out(psn.item_net(psn.item_embed(qid) + psn.item_bias))
+            raw = psn.raw(torch.arange(start, min(start + batch_size, n_items), dtype=torch.long, device=device))
             b_parts.append(raw[:, 0].cpu().numpy())
             a_parts.append(raw[:, 1].cpu().numpy())
             c_parts.append(torch.sigmoid(raw[:, 2]).cpu().numpy())
             d_parts.append(torch.sigmoid(raw[:, 3]).cpu().numpy())
-
-        # Mean model ability across all models
-        all_model_idx = torch.arange(n_models, dtype=torch.long, device=device)
-        thetas = psn.model_ability_out(psn.model_net(psn.model_embed(all_model_idx) + psn.model_bias)).squeeze().cpu().numpy()
+        thetas = psn.theta(torch.arange(n_models, dtype=torch.long, device=device)).squeeze().cpu().numpy()
 
     return (
         np.concatenate(a_parts),
@@ -161,10 +148,9 @@ def _fisher_select(
     a, b, c, d = a.astype(np.float64), b.astype(np.float64), c.astype(np.float64), d.astype(np.float64)
     P = c + (d - c) / (1.0 + np.exp(np.clip(-a * (mean_theta - b), -500, 500)))
     P = np.clip(P, 1e-6, 1 - 1e-6)
-    d_minus_c = np.clip(d - c, 1e-6, None)
-    # high a and P near middle -> high Fisher info
-    fisher = (a**2 * (P - c) ** 2 * (d - P) ** 2) / (d_minus_c**2 * P * (1 - P))
-    order = np.argsort(fisher)[::-1]  # descending
+    # Eq. 4; (d - c) only enters squared, so fits in the symmetric d < c solution rank like d > c
+    fisher = (a**2 * (P - c) ** 2 * (d - P) ** 2) / (np.maximum((d - c) ** 2, 1e-12) * P * (1 - P))
+    order = np.argsort(-fisher, kind="stable")
 
     results: ModelScoresAtBudget = []
     for budget in budgets:
@@ -190,7 +176,7 @@ def lost_in_benchmarks_budgets(data: Data, budgets: Budgets, method: str, seed: 
     models = list(data[0]["scores"].keys())
     Y, n_items, n_models = _prepare_training_matrix(data, models)
     if method == "psn":
-        a, b, c, d, mean_theta = _fit_psn_irt(Y)
+        a, b, c, d, mean_theta = _fit_psn_irt(Y, seed=seed)
     elif method == "4pl_baseline":
         a, b, c, d, mean_theta = _fit_4pl_irt(Y)
     else:

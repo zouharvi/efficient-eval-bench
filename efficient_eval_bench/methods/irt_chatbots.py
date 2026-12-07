@@ -23,11 +23,18 @@ def _fit_2pl_irt(Y: np.ndarray) -> tuple:
         a = x[:n_items]
         b = x[n_items : 2 * n_items]
         theta = x[2 * n_items :]
-        logits = a[None, :] * (theta[:, None] - b[None, :])
-        p = np.clip(1 / (1 + np.exp(-np.clip(logits, -30, 30))), eps, 1 - eps)
-        return -(Y * np.log(p) + (1 - Y) * np.log(1 - p)).sum()
+        diff = theta[:, None] - b[None, :]
+        raw = a[None, :] * diff
+        logits = np.clip(raw, -30, 30)
+        p = 1 / (1 + np.exp(-logits))
+        pc = np.clip(p, eps, 1 - eps)
+        f = -(Y * np.log(pc) + (1 - Y) * np.log(1 - pc)).sum()
+        # d nll / d logit, zero where a clip is active
+        dz = (p - Y) * ((np.abs(raw) < 30) & (p > eps) & (p < 1 - eps))
+        grad = np.concatenate([(dz * diff).sum(0), -(dz * a[None, :]).sum(0), (dz * a[None, :]).sum(1)])
+        return f, grad
 
-    res = minimize(nll, x0, method="L-BFGS-B", options={"maxiter": 500})
+    res = minimize(nll, x0, jac=True, method="L-BFGS-B", options={"maxiter": 500})
     x = res.x
     a = x[:n_items]
     b = x[n_items : 2 * n_items]

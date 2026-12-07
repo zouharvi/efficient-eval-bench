@@ -14,7 +14,7 @@ class DataItem(TypedDict):
     scores: dict[Model, float]
     # ground-truth scores used for meta-evaluation, if they differ from the observed `scores` (e.g. annotator drift)
     scores_true: NotRequired[dict[Model, float]]
-    scores_metrics: dict[str, dict[Model, float]]
+    scores_metrics: dict[Model, dict[str, float]]
     cost: float
     embedding: NotRequired[list[float]]
     src: NotRequired[str]

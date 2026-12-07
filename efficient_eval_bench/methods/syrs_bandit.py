@@ -1,100 +1,100 @@
-import math
-
 import numpy as np
 
 from efficient_eval_bench.methods import Budgets, Data, ModelScoresAtBudget, subset_scores
 
 
 def syrs_bandit_budgets(data: Data, budgets: Budgets, seed: int = 0, **kwargs) -> ModelScoresAtBudget:
-    """Synchronized Successive Rejects (SySRs).
+    """Synchronized Successive Rejects (SySRs), Lyu et al. (2026), as in the original `bai_algs.py`.
 
-    Algorithm 1 from Lyu et al. (2026):
-    'Cutting LLM Evaluation Costs with SySRs: A Bandit Algorithm that Provably Exploits Model Similarity'
-
-    Splits the evaluation budget across K - 1 phases, evaluating remaining active
-    models on synchronized batches of queries drawn uniformly without replacement,
-    eliminating the worst arm at each phase.
+    All active models share one random item sequence; phase k extends it to nk[k] items and eliminates
+    the model with the lowest mean. The schedule is the SR schedule with the original's reallocation of
+    budget from phases capped at the number of items. Ties are broken by model order.
     """
     rng = np.random.default_rng(seed)
     models = list(data[0]["scores"].keys())
     n_models = len(models)
     n_items = len(data)
+    Y = np.array([[item["scores"][m] for item in data] for m in models], dtype=float)
 
     results: ModelScoresAtBudget = []
-    log_K = 0.5 + sum(1.0 / i for i in range(2, n_models + 1)) if n_models > 1 else 1.0
-
     for budget in budgets:
+        item_pool = np.arange(n_items)
+        rng.shuffle(item_pool)
         if n_models <= 1:
             k_items = min(budget, n_items)
-            results.append({m: subset_scores(data, m, range(k_items)) for m in models})
+            results.append({m: subset_scores(data, m, item_pool[:k_items]) for m in models})
             continue
 
-        active_models = list(models)
-        eliminated: list[str] = []
-        evaluated_items = {m: [] for m in models}
-        item_pool = list(range(n_items))
-        rng.shuffle(item_pool)
-        pool_idx = 0
-        n_prev = 0
-        spent = 0
-
-        for k in range(1, n_models):
-            # Formula: nk = ceil((1 / log_K) * (budget - n_models) / (n_models + 1 - k))
-            if budget > n_models:
-                nk = math.ceil((1.0 / log_K) * (budget - n_models) / (n_models + 1 - k))
-            else:
-                nk = 1
-            nk = max(n_prev + 1, min(n_items, nk))
-            delta_n = nk - n_prev
-
-            if pool_idx + delta_n > n_items:
-                delta_n = max(0, n_items - pool_idx)
-            delta_n = min(delta_n, max(0, (budget - spent) // len(active_models)))
-
-            phase_items = item_pool[pool_idx : pool_idx + delta_n]
-            pool_idx += delta_n
-            n_prev = pool_idx
-
-            for m in active_models:
-                evaluated_items[m].extend(phase_items)
-            spent += len(phase_items) * len(active_models)
-
-            if len(active_models) > 1 and evaluated_items[active_models[0]]:
-                means = {m: float(np.mean([data[idx]["scores"][m] for idx in evaluated_items[m]])) for m in active_models}
-                worst_m = min(active_models, key=lambda m: means[m])
-                active_models.remove(worst_m)
-                eliminated.append(worst_m)
-
-        # budget left by phases capped at n_items: give it to the least-evaluated models,
-        # survivors first; each model's items stay a prefix of the shared pool
-        priority = active_models + eliminated[::-1]
-        counts = np.array([len(evaluated_items[m]) for m in priority])
-        counts = _water_fill(counts, n_items, budget - spent)
-        for m, c in zip(priority, counts):
-            evaluated_items[m] = item_pool[:c]
-
-        results.append({m: subset_scores(data, m, evaluated_items[m] or [0]) for m in models})
+        nk = _syrs_schedule(int(budget), n_models, n_items)
+        _, _, n_seen, _ = _successive_rejects(Y, item_pool, nk)
+        results.append({m: subset_scores(data, m, item_pool[: max(1, n_seen[i])]) for i, m in enumerate(models)})
 
     return results
 
 
-def _water_fill(counts: np.ndarray, cap: int, extra: int) -> np.ndarray:
-    """Add `extra` units to the lowest counts (ties by order), each capped at `cap`."""
-    counts = counts.copy()
-    while extra > 0:
-        open_idx = np.where(counts < cap)[0]
-        if len(open_idx) == 0:
+def _successive_rejects(Y: np.ndarray, item_pool: np.ndarray, nk: np.ndarray):
+    """Returns (active, eliminated in order, items seen per model, items spent); `bai_algs.py:778-818`."""
+    n_models = Y.shape[0]
+    max_tasks = min(Y.shape[1], int(nk[-1]))
+    sums = np.zeros(n_models)
+    counts = np.zeros(n_models, dtype=int)
+    active = np.ones(n_models, dtype=bool)
+    eliminated: list[int] = []
+    task_idx = 0
+    for t in range(1, n_models):
+        extra = int(nk[t] - nk[t - 1])
+        if extra > 0 and task_idx + extra <= max_tasks:
+            phase = item_pool[task_idx : task_idx + extra]
+            sums[active] += Y[np.ix_(active, phase)].sum(axis=1)
+            counts[active] += extra
+            task_idx += extra
+        means = np.where(active, sums / np.maximum(counts, 1), np.inf)
+        worst = int(np.argmin(means))
+        active[worst] = False
+        eliminated.append(worst)
+    return np.flatnonzero(active).tolist(), eliminated, counts, int(counts.sum())
+
+
+def _syrs_schedule(budget: int, n_models: int, n_items: int) -> np.ndarray:
+    """Cumulative items per phase, `bai_algs.py:767-776`."""
+    if budget < n_models:
+        return np.zeros(n_models, dtype=int)
+    logbar = 0.5 + (1 / np.arange(2, n_models + 1)).sum()
+    phases = np.arange(1, n_models)
+    nk = np.ceil((budget - n_models) / logbar / (n_models + 1 - phases)).astype(int)
+    nk = np.r_[0, np.maximum.accumulate(nk)]
+    return _reallocate(budget, nk, n_items, n_models)
+
+
+def _reallocate(budget: int, nk_original: np.ndarray, n_items: int, n_arms: int) -> np.ndarray:
+    """Moves budget from phases capped at n_items to the earlier ones, `_reallocate_budget_across_rounds`."""
+    nk_current = nk_original.copy().astype(float)
+    num_rounds = len(nk_original)
+    saturated: set[int] = set()
+    for _ in range(num_rounds):
+        newly = {t for t in range(1, num_rounds) if t not in saturated and nk_current[t] > n_items}
+        if not newly:
             break
-        low = counts[open_idx].min()
-        at_low = open_idx[counts[open_idx] == low]
-        above = counts[open_idx][counts[open_idx] > low]
-        step = int((above.min() if len(above) else cap) - low)
-        if step * len(at_low) <= extra:
-            counts[at_low] += step
-            extra -= step * len(at_low)
-        else:
-            q, r = divmod(extra, len(at_low))
-            counts[at_low] += q
-            counts[at_low[:r]] += 1
-            extra = 0
-    return counts
+        saturated.update(newly)
+
+        total_weighted = 0.0
+        boundary = 0.0
+        for t in range(1, num_rounds):
+            if t not in saturated:
+                total_weighted += (nk_original[t] - nk_original[t - 1]) * (n_arms - t + 1)
+        for t in sorted(saturated):
+            if t > 1 and (t - 1) not in saturated:
+                boundary += n_items * (n_arms - t + 1)
+                total_weighted -= nk_original[t - 1] * (n_arms - t + 1)
+        first_saturated = n_items * n_arms if min(saturated) == 1 else 0.0
+
+        if total_weighted == 0:
+            break
+        alpha = (budget - first_saturated - boundary) / total_weighted
+        for t in range(1, num_rounds):
+            if t not in saturated:
+                nk_current[t] = nk_original[t] * alpha
+
+    for t in saturated:
+        nk_current[t] = n_items
+    return np.maximum.accumulate(np.ceil(nk_current).astype(int))

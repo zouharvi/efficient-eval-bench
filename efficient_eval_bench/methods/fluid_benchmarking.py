@@ -2,7 +2,62 @@ import numpy as np
 import scipy.special
 
 from efficient_eval_bench.methods import Budgets, Data, ModelScoresAtBudget
-from efficient_eval_bench.methods.irt_chatbots import _irt_predict
+
+
+def _sigmoid(z: np.ndarray) -> np.ndarray:
+    return np.where(z >= 0, 1.0 / (1.0 + np.exp(-z)), np.exp(z) / (1.0 + np.exp(z)))
+
+
+def _ability_map(a, b, y, theta0=0.0, low=-4.0, high=4.0, tol=1e-6, max_iter=100) -> float:
+    """MAP ability under N(0, 1), port of the original estimators.ability_estimate (D=1)."""
+
+    def score(t):
+        return -t + np.sum(a * (y - _sigmoid(a * (t - b))))
+
+    def score_prime(t):
+        p = _sigmoid(a * (t - b))
+        return -1.0 - np.sum(a * a * (p * (1.0 - p)))
+
+    theta = float(np.clip(theta0, low, high))
+    for _ in range(max_iter):
+        T = score(theta)
+        if np.abs(T) < tol:
+            return theta
+        Tp = score_prime(theta)
+        if not np.isfinite(Tp) or Tp == 0.0:
+            break
+        new_theta = theta - T / Tp
+        if new_theta < low or new_theta > high or not np.isfinite(new_theta):
+            new_theta = float(np.clip(new_theta, low, high))
+        T_abs = abs(T)
+        for _ in range(15):
+            T_new = score(new_theta)
+            if abs(T_new) < T_abs or not np.isfinite(T_new):
+                break
+            new_theta = 0.5 * (new_theta + theta)
+        theta = new_theta
+
+    sL, sH = score(low), score(high)
+    if sL * sH <= 0:
+        lo, hi = low, high
+        for _ in range(80):
+            mid = 0.5 * (lo + hi)
+            sM = score(mid)
+            if abs(sM) < tol:
+                return mid
+            if sL * sM > 0:
+                lo, sL = mid, sM
+            else:
+                hi = mid
+        return 0.5 * (lo + hi)
+    return high if (sL > 0 and sH > 0) else low
+
+
+def _irt_predict(a, b, items, y, theta) -> list[float]:
+    """Observed scores on `items`, 2PL prediction at `theta` on all other items."""
+    pred = scipy.special.expit(a * (theta - b))
+    pred[np.array(items, dtype=int)] = np.array(y, dtype=float)
+    return pred.tolist()
 
 
 def fluid_benchmarking_budgets(
@@ -11,15 +66,7 @@ def fluid_benchmarking_budgets(
     seed: int = 0,
     **kwargs,
 ) -> ModelScoresAtBudget:
-    """Fluid Language Model Benchmarking: Computerized Adaptive Testing via 2PL IRT.
-
-    Paper: "Fluid Language Model Benchmarking" (Li et al., AllenAI, 2025)
-
-    Dynamically routes evaluation items to each model by matching item difficulty
-    and discrimination to the model's evolving latent ability theta.
-    Maximizes Fisher Information at each step:
-        I_j(theta) = a_j^2 * P_j(theta) * (1 - P_j(theta))
-    """
+    """Fluid Benchmarking (Hofmann et al., 2025): 2PL CAT with maximum Fisher information and MAP ability."""
     models = list(data[0]["scores"].keys())
     metric = next(iter(data[0]["scores_metrics"][models[0]]))
     n_models = len(models)
@@ -40,50 +87,36 @@ def fluid_benchmarking_budgets(
     item_stds = np.std(S, axis=0)
     a_params = np.clip(item_stds * 4.0, 0.5, 3.0)
 
-    results_map = {}
-    sorted_budgets = sorted(set(budgets))
+    n_per_budget = {b: max(1, min(int(b // (n_models * np.mean(costs))), n_items)) for b in set(budgets)}
+    n_max = max([n for n in n_per_budget.values() if n < n_items], default=0)
+    cost_div = np.maximum(costs, 1e-12)
 
-    for b in sorted_budgets:
-        n_per_model = max(1, min(int(b // (n_models * np.mean(costs))), n_items))
-        if n_per_model >= n_items:
-            results_map[b] = {m: [item["scores"][m] for item in data] for m in models}
+    runs = {}
+    for m_idx, m in enumerate(models):
+        used = np.zeros(n_items, dtype=bool)
+        items: list[int] = []
+        thetas: list[float] = []
+        theta = 0.0
+        for _ in range(n_max):
+            p = _sigmoid(a_params * (theta - b_params))
+            fisher = a_params**2 * (p * (1.0 - p))
+            j = int(np.argmax(np.where(~used, fisher / cost_div, -np.inf)))
+            used[j] = True
+            items.append(j)
+            idx = np.flatnonzero(used)  # item order, as the original's NaN mask
+            theta = _ability_map(a_params[idx], b_params[idx], Y[m_idx, idx], theta0=theta)
+            thetas.append(theta)
+        runs[m] = (items, thetas)
+
+    results = []
+    for b in budgets:
+        n = n_per_budget[b]
+        if n >= n_items:
+            results.append({m: [item["scores"][m] for item in data] for m in models})
             continue
-
-        model_scores = {}
-        for m_idx, m in enumerate(models):
-            # Start at neutral ability
-            theta = 0.0
-            visited: list[int] = []
-            unvisited = set(range(n_items))
-
-            for _ in range(n_per_model):
-                if not unvisited:
-                    break
-
-                cand_arr = np.array(list(unvisited))
-                # 2PL probability: P(correct | theta)
-                logits = a_params[cand_arr] * (theta - b_params[cand_arr])
-                p_theta = scipy.special.expit(logits)
-                # Fisher information
-                fisher_info = (a_params[cand_arr] ** 2) * p_theta * (1.0 - p_theta)
-                # Cost-adjusted information
-                eff_info = fisher_info / (costs[cand_arr] + 1e-6)
-
-                best_c = int(np.argmax(eff_info))
-                picked_item = cand_arr[best_c]
-
-                visited.append(picked_item)
-                unvisited.remove(picked_item)
-
-                # Online Bayesian update on theta:
-                # theta_new = theta + step * a_j * (y_j - P_j(theta))
-                y_obs = Y[m_idx, picked_item]
-                step = 1.0 / (1.0 + 0.1 * len(visited))
-                theta += step * a_params[picked_item] * (y_obs - p_theta[best_c])
-                theta = float(np.clip(theta, -4.0, 4.0))
-
-            model_scores[m] = _irt_predict(a_params, b_params, visited, [data[j]["scores"][m] for j in visited])
-
-        results_map[b] = model_scores
-
-    return [results_map[b] for b in budgets]
+        out = {}
+        for m in models:
+            items, thetas = runs[m]
+            out[m] = _irt_predict(a_params, b_params, items[:n], [data[j]["scores"][m] for j in items[:n]], thetas[n - 1])
+        results.append(out)
+    return results

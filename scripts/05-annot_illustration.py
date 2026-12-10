@@ -22,7 +22,7 @@ fig, axs = plt.subplots(1, len(PANELS), figsize=(7, 1.9), sharey=False)
 for ax, (title, scenario) in zip(axs, PANELS.items()):
     data = _DATA[scenario](seed=0)
     # items x models, observed minus true score
-    resid = np.array([[item["scores"][m] - item["scores_true"][m] for m in item["scores"]] for item in data])
+    resid = np.array([[item["scores"][m] - item["scores_true"][m] for m in item["scores"]] for item in data]) # type: ignore
     t = np.linspace(0, 1, len(data))
     item_mean = resid.mean(axis=1)
 
@@ -37,7 +37,7 @@ for ax, (title, scenario) in zip(axs, PANELS.items()):
     else:
         ax.scatter(t, item_mean, s=2, color="#a3a3a3", lw=0, zorder=2)
         # one segment per annotator: from joining to leaving the pool, at their average residual
-        annot = np.array([item["annotator"] for item in data])
+        annot = np.array([item["annotator"] for item in data]) # type: ignore
         for a in np.unique(annot):
             t_a = t[annot == a]
             ax.plot([t_a.min(), t_a.max()], [item_mean[annot == a].mean()] * 2, color="black", lw=1.4, solid_capstyle="round", zorder=4)
@@ -52,5 +52,3 @@ for ax, (title, scenario) in zip(axs, PANELS.items()):
 axs[0].set_ylabel("Observed $-$ true score", fontsize=8)
 plt.tight_layout(pad=0.2)
 plt.savefig("computed/05-annot_illustration.svg")
-plt.savefig("computed/05-annot_illustration.pdf")
-plt.savefig("computed/05-annot_illustration.png", dpi=200)

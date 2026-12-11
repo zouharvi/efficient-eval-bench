@@ -53,7 +53,7 @@ def meta_evaluate_scores_subset(model_scores: ModelScoresSubset, model_scores_al
 
     return {
         "corr_tau": scipy.stats.kendalltau(model_avg, model_avg_true).correlation,  # type: ignore
-        "corr_wtau": scipy.stats.weightedtau(model_avg, model_avg_true, weigher=lambda rank: 1 / (rank + 1)).correlation,  # type: ignore
+        "corr_wtau": scipy.stats.weightedtau(model_avg, model_avg_true, weigher=lambda rank: 1 / (rank + 1)**2).correlation,  # type: ignore
         "mae_model": mae_model,
         "mae_item": mae_item,
     }

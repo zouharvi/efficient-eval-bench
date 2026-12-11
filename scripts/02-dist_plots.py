@@ -86,7 +86,8 @@ def main() -> None:
         results = toml.load(f)
 
     for cat_key, (xlabel, items) in CATEGORIES.items():
-        _, ax = plt.subplots(figsize=(3.5, 2.5))
+        plt.figure(figsize=(4.5, 2))
+        ax = plt.gca()
         xs = list(range(len(items)))
 
         for pos, (_, data_name) in enumerate(items):
@@ -103,27 +104,29 @@ def main() -> None:
                 continue
 
             if len(scores) > 1 and np.std(scores) > 0:
-                kde = scipy.stats.gaussian_kde(scores)
+                kde = scipy.stats.gaussian_kde(scores, bw_method=0.15)
                 y = np.sort(np.unique(np.append(np.linspace(scores.min(), scores.max(), 300), rand)))
                 y = y[(y >= scores.min()) & (y <= scores.max())]
                 w = kde(y)
                 w_max = float(np.max(w))
                 w = 0.5 * w / w_max if w_max > 0 else np.zeros_like(w)
 
-                ax.fill_betweenx(y, pos - w, pos, where=y <= rand, interpolate=True, color="#2e7d32", lw=0, zorder=2) # type: ignore
-                ax.fill_betweenx(y, pos - w, pos, where=y >= rand, interpolate=True, color="#991b1b", lw=0, zorder=2) # type: ignore
+                ax.fill_betweenx(y, pos - w - 0.01, pos, where=y <= rand, interpolate=True, color="#273", lw=0, zorder=2) # type: ignore
+                ax.fill_betweenx(y, pos - w - 0.01, pos, where=y >= rand, interpolate=True, color="#f76", lw=0, zorder=2) # type: ignore
 
                 pct = 100.0 * float(np.mean(scores > rand))
                 y_text = rand
                 va = "top"
-                ax.text(pos + 0.05, y_text, f"{pct:.0f}%\nworse\nthan\nrandom", ha="left", va=va, color="black", fontsize=7, zorder=5)
+                ax.text(
+                    pos + 0.05,
+                    min(y_text, 0.24) if cat_key == "annot_strict" or cat_key == "annot_inconsistency" else y_text,
+                    f"{pct:.0f}%\nworse\nthan\nrandom", ha="left", va=va, color="black", fontsize=7, zorder=5)
 
             ax.hlines(rand, pos - 0.5, pos + 0.04, color="black", lw=1.4, zorder=4)
 
         ax.set_xticks(xs)
         ax.set_xticklabels([label for label, _ in items])
         ax.set_xlim(-0.5, len(items) - 0.3)
-        ax.margins(y=0.08)
         ax.invert_yaxis()
         ax.set_xlabel(xlabel)
         ax.set_ylabel(r"Item MAE")
@@ -131,7 +134,7 @@ def main() -> None:
         ax.spines["top"].set_visible(False)
         ax.spines["right"].set_visible(False)
 
-        plt.tight_layout(pad=0.1)
+        plt.tight_layout(pad=0.15)
         plt.savefig(f"computed/02-dist_{cat_key}.svg")
         
 

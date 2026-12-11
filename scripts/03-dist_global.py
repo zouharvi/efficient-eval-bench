@@ -13,9 +13,9 @@ plt.rcParams["mathtext.fontset"] = "stix"
 
 RANDOM_METHOD = "Random (uniform)"
 METRICS: list[tuple[str, str, str, bool]] = [
-    ("corr_tau", "Model ranking", r"model ranking $\tau$", False),
-    ("corr_wtau", "Model ranking", r"weighted model ranking $\tau$", False),
-    ("mae_model", "Model-level", "model avg score MAE", True),
+    ("corr_tau", "Model ranking", r"correlation $\tau$", False),
+    ("corr_wtau", "Model ranking", r"weighted correlation $\tau$", False),
+    ("mae_model", "Model-level", "model avg. score MAE", True),
     ("mae_item", "Item-level", "model-item score MAE", True),
 ]
 
@@ -63,7 +63,7 @@ def main() -> None:
         span = max(1e-12, x_max - x_min)
 
         if len(scores) > 1 and np.std(scores) > 0:
-            kde = scipy.stats.gaussian_kde(scores)
+            kde = scipy.stats.gaussian_kde(scores, bw_method=0.15)
             x = np.sort(np.unique(np.concatenate([np.linspace(float(scores.min()), float(scores.max()), 300), [x_min, rand, x_max]])))
             x = x[(x >= float(scores.min())) & (x <= float(scores.max()))]
             h = kde(x)
@@ -72,12 +72,12 @@ def main() -> None:
 
             green_mask = x <= rand if lower_is_better else x >= rand
             red_mask = x >= rand if lower_is_better else x <= rand
-            ax.fill_between(x, 0, h, where=green_mask, interpolate=True, color="#2e7d32", lw=0, zorder=2)
-            ax.fill_between(x, 0, h, where=red_mask, interpolate=True, color="#991b1b", lw=0, zorder=2)
+            ax.fill_between(x, 0, h + 0.04, where=green_mask, interpolate=True, color="#273", lw=0, zorder=2)
+            ax.fill_between(x, 0, h + 0.04, where=red_mask, interpolate=True, color="#f76", lw=0, zorder=2)
 
             pct = 100.0 * float(np.mean(scores > rand if lower_is_better else scores < rand))
             if metric == "mae_item":
-                x_text, ha = rand - 0.025 * span, "left"
+                x_text, ha = rand - 0.125 * span, "left"
             elif lower_is_better:
                 x_text, ha = (rand + 0.045 * span, "right") if (x_max - rand) >= 0.25 * span else (x_max, "left")
             else:

@@ -1,0 +1,4029 @@
+[item_hetero_selbias_vs_mae]
+r = 0.830998516315339
+n = 38
+
+[model_hetero_gap_vs_dtau]
+r = -0.5278330527067707
+n = 49
+
+[strict_tsel_vs_mae]
+r = 0.5295084555697726
+n = 38
+
+[method."100 Instances".base]
+corr_tau = 0.9711111111111111
+corr_wtau = 0.9708873556702072
+mae_model = 0.00731364337609673
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.007159329608461656
+
+[method."100 Instances"."4 models"]
+corr_tau = 1.0
+corr_wtau = 0.9999999999999999
+mae_model = 0.0023948738846974326
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.0021157233781736577
+
+[method."100 Instances"."16 models"]
+corr_tau = 0.9711111111111111
+corr_wtau = 0.970887355670207
+mae_model = 0.007313643376096731
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.007159329608461656
+
+[method."100 Instances"."256 models"]
+corr_tau = 0.7807437624170589
+corr_wtau = 0.8405990198372036
+mae_model = 0.07825375222655484
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.07699099842321687
+
+[method."100 Instances"."Item heteroscedasticity 3"]
+corr_tau = 0.8916969766108317
+corr_wtau = 0.916100295289247
+mae_model = 0.0428907103576054
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.04174960701413322
+
+[method."100 Instances"."Model heteroscedasticity 3"]
+corr_tau = 0.9688888888888891
+corr_wtau = 0.965108877511885
+mae_model = 0.005679662885524599
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.00549041514595558
+noisy_gap = 0.0028790176585323955
+
+[method."100 Instances"."Annotator strict 3"]
+corr_tau = 0.6981481481481481
+corr_wtau = 0.7500436689002203
+mae_model = 0.3179199160134022
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.3179199160134022
+
+[method."100 Instances"."Annotator inconsistency 3"]
+corr_tau = 0.48518518518518505
+corr_wtau = 0.5416869573489135
+mae_model = 0.05942242278231268
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = 0.03217467171007643
+
+[method."100 Instances"."Metric noise 2.0"]
+corr_tau = 0.851111111111111
+corr_wtau = 0.8614172679738259
+mae_model = 0.024208228882313883
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.01099768103330273
+
+[method."ATLAS (CAT)".base]
+corr_tau = 0.924814814814815
+corr_wtau = 0.9251325654410663
+mae_model = 0.039791821827646415
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.039541246422536584
+
+[method."ATLAS (CAT)"."4 models"]
+corr_tau = 0.7111111111111115
+corr_wtau = 0.7167407407407407
+mae_model = 0.07039438536671692
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.06399646796745699
+
+[method."ATLAS (CAT)"."16 models"]
+corr_tau = 0.924814814814815
+corr_wtau = 0.925132565441066
+mae_model = 0.039791821827646415
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.03954124642253658
+
+[method."ATLAS (CAT)"."256 models"]
+corr_tau = 0.903464052287582
+corr_wtau = 0.9273183458878995
+mae_model = 0.015675083671268287
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.014283335431125243
+
+[method."ATLAS (CAT)"."Item heteroscedasticity 3"]
+corr_tau = 0.9444444444444446
+corr_wtau = 0.9261328273009417
+mae_model = 0.034618039807157844
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.028732757777193745
+
+[method."ATLAS (CAT)"."Model heteroscedasticity 3"]
+corr_tau = 0.7685185185185184
+corr_wtau = 0.8260742240122997
+mae_model = 0.0449829458693402
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.042953604169431885
+noisy_gap = -0.05306040981126694
+
+[method."ATLAS (CAT)"."Annotator strict 3"]
+corr_tau = 0.7207407407407407
+corr_wtau = 0.7390226408088892
+mae_model = 0.2102799203096818
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.20975470879519773
+
+[method."ATLAS (CAT)"."Annotator inconsistency 3"]
+corr_tau = 0.6418518518518518
+corr_wtau = 0.6415101229659137
+mae_model = 0.06350998987217768
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.05620310830852368
+
+[method."ATLAS (CAT)"."Metric noise 2.0"]
+corr_tau = 0.8277777777777776
+corr_wtau = 0.8531839702964226
+mae_model = 0.06486771885996631
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.06072041802410254
+
+[method."Active Evaluation (Beat-the-Mean)".base]
+corr_tau = 0.8618518518518516
+corr_wtau = 0.8901557538041696
+mae_model = 0.05198885150904994
+t_sel = 0.28985986544632464
+lat_sel = -0.10336327049768469
+sel_bias = -0.04930349348039467
+bias = -0.04930349348039467
+
+[method."Active Evaluation (Beat-the-Mean)"."4 models"]
+corr_tau = 0.9111111111111111
+corr_wtau = 0.9460740740740738
+mae_model = 0.07241130212066677
+t_sel = 0.2927025558857357
+lat_sel = -0.06578182485416335
+sel_bias = -0.07027997398408761
+bias = -0.07027997398408761
+
+[method."Active Evaluation (Beat-the-Mean)"."16 models"]
+corr_tau = 0.8618518518518516
+corr_wtau = 0.8901557538041696
+mae_model = 0.05198885150904994
+t_sel = 0.28985986544632464
+lat_sel = -0.10336327049768469
+sel_bias = -0.04930349348039467
+bias = -0.04930349348039467
+
+[method."Active Evaluation (Beat-the-Mean)"."256 models"]
+corr_tau = 0.8851375272331156
+corr_wtau = 0.9299373302178011
+mae_model = 0.04632897600292658
+t_sel = 0.29174916322420236
+lat_sel = -0.13170396937925521
+sel_bias = -0.04412735489612873
+bias = -0.04412735489612873
+
+[method."Active Evaluation (Beat-the-Mean)"."Item heteroscedasticity 3"]
+corr_tau = 0.937037037037037
+corr_wtau = 0.9477978052625003
+mae_model = 0.05884083502052487
+t_sel = 0.29071098372560633
+lat_sel = -0.13097602005179354
+sel_bias = -0.05458736049202535
+bias = -0.05458736049202535
+
+[method."Active Evaluation (Beat-the-Mean)"."Model heteroscedasticity 3"]
+corr_tau = 0.8711111111111112
+corr_wtau = 0.889048075737288
+mae_model = 0.057958373191678646
+t_sel = 0.2956861066630623
+lat_sel = -0.09290621166393953
+sel_bias = -0.05532782588750766
+bias = -0.05532782588750766
+noisy_gap = 0.034024387250635835
+
+[method."Active Evaluation (Beat-the-Mean)"."Annotator strict 3"]
+corr_tau = 0.8344444444444445
+corr_wtau = 0.8580266430073145
+mae_model = 0.23793713210122439
+t_sel = 0.29518720084725963
+lat_sel = -0.11834690536352784
+sel_bias = -0.051549897542014854
+bias = -0.23793713210122439
+
+[method."Active Evaluation (Beat-the-Mean)"."Annotator inconsistency 3"]
+corr_tau = 0.6937037037037037
+corr_wtau = 0.6833582623874261
+mae_model = 0.07340102706653566
+t_sel = 0.28986544034326567
+lat_sel = -0.11021837292732635
+sel_bias = -0.0522705370785493
+bias = -0.07099168514802251
+
+[method."Active Evaluation (Beat-the-Mean)"."Metric noise 2.0"]
+corr_tau = 0.8559259259259261
+corr_wtau = 0.8561798071849746
+mae_model = 0.02138479200878551
+t_sel = 0.2879093953140932
+lat_sel = -0.0038788425378820596
+sel_bias = -0.007956679271575898
+bias = -0.007956679271575898
+
+[method."Active Testing (LURE)".base]
+corr_tau = 0.8777777777777778
+corr_wtau = 0.8713691118712299
+mae_model = 0.04442643255624626
+t_sel = 0.507029071546974
+lat_sel = -0.07481765910446228
+sel_bias = -0.025602077810031668
+bias = 0.0009559522221259972
+
+[method."Active Testing (LURE)"."4 models"]
+corr_tau = 0.9185185185185186
+corr_wtau = 0.9019259259259259
+mae_model = 0.07974092085090487
+t_sel = 0.5109431586276609
+lat_sel = -0.0770924732316907
+sel_bias = -0.029666462356937744
+bias = 0.012449568144216144
+
+[method."Active Testing (LURE)"."16 models"]
+corr_tau = 0.8777777777777778
+corr_wtau = 0.8713691118712297
+mae_model = 0.04442643255624626
+t_sel = 0.507029071546974
+lat_sel = -0.0748176591044623
+sel_bias = -0.025602077810031668
+bias = 0.0009559522221259982
+
+[method."Active Testing (LURE)"."256 models"]
+corr_tau = 0.8835593681917211
+corr_wtau = 0.9093207315408478
+mae_model = 0.04010314672634406
+t_sel = 0.511423070126143
+lat_sel = -0.08385769771101732
+sel_bias = -0.019137971797083136
+bias = -0.0006615574115565089
+
+[method."Active Testing (LURE)"."Item heteroscedasticity 3"]
+corr_tau = 0.9866666666666666
+corr_wtau = 0.9838735345852718
+mae_model = 0.04780925714010386
+t_sel = 0.5081287919754853
+lat_sel = -0.12018160034371642
+sel_bias = -0.02452454487766146
+bias = 0.011692103491902623
+
+[method."Active Testing (LURE)"."Model heteroscedasticity 3"]
+corr_tau = 0.9314814814814815
+corr_wtau = 0.9188534468303685
+mae_model = 0.04490106864512927
+t_sel = 0.5087863557803437
+lat_sel = -0.06165403874609273
+sel_bias = -0.028687320204335655
+bias = 0.0026820307259207542
+noisy_gap = -0.0016072940437976545
+
+[method."Active Testing (LURE)"."Annotator strict 3"]
+corr_tau = 0.804074074074074
+corr_wtau = 0.8042035242384096
+mae_model = 0.30726481857191634
+t_sel = 0.507029071546974
+lat_sel = -0.07481765910446228
+sel_bias = -0.025602077810031668
+bias = -0.30726481857191634
+
+[method."Active Testing (LURE)"."Annotator inconsistency 3"]
+corr_tau = 0.4981481481481482
+corr_wtau = 0.508913523812338
+mae_model = 0.06828164737335707
+t_sel = 0.507029071546974
+lat_sel = -0.07481765910446228
+sel_bias = -0.025602077810031668
+bias = -0.03475098142395769
+
+[method."Active Testing (LURE)"."Metric noise 2.0"]
+corr_tau = 0.8474074074074074
+corr_wtau = 0.8508584855695023
+mae_model = 0.01793144252291099
+t_sel = 0.5096761770454491
+lat_sel = 0.015875960747179837
+sel_bias = 0.0012371591916754939
+bias = 0.0029878950350569217
+
+[method.Adaptive-Arena.base]
+corr_tau = 0.8599041078533871
+corr_wtau = 0.8654359075398119
+mae_model = 0.01679907792216555
+t_sel = 0.249498997995992
+lat_sel = 0.013981718738744198
+sel_bias = -0.0005879158841689372
+bias = -0.0005860482864462614
+
+[method.Adaptive-Arena."4 models"]
+corr_tau = 0.9037037037037038
+corr_wtau = 0.9244444444444443
+mae_model = 0.01728555925549678
+t_sel = 0.249498997995992
+lat_sel = 0.010550878890314723
+sel_bias = -0.002547807961732531
+bias = -0.0025397895257636433
+
+[method.Adaptive-Arena."16 models"]
+corr_tau = 0.8599041078533871
+corr_wtau = 0.8654359075398119
+mae_model = 0.016799077922165555
+t_sel = 0.249498997995992
+lat_sel = 0.013981718738744197
+sel_bias = -0.0005879158841689369
+bias = -0.0005860482864462617
+
+[method.Adaptive-Arena."256 models"]
+corr_tau = 0.8608728213507626
+corr_wtau = 0.8893533519624083
+mae_model = 0.017441097432631912
+t_sel = 0.24615846275885103
+lat_sel = 0.011964518990673047
+sel_bias = 0.005543687584758717
+bias = 0.005477709594328247
+
+[method.Adaptive-Arena."Item heteroscedasticity 3"]
+corr_tau = 0.9721294359204292
+corr_wtau = 0.951701657072146
+mae_model = 0.01908282014724672
+t_sel = 0.249498997995992
+lat_sel = 0.014059096663273827
+sel_bias = -0.00225219742369542
+bias = -0.002282581044325104
+
+[method.Adaptive-Arena."Model heteroscedasticity 3"]
+corr_tau = 0.7786505169233643
+corr_wtau = 0.742007760373202
+mae_model = 0.022243473264796736
+t_sel = 0.249498997995992
+lat_sel = 0.013817762478594536
+sel_bias = -0.002724203381161824
+bias = -0.0026977290048916637
+noisy_gap = -0.010953054490829423
+
+[method.Adaptive-Arena."Annotator strict 3"]
+corr_tau = 0.8224703007650105
+corr_wtau = 0.8264504062350236
+mae_model = 0.16468588842581808
+t_sel = 0.249498997995992
+lat_sel = 0.01382494637600611
+sel_bias = -0.0005703423053498464
+bias = -0.16395847363652716
+
+[method.Adaptive-Arena."Annotator inconsistency 3"]
+corr_tau = 0.6862962962962963
+corr_wtau = 0.691095642727366
+mae_model = 0.039732115899413986
+t_sel = 0.249498997995992
+lat_sel = 0.01391263249473796
+sel_bias = -0.0006530363767620364
+bias = -0.023622832391648262
+
+[method.Adaptive-Arena."Metric noise 2.0"]
+corr_tau = 0.8599041078533871
+corr_wtau = 0.8654359075398119
+mae_model = 0.016799077922165555
+t_sel = 0.249498997995992
+lat_sel = 0.013981718738744197
+sel_bias = -0.0005879158841689369
+bias = -0.000586048286446262
+
+[method."Anchor Points".base]
+corr_tau = 0.8974074074074074
+corr_wtau = 0.896831254118494
+mae_model = 0.012990664536045587
+t_sel = 0.4676666730285968
+lat_sel = 0.004609347860040459
+sel_bias = -0.002790612997946383
+bias = 0.006383823049844163
+
+[method."Anchor Points"."4 models"]
+corr_tau = 0.8814814814814814
+corr_wtau = 0.8794074074074075
+mae_model = 0.013774500066576503
+t_sel = 0.4752077527188415
+lat_sel = 0.012442296299302031
+sel_bias = -0.0011154424167689639
+bias = 0.0019258702898441514
+
+[method."Anchor Points"."16 models"]
+corr_tau = 0.8974074074074074
+corr_wtau = 0.896831254118494
+mae_model = 0.012990664536045587
+t_sel = 0.4676666730285968
+lat_sel = 0.004609347860040459
+sel_bias = -0.002790612997946383
+bias = 0.006383823049844163
+
+[method."Anchor Points"."256 models"]
+corr_tau = 0.8522072440087148
+corr_wtau = 0.8840479853676175
+mae_model = 0.021574595210946894
+t_sel = 0.4578755118703014
+lat_sel = 0.008269331044763037
+sel_bias = 0.003894918703409132
+bias = 0.012304817579008604
+
+[method."Anchor Points"."Item heteroscedasticity 3"]
+corr_tau = 0.9648148148148149
+corr_wtau = 0.9542207514778012
+mae_model = 0.009163991349513591
+t_sel = 0.4721459508081417
+lat_sel = 0.00785452295288622
+sel_bias = -0.0014033453964944558
+bias = 0.005187102327011937
+
+[method."Anchor Points"."Model heteroscedasticity 3"]
+corr_tau = 0.9618518518518518
+corr_wtau = 0.9533686645798438
+mae_model = 0.004898366713432282
+t_sel = 0.4814293931778902
+lat_sel = 0.024829146719757618
+sel_bias = 0.00291036221595298
+bias = 0.001870895375599922
+noisy_gap = -0.0002588840679947417
+
+[method."Anchor Points"."Annotator strict 3"]
+corr_tau = 0.8281481481481483
+corr_wtau = 0.8279984604274884
+mae_model = 0.28244282621711586
+t_sel = 0.4676666730285968
+lat_sel = 0.004609347860040459
+sel_bias = -0.002790612997946383
+bias = -0.28244282621711586
+
+[method."Anchor Points"."Annotator inconsistency 3"]
+corr_tau = 0.5507407407407408
+corr_wtau = 0.5607595708781357
+mae_model = 0.0489393402776741
+t_sel = 0.4676666730285968
+lat_sel = 0.004609347860040457
+sel_bias = -0.0027906129979463823
+bias = -0.031014991896196366
+
+[method."Anchor Points"."Metric noise 2.0"]
+corr_tau = 0.8299999999999998
+corr_wtau = 0.8304926268743928
+mae_model = 0.019276727531581078
+t_sel = 0.47092154043536805
+lat_sel = 0.021133666370345215
+sel_bias = 0.0025859872791256316
+bias = -0.0011600521897877536
+
+[method.Arena-Lite.base]
+corr_tau = 0.8597647338792953
+corr_wtau = 0.8634205030385063
+mae_model = 0.0168014932391724
+t_sel = 0.249498997995992
+lat_sel = 0.013331001216768019
+sel_bias = -0.0007066022860798219
+bias = -0.0007066022860798209
+
+[method.Arena-Lite."4 models"]
+corr_tau = 0.9037037037037038
+corr_wtau = 0.9244444444444443
+mae_model = 0.016870913157348205
+t_sel = 0.249498997995992
+lat_sel = 0.010765630022228575
+sel_bias = -0.0020261498923278463
+bias = -0.0020261498923278545
+
+[method.Arena-Lite."16 models"]
+corr_tau = 0.8597647338792953
+corr_wtau = 0.8634205030385063
+mae_model = 0.0168014932391724
+t_sel = 0.249498997995992
+lat_sel = 0.013331001216768019
+sel_bias = -0.0007066022860798216
+bias = -0.0007066022860798206
+
+[method.Arena-Lite."256 models"]
+corr_tau = 0.8632113877935063
+corr_wtau = 0.8926136867097625
+mae_model = 0.01737971090751487
+t_sel = 0.249498997995992
+lat_sel = 0.01315384388604908
+sel_bias = 0.0059320977747324
+bias = 0.005932097774732399
+
+[method.Arena-Lite."Item heteroscedasticity 3"]
+corr_tau = 0.9726721806783041
+corr_wtau = 0.953593965883802
+mae_model = 0.018985649760269414
+t_sel = 0.249498997995992
+lat_sel = 0.013331001216768019
+sel_bias = -0.0025577342388204646
+bias = -0.002557734238820473
+
+[method.Arena-Lite."Model heteroscedasticity 3"]
+corr_tau = 0.777807672346371
+corr_wtau = 0.7403860440876978
+mae_model = 0.022227301254857525
+t_sel = 0.249498997995992
+lat_sel = 0.013331001216768019
+sel_bias = -0.0030042227554880185
+bias = -0.003004222755488014
+noisy_gap = -0.01074024295729689
+
+[method.Arena-Lite."Annotator strict 3"]
+corr_tau = 0.8227323556094883
+corr_wtau = 0.8250498313307241
+mae_model = 0.1648025871097661
+t_sel = 0.249498997995992
+lat_sel = 0.013331001216768019
+sel_bias = -0.0007066022860798219
+bias = -0.16408286476080486
+
+[method.Arena-Lite."Annotator inconsistency 3"]
+corr_tau = 0.6902375971287225
+corr_wtau = 0.6963514878093413
+mae_model = 0.03956462888655852
+t_sel = 0.249498997995992
+lat_sel = 0.013331001216768019
+sel_bias = -0.0007066022860798219
+bias = -0.023639424168733204
+
+[method.Arena-Lite."Metric noise 2.0"]
+corr_tau = 0.8597647338792953
+corr_wtau = 0.8634205030385063
+mae_model = 0.0168014932391724
+t_sel = 0.249498997995992
+lat_sel = 0.013331001216768019
+sel_bias = -0.0007066022860798216
+bias = -0.0007066022860798206
+
+[method."Bias Bounded (Submodular)".base]
+corr_tau = 0.9496296296296296
+corr_wtau = 0.9554843063213023
+mae_model = 0.004655260260028499
+t_sel = 0.4929541948093719
+lat_sel = -0.11798669272593626
+sel_bias = -0.03693821381745001
+bias = 0.0014212269270779529
+
+[method."Bias Bounded (Submodular)"."4 models"]
+corr_tau = 0.9555555555555556
+corr_wtau = 0.9644444444444442
+mae_model = 0.0019159920814565468
+t_sel = 0.48606867350220717
+lat_sel = -0.1130216071985978
+sel_bias = -0.043222545005460467
+bias = 0.0007240111214110285
+
+[method."Bias Bounded (Submodular)"."16 models"]
+corr_tau = 0.9496296296296296
+corr_wtau = 0.9554843063213023
+mae_model = 0.004655260260028499
+t_sel = 0.4929541948093719
+lat_sel = -0.11798669272593626
+sel_bias = -0.03693821381745001
+bias = 0.0014212269270779529
+
+[method."Bias Bounded (Submodular)"."256 models"]
+corr_tau = 0.8708510348583878
+corr_wtau = 0.8911941793481165
+mae_model = 0.016299020616347967
+t_sel = 0.49312271986654077
+lat_sel = -0.14845464093142735
+sel_bias = -0.04116803034502945
+bias = 0.005311856107989515
+
+[method."Bias Bounded (Submodular)"."Item heteroscedasticity 3"]
+corr_tau = 0.9992592592592593
+corr_wtau = 0.9997190938350169
+mae_model = 0.0006803676868736167
+t_sel = 0.5009788946499703
+lat_sel = -0.18369052003358718
+sel_bias = -0.050805687884554154
+bias = -0.00027333654949336845
+
+[method."Bias Bounded (Submodular)"."Model heteroscedasticity 3"]
+corr_tau = 0.9792592592592595
+corr_wtau = 0.9634263845645223
+mae_model = 0.001873619815550105
+t_sel = 0.4951688972300863
+lat_sel = -0.12003780699789242
+sel_bias = -0.04934082763294654
+bias = 0.000281624578429889
+noisy_gap = 0.0021055082564660973
+
+[method."Bias Bounded (Submodular)"."Annotator strict 3"]
+corr_tau = 0.8337037037037038
+corr_wtau = 0.8248846253170055
+mae_model = 0.3134053751127407
+t_sel = 0.4929541948093718
+lat_sel = -0.11798669272593627
+sel_bias = -0.03693821381745001
+bias = -0.3134053751127407
+
+[method."Bias Bounded (Submodular)"."Annotator inconsistency 3"]
+corr_tau = 0.41814814814814805
+corr_wtau = 0.37484901787650055
+mae_model = 0.0605011430493065
+t_sel = 0.4929541948093719
+lat_sel = -0.11798669272593626
+sel_bias = -0.03693821381745001
+bias = -0.04091153393466014
+
+[method."Bias Bounded (Submodular)"."Metric noise 2.0"]
+corr_tau = 0.8562962962962961
+corr_wtau = 0.8465355445938308
+mae_model = 0.02067407676328069
+t_sel = 0.4901614495304541
+lat_sel = -0.007033901511480383
+sel_bias = -0.010195359254528774
+bias = -0.0106331128714868
+
+[method.CollabEval.base]
+corr_tau = 0.8340740740740739
+corr_wtau = 0.83963193935321
+mae_model = 0.01587381867026576
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = 0.0036176638194152407
+
+[method.CollabEval."4 models"]
+corr_tau = 0.7407407407407406
+corr_wtau = 0.7525925925925926
+mae_model = 0.016895997618012654
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.0028479749145040693
+
+[method.CollabEval."16 models"]
+corr_tau = 0.8340740740740742
+corr_wtau = 0.83963193935321
+mae_model = 0.015873818670265764
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = 0.0036176638194152398
+
+[method.CollabEval."256 models"]
+corr_tau = 0.8333115468409588
+corr_wtau = 0.8655069068105892
+mae_model = 0.015931923628900967
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = 0.00016573970807060273
+
+[method.CollabEval."Item heteroscedasticity 3"]
+corr_tau = 0.8744444444444445
+corr_wtau = 0.864075636842625
+mae_model = 0.013059817360208201
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = 0.00014798633946711486
+
+[method.CollabEval."Model heteroscedasticity 3"]
+corr_tau = 0.8066666666666669
+corr_wtau = 0.8012235403075192
+mae_model = 0.015506312345969686
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = 0.002460613435944071
+noisy_gap = 0.007650173751435866
+
+[method.CollabEval."Annotator strict 3"]
+corr_tau = 0.7722222222222223
+corr_wtau = 0.795988355345022
+mae_model = 0.3011632788158497
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.3011632788158497
+
+[method.CollabEval."Annotator inconsistency 3"]
+corr_tau = 0.5640740740740742
+corr_wtau = 0.5387656821984823
+mae_model = 0.05094884547500377
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.03420588223493248
+
+[method.CollabEval."Metric noise 2.0"]
+corr_tau = 0.8340740740740742
+corr_wtau = 0.83963193935321
+mae_model = 0.015873818670265764
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = 0.0036176638194152398
+
+[method."Confident Rankings (Continuous CAT)".base]
+corr_tau = 0.9244444444444445
+corr_wtau = 0.9359597001800944
+mae_model = 0.016381984413283465
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = 0.0005765509751104471
+
+[method."Confident Rankings (Continuous CAT)"."4 models"]
+corr_tau = 0.925925925925926
+corr_wtau = 0.9567407407407406
+mae_model = 0.10444512586483756
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = 0.009584442109033508
+
+[method."Confident Rankings (Continuous CAT)"."16 models"]
+corr_tau = 0.9244444444444445
+corr_wtau = 0.9359597001800944
+mae_model = 0.016381984413283465
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = 0.0005765509751104471
+
+[method."Confident Rankings (Continuous CAT)"."256 models"]
+corr_tau = 0.9128363289760348
+corr_wtau = 0.9385144818246371
+mae_model = 0.008187985471997398
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.0022035577388938347
+
+[method."Confident Rankings (Continuous CAT)"."Item heteroscedasticity 3"]
+corr_tau = 0.9374074074074075
+corr_wtau = 0.9306224848694864
+mae_model = 0.036110049815321066
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = 0.017669407347982603
+
+[method."Confident Rankings (Continuous CAT)"."Model heteroscedasticity 3"]
+corr_tau = 0.8185185185185182
+corr_wtau = 0.7730025036977997
+mae_model = 0.027197942792934526
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.0014627816775551656
+noisy_gap = 0.013481429864196471
+
+[method."Confident Rankings (Continuous CAT)"."Annotator strict 3"]
+corr_tau = 0.8488888888888888
+corr_wtau = 0.8558844969787616
+mae_model = 0.29864013487486474
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.29864013487486474
+
+[method."Confident Rankings (Continuous CAT)"."Annotator inconsistency 3"]
+corr_tau = 0.6825925925925925
+corr_wtau = 0.6467666154514533
+mae_model = 0.038862006140133305
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.0251624147469241
+
+[method."Confident Rankings (Continuous CAT)"."Metric noise 2.0"]
+corr_tau = 0.8600000000000001
+corr_wtau = 0.8642794500738921
+mae_model = 0.01610866689121504
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.002524555225142324
+
+[method."Cost-Aware Gittins".base]
+corr_tau = 0.7151851851851849
+corr_wtau = 0.8233550790882339
+mae_model = 0.051596370232209816
+t_sel = 0.249498997995992
+lat_sel = -0.05098338871960318
+sel_bias = -0.04753670245993731
+bias = -0.04753670245993731
+
+[method."Cost-Aware Gittins"."4 models"]
+corr_tau = 0.7259259259259261
+corr_wtau = 0.7893333333333332
+mae_model = 0.06505438475264205
+t_sel = 0.249498997995992
+lat_sel = -0.06368315585295457
+sel_bias = -0.05823689169987212
+bias = -0.05823689169987212
+
+[method."Cost-Aware Gittins"."16 models"]
+corr_tau = 0.7151851851851851
+corr_wtau = 0.8233550790882338
+mae_model = 0.051596370232209796
+t_sel = 0.249498997995992
+lat_sel = -0.05098338871960317
+sel_bias = -0.047536702459937304
+bias = -0.047536702459937304
+
+[method."Cost-Aware Gittins"."256 models"]
+corr_tau = 0.7137416012587773
+corr_wtau = 0.8573078286283828
+mae_model = 0.05770851427789331
+t_sel = 0.249498997995992
+lat_sel = -0.04569404083229455
+sel_bias = -0.03651943209817657
+bias = -0.03651943209817657
+
+[method."Cost-Aware Gittins"."Item heteroscedasticity 3"]
+corr_tau = 0.9037037037037037
+corr_wtau = 0.9285432368929872
+mae_model = 0.05178601263422175
+t_sel = 0.249498997995992
+lat_sel = -0.05556291850924148
+sel_bias = -0.045740899348017124
+bias = -0.045740899348017124
+
+[method."Cost-Aware Gittins"."Model heteroscedasticity 3"]
+corr_tau = 0.7722222222222223
+corr_wtau = 0.8466519583104243
+mae_model = 0.06008810093191518
+t_sel = 0.249498997995992
+lat_sel = -0.05914680150935451
+sel_bias = -0.057397665276608466
+bias = -0.057397665276608466
+noisy_gap = 0.015437198147556591
+
+[method."Cost-Aware Gittins"."Annotator strict 3"]
+corr_tau = 0.11296296296296296
+corr_wtau = 0.08763120024166454
+mae_model = 0.2099006460101999
+t_sel = 0.249498997995992
+lat_sel = -0.054248409783330495
+sel_bias = -0.04803941996271467
+bias = -0.2085062443740459
+
+[method."Cost-Aware Gittins"."Annotator inconsistency 3"]
+corr_tau = 0.5733333333333333
+corr_wtau = 0.592604394299654
+mae_model = 0.07776078826212564
+t_sel = 0.249498997995992
+lat_sel = -0.052073240778042006
+sel_bias = -0.047170103743375436
+bias = -0.07354982464581593
+
+[method."Cost-Aware Gittins"."Metric noise 2.0"]
+corr_tau = 0.7151851851851851
+corr_wtau = 0.8233550790882338
+mae_model = 0.051596370232209796
+t_sel = 0.249498997995992
+lat_sel = -0.05098338871960317
+sel_bias = -0.047536702459937304
+bias = -0.047536702459937304
+
+[method."Cost-Efficient Estimation (OED)".base]
+corr_tau = 0.9437037037037037
+corr_wtau = 0.9388239392185941
+mae_model = 0.011858326445289112
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.00190011137525928
+
+[method."Cost-Efficient Estimation (OED)"."4 models"]
+corr_tau = 0.9555555555555556
+corr_wtau = 0.9549629629629629
+mae_model = 0.007149642390357989
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.002928974298500884
+
+[method."Cost-Efficient Estimation (OED)"."16 models"]
+corr_tau = 0.9437037037037037
+corr_wtau = 0.9388239392185939
+mae_model = 0.011858326445289115
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.0019001113752592795
+
+[method."Cost-Efficient Estimation (OED)"."256 models"]
+corr_tau = 0.9167293028322441
+corr_wtau = 0.9328413627793198
+mae_model = 0.016147916890407225
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.0016066900562238078
+
+[method."Cost-Efficient Estimation (OED)"."Item heteroscedasticity 3"]
+corr_tau = 0.9903703703703702
+corr_wtau = 0.986566709673583
+mae_model = 0.01037728872564368
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.002173675426318859
+
+[method."Cost-Efficient Estimation (OED)"."Model heteroscedasticity 3"]
+corr_tau = 0.9425925925925926
+corr_wtau = 0.9203534699428045
+mae_model = 0.011594114491004677
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.002418527406932071
+noisy_gap = 8.424200243358244e-5
+
+[method."Cost-Efficient Estimation (OED)"."Annotator strict 3"]
+corr_tau = 0.8762962962962962
+corr_wtau = 0.8727076656206711
+mae_model = 0.16163323742733549
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.15993923807951388
+
+[method."Cost-Efficient Estimation (OED)"."Annotator inconsistency 3"]
+corr_tau = 0.6777777777777778
+corr_wtau = 0.6588411036797142
+mae_model = 0.039827071698684643
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.012739600343065123
+
+[method."Cost-Efficient Estimation (OED)"."Metric noise 2.0"]
+corr_tau = 0.8655555555555553
+corr_wtau = 0.8664166455873038
+mae_model = 0.03571425831367894
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.02341904411025708
+
+[method.DiffUse.base]
+corr_tau = 0.8944444444444445
+corr_wtau = 0.8927876141297199
+mae_model = 0.16491101598681016
+t_sel = 0.5002074554753246
+lat_sel = -0.47563619280894864
+sel_bias = -0.16491101598681016
+bias = -0.16491101598681016
+
+[method.DiffUse."4 models"]
+corr_tau = 0.8444444444444444
+corr_wtau = 0.8441481481481481
+mae_model = 0.2166422121534893
+t_sel = 0.49569850459296005
+lat_sel = -0.5504892598814871
+sel_bias = -0.2166422121534893
+bias = -0.2166422121534893
+
+[method.DiffUse."16 models"]
+corr_tau = 0.8944444444444446
+corr_wtau = 0.8927876141297202
+mae_model = 0.16491101598681016
+t_sel = 0.5002074554753245
+lat_sel = -0.47563619280894864
+sel_bias = -0.16491101598681016
+bias = -0.16491101598681016
+
+[method.DiffUse."256 models"]
+corr_tau = 0.8838848039215687
+corr_wtau = 0.921214002784825
+mae_model = 0.21214389265602868
+t_sel = 0.5021359088547466
+lat_sel = -0.6212365805521849
+sel_bias = -0.21214389265602868
+bias = -0.21214389265602868
+
+[method.DiffUse."Item heteroscedasticity 3"]
+corr_tau = 0.8637037037037039
+corr_wtau = 0.88578244063771
+mae_model = 0.30845889362129497
+t_sel = 0.5029020651532342
+lat_sel = -0.742176973335158
+sel_bias = -0.30845889362129497
+bias = -0.30845889362129497
+
+[method.DiffUse."Model heteroscedasticity 3"]
+corr_tau = 0.7688888888888891
+corr_wtau = 0.7275863422024135
+mae_model = 0.167944795308979
+t_sel = 0.5039835505225618
+lat_sel = -0.4195187908502926
+sel_bias = -0.167944795308979
+bias = -0.167944795308979
+noisy_gap = 0.07357815142156694
+
+[method.DiffUse."Annotator strict 3"]
+corr_tau = 0.7985185185185184
+corr_wtau = 0.8074552733315029
+mae_model = 0.38951416605365097
+t_sel = 0.5002074554753246
+lat_sel = -0.4756361928089486
+sel_bias = -0.16491101598681016
+bias = -0.38951416605365097
+
+[method.DiffUse."Annotator inconsistency 3"]
+corr_tau = 0.5603703703703703
+corr_wtau = 0.5231969377336676
+mae_model = 0.10783356232626419
+t_sel = 0.5002074554753246
+lat_sel = -0.47563619280894864
+sel_bias = -0.16491101598681016
+bias = -0.10624358788286066
+
+[method.DiffUse."Metric noise 2.0"]
+corr_tau = 0.8844444444444444
+corr_wtau = 0.8859071088610041
+mae_model = 0.18087121571662218
+t_sel = 0.5038952483450145
+lat_sel = -0.5230759939183894
+sel_bias = -0.18087121571662218
+bias = -0.18087121571662218
+
+[method."Efficient Benchmarking (Greedy)".base]
+corr_tau = 0.9118518518518518
+corr_wtau = 0.9178009668249061
+mae_model = 0.04978673427483825
+t_sel = 0.4970176879331856
+lat_sel = -0.1452275478164555
+sel_bias = -0.044097881674260604
+bias = -0.044097881674260604
+
+[method."Efficient Benchmarking (Greedy)"."4 models"]
+corr_tau = 0.9037037037037035
+corr_wtau = 0.8933333333333332
+mae_model = 0.06446439118761213
+t_sel = 0.5041552014081072
+lat_sel = -0.125031865309615
+sel_bias = -0.047047584024539575
+bias = -0.047047584024539575
+
+[method."Efficient Benchmarking (Greedy)"."16 models"]
+corr_tau = 0.9118518518518518
+corr_wtau = 0.9178009668249061
+mae_model = 0.04978673427483825
+t_sel = 0.4970176879331856
+lat_sel = -0.1452275478164555
+sel_bias = -0.044097881674260604
+bias = -0.044097881674260604
+
+[method."Efficient Benchmarking (Greedy)"."256 models"]
+corr_tau = 0.9125626361655773
+corr_wtau = 0.9344732695456943
+mae_model = 0.04722366824100212
+t_sel = 0.4972388031795515
+lat_sel = -0.15383670605231436
+sel_bias = -0.04180572928024725
+bias = -0.04180572928024725
+
+[method."Efficient Benchmarking (Greedy)"."Item heteroscedasticity 3"]
+corr_tau = 0.9822222222222223
+corr_wtau = 0.9823657227109881
+mae_model = 0.06867250206535921
+t_sel = 0.4968252692333521
+lat_sel = -0.21497702328691506
+sel_bias = -0.04760755538416985
+bias = -0.04760755538416985
+
+[method."Efficient Benchmarking (Greedy)"."Model heteroscedasticity 3"]
+corr_tau = 0.8825925925925926
+corr_wtau = 0.8845321637786913
+mae_model = 0.0743612196581913
+t_sel = 0.49210601944629995
+lat_sel = -0.1617504855450111
+sel_bias = -0.07218128364592093
+bias = -0.07218128364592093
+noisy_gap = 0.05403929577659587
+
+[method."Efficient Benchmarking (Greedy)"."Annotator strict 3"]
+corr_tau = 0.8388888888888889
+corr_wtau = 0.8535963204818913
+mae_model = 0.33504131144539623
+t_sel = 0.4970176879331855
+lat_sel = -0.1452275478164555
+sel_bias = -0.044097881674260604
+bias = -0.33504131144539623
+
+[method."Efficient Benchmarking (Greedy)"."Annotator inconsistency 3"]
+corr_tau = 0.6203703703703703
+corr_wtau = 0.623415963979439
+mae_model = 0.06227998689249256
+t_sel = 0.4970176879331856
+lat_sel = -0.1452275478164555
+sel_bias = -0.044097881674260604
+bias = -0.056874928495345076
+
+[method."Efficient Benchmarking (Greedy)"."Metric noise 2.0"]
+corr_tau = 0.8377777777777777
+corr_wtau = 0.8208723221741991
+mae_model = 0.01793743953786649
+t_sel = 0.48859595487270824
+lat_sel = 0.0029200885340575533
+sel_bias = -0.0016285442261349892
+bias = -0.0016285442261349892
+
+[method.FAQ.base]
+corr_tau = 0.7237037037037037
+corr_wtau = 0.7222409477798327
+mae_model = 0.024351351295331492
+t_sel = 0.5006835496831404
+lat_sel = -0.0007299661298097466
+sel_bias = -0.003946531214374928
+bias = -0.0009437004449042407
+
+[method.FAQ."4 models"]
+corr_tau = 0.7407407407407408
+corr_wtau = 0.7303703703703702
+mae_model = 0.022558006857678246
+t_sel = 0.5032045136127634
+lat_sel = 0.003412298483828804
+sel_bias = -0.0038407495440430533
+bias = 0.0005125718241166088
+
+[method.FAQ."16 models"]
+corr_tau = 0.7237037037037037
+corr_wtau = 0.7222409477798327
+mae_model = 0.024351351295331492
+t_sel = 0.5006835496831404
+lat_sel = -0.0007299661298097478
+sel_bias = -0.003946531214374929
+bias = -0.0009437004449042407
+
+[method.FAQ."256 models"]
+corr_tau = 0.7345792483660132
+corr_wtau = 0.7901057330482624
+mae_model = 0.025941757740827576
+t_sel = 0.5000138011555518
+lat_sel = -0.023485902285255603
+sel_bias = -0.0032187107862237194
+bias = -5.025073712790873e-5
+
+[method.FAQ."Item heteroscedasticity 3"]
+corr_tau = 0.765925925925926
+corr_wtau = 0.7628565068226982
+mae_model = 0.02527270604636952
+t_sel = 0.5010292929774893
+lat_sel = -0.013631079412483831
+sel_bias = -0.005033590136119482
+bias = -0.00015242049838329994
+
+[method.FAQ."Model heteroscedasticity 3"]
+corr_tau = 0.7466666666666666
+corr_wtau = 0.7591849702190062
+mae_model = 0.02121859673901218
+t_sel = 0.5009767087746921
+lat_sel = 0.002953408740973352
+sel_bias = -0.0037209485137354005
+bias = -0.0005939367404903138
+noisy_gap = -0.004123868828382149
+
+[method.FAQ."Annotator strict 3"]
+corr_tau = 0.6362962962962962
+corr_wtau = 0.6361055315212059
+mae_model = 0.30577153651251116
+t_sel = 0.5006648228997678
+lat_sel = -0.0012930889403824412
+sel_bias = -0.0036938772240821694
+bias = -0.30577153651251116
+
+[method.FAQ."Annotator inconsistency 3"]
+corr_tau = 0.4662962962962963
+corr_wtau = 0.4699266185845908
+mae_model = 0.05406662957562938
+t_sel = 0.5006848736935954
+lat_sel = -0.0002603433436234171
+sel_bias = -0.0037256338615014716
+bias = -0.03456598185648933
+
+[method.FAQ."Metric noise 2.0"]
+corr_tau = 0.7111111111111111
+corr_wtau = 0.7137448581289342
+mae_model = 0.026935702110324783
+t_sel = 0.5010043445798121
+lat_sel = 0.010732718705594098
+sel_bias = -0.00022818127201695694
+bias = -0.00032095515166861933
+
+[method."Fluid Benchmarking (CAT)".base]
+corr_tau = 0.9114814814814814
+corr_wtau = 0.9160591497788172
+mae_model = 0.01833073257511495
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.014663704838583619
+
+[method."Fluid Benchmarking (CAT)"."4 models"]
+corr_tau = 0.9111111111111111
+corr_wtau = 0.912
+mae_model = 0.02655980753955575
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.020440628253504435
+
+[method."Fluid Benchmarking (CAT)"."16 models"]
+corr_tau = 0.9114814814814814
+corr_wtau = 0.9160591497788172
+mae_model = 0.01833073257511495
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.014663704838583619
+
+[method."Fluid Benchmarking (CAT)"."256 models"]
+corr_tau = 0.9117824074074072
+corr_wtau = 0.9373790281940968
+mae_model = 0.015418089694640542
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.01169911914946487
+
+[method."Fluid Benchmarking (CAT)"."Item heteroscedasticity 3"]
+corr_tau = 0.9255555555555556
+corr_wtau = 0.9486250119001304
+mae_model = 0.027726118166521395
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.021461308669559084
+
+[method."Fluid Benchmarking (CAT)"."Model heteroscedasticity 3"]
+corr_tau = 0.7544444444444445
+corr_wtau = 0.649720056181841
+mae_model = 0.03305974058832047
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = 0.006643798706931186
+noisy_gap = 0.09473561175586398
+
+[method."Fluid Benchmarking (CAT)"."Annotator strict 3"]
+corr_tau = 0.8518518518518516
+corr_wtau = 0.8614386478514866
+mae_model = 0.2636675911556454
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.2636675911556454
+
+[method."Fluid Benchmarking (CAT)"."Annotator inconsistency 3"]
+corr_tau = 0.6422222222222221
+corr_wtau = 0.6390229530281876
+mae_model = 0.03973180600646472
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.025414951002710805
+
+[method."Fluid Benchmarking (CAT)"."Metric noise 2.0"]
+corr_tau = 0.8322222222222221
+corr_wtau = 0.8244979476445328
+mae_model = 0.014629007553065189
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.000579576763984208
+
+[method."IQ Test for LLMs (Factor Analysis)".base]
+corr_tau = 0.8048148148148149
+corr_wtau = 0.7988440121529611
+mae_model = 0.019196906445650357
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.00034083244775190294
+
+[method."IQ Test for LLMs (Factor Analysis)"."4 models"]
+corr_tau = 0.8444444444444444
+corr_wtau = 0.8322962962962961
+mae_model = 0.01326817622514715
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.002492226262604336
+
+[method."IQ Test for LLMs (Factor Analysis)"."16 models"]
+corr_tau = 0.8048148148148146
+corr_wtau = 0.7988440121529611
+mae_model = 0.019196906445650357
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.00034083244775190294
+
+[method."IQ Test for LLMs (Factor Analysis)"."256 models"]
+corr_tau = 0.7850599128540307
+corr_wtau = 0.8162925297197607
+mae_model = 0.025064841389292228
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -8.807240952361622e-5
+
+[method."IQ Test for LLMs (Factor Analysis)"."Item heteroscedasticity 3"]
+corr_tau = 0.8881481481481482
+corr_wtau = 0.8833008158606431
+mae_model = 0.012117678349200446
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.0013677786191299414
+
+[method."IQ Test for LLMs (Factor Analysis)"."Model heteroscedasticity 3"]
+corr_tau = 0.8311111111111112
+corr_wtau = 0.8566056287059224
+mae_model = 0.01831866902832938
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.0005271136876552827
+noisy_gap = -0.034473331840818924
+
+[method."IQ Test for LLMs (Factor Analysis)"."Annotator strict 3"]
+corr_tau = 0.7488888888888889
+corr_wtau = 0.7548654189659967
+mae_model = 0.29838470975472997
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.29838470975472997
+
+[method."IQ Test for LLMs (Factor Analysis)"."Annotator inconsistency 3"]
+corr_tau = 0.5103703703703705
+corr_wtau = 0.5117025602575266
+mae_model = 0.05709054118487738
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.034555435927500884
+
+[method."IQ Test for LLMs (Factor Analysis)"."Metric noise 2.0"]
+corr_tau = 0.843333333333333
+corr_wtau = 0.870401450935064
+mae_model = 0.01667573090101098
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.0051012071448866235
+
+[method."IRT Chatbots".base]
+corr_tau = 0.692962962962963
+corr_wtau = 0.6653116732183317
+mae_model = 0.13924579506240867
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.11047835872613022
+
+[method."IRT Chatbots"."4 models"]
+corr_tau = 0.044444444444444425
+corr_wtau = 0.01629629629629625
+mae_model = 0.2362455389639108
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.08238278104067882
+
+[method."IRT Chatbots"."16 models"]
+corr_tau = 0.6929629629629629
+corr_wtau = 0.6653116732183317
+mae_model = 0.1392457950624087
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.11047835872613022
+
+[method."IRT Chatbots"."256 models"]
+corr_tau = 0.8594022331154684
+corr_wtau = 0.881754515691218
+mae_model = 0.013242364573689125
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.005788638207380023
+
+[method."IRT Chatbots"."Item heteroscedasticity 3"]
+corr_tau = 0.25111111111111106
+corr_wtau = 0.22060775781656758
+mae_model = 0.2374602504510603
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.05258928114158193
+
+[method."IRT Chatbots"."Model heteroscedasticity 3"]
+corr_tau = 0.7481481481481481
+corr_wtau = 0.6449980983351856
+mae_model = 0.32814211954327765
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.32814211954327765
+noisy_gap = 0.04939473055888734
+
+[method."IRT Chatbots"."Annotator strict 3"]
+corr_tau = 0.6748148148148148
+corr_wtau = 0.6480002787172859
+mae_model = 0.2782750413638355
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.2094927868197326
+
+[method."IRT Chatbots"."Annotator inconsistency 3"]
+corr_tau = 0.542962962962963
+corr_wtau = 0.5152325426508815
+mae_model = 0.16912258260954804
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.12007765340726372
+
+[method."IRT Chatbots"."Metric noise 2.0"]
+corr_tau = 0.854074074074074
+corr_wtau = 0.8664394318198556
+mae_model = 0.08127001658259318
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.07259024779550123
+
+[method."Just Enough Data (GST)".base]
+corr_tau = 0.8444444444444444
+corr_wtau = 0.8371476605601041
+mae_model = 0.018975919357359414
+t_sel = 0.5036127316361119
+lat_sel = 0.026246559285988475
+sel_bias = 0.005424196810546103
+bias = 0.005424196810546103
+
+[method."Just Enough Data (GST)"."4 models"]
+corr_tau = 0.8592592592592592
+corr_wtau = 0.8548148148148147
+mae_model = 0.017093669751473483
+t_sel = 0.5036294824216335
+lat_sel = 0.013043901660793377
+sel_bias = 0.0008791422258173759
+bias = 0.0008791422258173759
+
+[method."Just Enough Data (GST)"."16 models"]
+corr_tau = 0.8444444444444444
+corr_wtau = 0.8371476605601043
+mae_model = 0.018975919357359414
+t_sel = 0.5036127316361119
+lat_sel = 0.026246559285988482
+sel_bias = 0.005424196810546103
+bias = 0.005424196810546103
+
+[method."Just Enough Data (GST)"."256 models"]
+corr_tau = 0.861797385620915
+corr_wtau = 0.8954895573869892
+mae_model = 0.017967184119860334
+t_sel = 0.5036127316361119
+lat_sel = -0.02558447581103688
+sel_bias = -0.00501269947489492
+bias = -0.00501269947489492
+
+[method."Just Enough Data (GST)"."Item heteroscedasticity 3"]
+corr_tau = 0.9585185185185187
+corr_wtau = 0.9408781622255294
+mae_model = 0.017075125393259595
+t_sel = 0.5036127316361119
+lat_sel = 0.026246559285988475
+sel_bias = 0.006817781772512728
+bias = 0.006817781772512728
+
+[method."Just Enough Data (GST)"."Model heteroscedasticity 3"]
+corr_tau = 0.8951851851851853
+corr_wtau = 0.8921784393178763
+mae_model = 0.0171548690609579
+t_sel = 0.5036127316361119
+lat_sel = 0.026246559285988482
+sel_bias = 0.006063702813047174
+bias = 0.006063702813047174
+noisy_gap = -0.0006836811492194173
+
+[method."Just Enough Data (GST)"."Annotator strict 3"]
+corr_tau = 0.7974074074074072
+corr_wtau = 0.799652162165001
+mae_model = 0.30030728808932716
+t_sel = 0.5036127316361119
+lat_sel = 0.026246559285988486
+sel_bias = 0.0054241968105461025
+bias = -0.30030728808932716
+
+[method."Just Enough Data (GST)"."Annotator inconsistency 3"]
+corr_tau = 0.5507407407407408
+corr_wtau = 0.571541781303515
+mae_model = 0.04856495869280819
+t_sel = 0.5036127316361119
+lat_sel = 0.026246559285988475
+sel_bias = 0.0054241968105461025
+bias = -0.02808346363414631
+
+[method."Just Enough Data (GST)"."Metric noise 2.0"]
+corr_tau = 0.8444444444444444
+corr_wtau = 0.837147660560104
+mae_model = 0.018975919357359414
+t_sel = 0.5036127316361119
+lat_sel = 0.026246559285988475
+sel_bias = 0.0054241968105461025
+bias = 0.0054241968105461025
+
+[method.LLM-Selector.base]
+corr_tau = 0.7703703703703704
+corr_wtau = 0.7400111325788479
+mae_model = 0.03354823242665882
+t_sel = 0.4847052309203946
+lat_sel = 0.018225600978016634
+sel_bias = -0.00039645575874166475
+bias = -0.00039645575874166475
+
+[method.LLM-Selector."4 models"]
+corr_tau = 0.6444444444444445
+corr_wtau = 0.6133333333333332
+mae_model = 0.06141542460073712
+t_sel = 0.40034007167774693
+lat_sel = 0.01738401708768397
+sel_bias = -0.0031298443963991987
+bias = -0.0031298443963991987
+
+[method.LLM-Selector."16 models"]
+corr_tau = 0.7703703703703704
+corr_wtau = 0.7400111325788481
+mae_model = 0.033548232426658824
+t_sel = 0.48470523092039464
+lat_sel = 0.01822560097801663
+sel_bias = -0.00039645575874166383
+bias = -0.00039645575874166383
+
+[method.LLM-Selector."256 models"]
+corr_tau = 0.8518191721132898
+corr_wtau = 0.8611974512513082
+mae_model = 0.02897118649528982
+t_sel = 0.5009302788999517
+lat_sel = 0.05668241525415062
+sel_bias = 0.017282228741768487
+bias = 0.017282228741768487
+
+[method.LLM-Selector."Item heteroscedasticity 3"]
+corr_tau = 0.8840740740740742
+corr_wtau = 0.8986513381887842
+mae_model = 0.06326118023760956
+t_sel = 0.4604278005746943
+lat_sel = 0.1356844050984702
+sel_bias = 0.041365657473246005
+bias = 0.041365657473246005
+
+[method.LLM-Selector."Model heteroscedasticity 3"]
+corr_tau = 0.8407407407407408
+corr_wtau = 0.794304437194086
+mae_model = 0.03485550545830192
+t_sel = 0.4880203592369925
+lat_sel = 0.06289053349511405
+sel_bias = 0.013392970319706824
+bias = 0.013392970319706824
+noisy_gap = 0.019217292243645014
+
+[method.LLM-Selector."Annotator strict 3"]
+corr_tau = 0.7155555555555555
+corr_wtau = 0.7079358250409393
+mae_model = 0.29337935828341144
+t_sel = 0.48888896240452695
+lat_sel = 0.052760537885127495
+sel_bias = 0.009560075429286568
+bias = -0.29337935828341144
+
+[method.LLM-Selector."Annotator inconsistency 3"]
+corr_tau = 0.547037037037037
+corr_wtau = 0.5362467175742207
+mae_model = 0.05286174888218354
+t_sel = 0.4880702540884238
+lat_sel = 0.040678595992317
+sel_bias = 0.007489577415135864
+bias = -0.030442074882017996
+
+[method.LLM-Selector."Metric noise 2.0"]
+corr_tau = 0.8511111111111109
+corr_wtau = 0.8337664052126453
+mae_model = 0.033218275476064686
+t_sel = 0.48466444105141504
+lat_sel = 0.06925110131416072
+sel_bias = 0.01810134442587245
+bias = 0.01810134442587245
+
+[method."Lost in Benchmarks (4PL Baseline)".base]
+corr_tau = 0.9400000000000001
+corr_wtau = 0.9430798907621591
+mae_model = 0.058651525600204986
+t_sel = 0.4935860899930372
+lat_sel = -0.08732975567859222
+sel_bias = -0.0214258272664786
+bias = -0.0214258272664786
+
+[method."Lost in Benchmarks (4PL Baseline)"."4 models"]
+corr_tau = 0.8444444444444444
+corr_wtau = 0.8394074074074074
+mae_model = 0.12042855854373116
+t_sel = 0.49174753881661026
+lat_sel = -0.034336492403949696
+sel_bias = -0.010653779094755622
+bias = -0.010653779094755622
+
+[method."Lost in Benchmarks (4PL Baseline)"."16 models"]
+corr_tau = 0.9400000000000001
+corr_wtau = 0.9430798907621591
+mae_model = 0.058651525600204986
+t_sel = 0.4935860899930372
+lat_sel = -0.08732975567859222
+sel_bias = -0.0214258272664786
+bias = -0.0214258272664786
+
+[method."Lost in Benchmarks (4PL Baseline)"."256 models"]
+corr_tau = 0.9143722766884533
+corr_wtau = 0.9301123962286283
+mae_model = 0.03853549991288422
+t_sel = 0.49799198078697066
+lat_sel = -0.11070712422558505
+sel_bias = -0.023691533551247406
+bias = -0.023691533551247406
+
+[method."Lost in Benchmarks (4PL Baseline)"."Item heteroscedasticity 3"]
+corr_tau = 0.9762962962962963
+corr_wtau = 0.970404564311726
+mae_model = 0.13015357401579314
+t_sel = 0.48749982504691913
+lat_sel = 0.006910817237926718
+sel_bias = 0.05296796048650181
+bias = 0.05296796048650181
+
+[method."Lost in Benchmarks (4PL Baseline)"."Model heteroscedasticity 3"]
+corr_tau = 0.8637037037037034
+corr_wtau = 0.8074346559134327
+mae_model = 0.08642225029527097
+t_sel = 0.49660771666790376
+lat_sel = -0.16632874727328736
+sel_bias = -0.06630764875896226
+bias = -0.06630764875896226
+noisy_gap = 0.0692288497467549
+
+[method."Lost in Benchmarks (4PL Baseline)"."Annotator strict 3"]
+corr_tau = 0.8981481481481481
+corr_wtau = 0.901470489963738
+mae_model = 0.3221420798289786
+t_sel = 0.4935860899930372
+lat_sel = -0.08732975567859222
+sel_bias = -0.0214258272664786
+bias = -0.3221420798289786
+
+[method."Lost in Benchmarks (4PL Baseline)"."Annotator inconsistency 3"]
+corr_tau = 0.6992592592592592
+corr_wtau = 0.6749369892358673
+mae_model = 0.05175714270878633
+t_sel = 0.4935860899930372
+lat_sel = -0.08732975567859222
+sel_bias = -0.0214258272664786
+bias = -0.045428236115803045
+
+[method."Lost in Benchmarks (4PL Baseline)"."Metric noise 2.0"]
+corr_tau = 0.8637037037037038
+corr_wtau = 0.8692263152591344
+mae_model = 0.0174783169196092
+t_sel = 0.4888459539891069
+lat_sel = -0.003779981087195453
+sel_bias = -0.0043253706337343985
+bias = -0.0043253706337343985
+
+[method."Lost in Benchmarks (PSN-IRT)".base]
+corr_tau = 0.8855555555555554
+corr_wtau = 0.8743562254681172
+mae_model = 0.06106353727559962
+t_sel = 0.4953342406152693
+lat_sel = 0.00970704433621686
+sel_bias = 0.008308365886531062
+bias = 0.008308365886531062
+
+[method."Lost in Benchmarks (PSN-IRT)"."4 models"]
+corr_tau = 0.8666666666666667
+corr_wtau = 0.8714074074074072
+mae_model = 0.10598858524625171
+t_sel = 0.4851727765937519
+lat_sel = -0.07834655782274536
+sel_bias = -0.024792236751462887
+bias = -0.024792236751462887
+
+[method."Lost in Benchmarks (PSN-IRT)"."16 models"]
+corr_tau = 0.8855555555555555
+corr_wtau = 0.8743562254681172
+mae_model = 0.06106353727559963
+t_sel = 0.49533424061526937
+lat_sel = 0.009707044336216861
+sel_bias = 0.008308365886531062
+bias = 0.008308365886531062
+
+[method."Lost in Benchmarks (PSN-IRT)"."256 models"]
+corr_tau = 0.9002696078431374
+corr_wtau = 0.9247337161584822
+mae_model = 0.09855385754551121
+t_sel = 0.5038019668967564
+lat_sel = -0.23882470241486817
+sel_bias = -0.07753614528367404
+bias = -0.07753614528367404
+
+[method."Lost in Benchmarks (PSN-IRT)"."Item heteroscedasticity 3"]
+corr_tau = 0.9796296296296295
+corr_wtau = 0.9723371415727396
+mae_model = 0.12397152482578003
+t_sel = 0.5009731208448643
+lat_sel = -0.2324040446011062
+sel_bias = -0.068705992220198
+bias = -0.068705992220198
+
+[method."Lost in Benchmarks (PSN-IRT)"."Model heteroscedasticity 3"]
+corr_tau = 0.81
+corr_wtau = 0.7756236482435847
+mae_model = 0.11576595497656472
+t_sel = 0.5136854294126171
+lat_sel = -0.19057217966297546
+sel_bias = -0.06928982296325956
+bias = -0.06928982296325956
+noisy_gap = 0.02107570548009595
+
+[method."Lost in Benchmarks (PSN-IRT)"."Annotator strict 3"]
+corr_tau = 0.8511111111111109
+corr_wtau = 0.8418771621357399
+mae_model = 0.30463090389883163
+t_sel = 0.4953342406152693
+lat_sel = 0.009707044336216854
+sel_bias = 0.008308365886531062
+bias = -0.30463090389883163
+
+[method."Lost in Benchmarks (PSN-IRT)"."Annotator inconsistency 3"]
+corr_tau = 0.6585185185185185
+corr_wtau = 0.6082276266561892
+mae_model = 0.049148562585732344
+t_sel = 0.4953342406152693
+lat_sel = 0.009707044336216854
+sel_bias = 0.008308365886531062
+bias = -0.03345602301651963
+
+[method."Lost in Benchmarks (PSN-IRT)"."Metric noise 2.0"]
+corr_tau = 0.867037037037037
+corr_wtau = 0.8744252061722804
+mae_model = 0.08323434338242777
+t_sel = 0.4918671791554891
+lat_sel = -0.20976376850879494
+sel_bias = -0.08202586468026134
+bias = -0.08202586468026134
+
+[method."Metric Average (difficulty)".base]
+corr_tau = 0.8424864461321058
+corr_wtau = 0.8522498323304278
+mae_model = 0.29237648494282803
+t_sel = 0.5034056016795496
+lat_sel = -0.8194592519290752
+sel_bias = -0.29237648494282803
+bias = -0.29237648494282803
+
+[method."Metric Average (difficulty)"."4 models"]
+corr_tau = 0.7899493901667815
+corr_wtau = 0.79280685152397
+mae_model = 0.3087875407954825
+t_sel = 0.49978117787603416
+lat_sel = -0.7589694392090737
+sel_bias = -0.3087875407954825
+bias = -0.3087875407954825
+
+[method."Metric Average (difficulty)"."16 models"]
+corr_tau = 0.8424864461321058
+corr_wtau = 0.8522498323304278
+mae_model = 0.29237648494282803
+t_sel = 0.5034056016795495
+lat_sel = -0.8194592519290751
+sel_bias = -0.29237648494282803
+bias = -0.29237648494282803
+
+[method."Metric Average (difficulty)"."256 models"]
+corr_tau = 0.8553003321215777
+corr_wtau = 0.9006970142283549
+mae_model = 0.28513616613476434
+t_sel = 0.5058051535169104
+lat_sel = -0.8712281084373825
+sel_bias = -0.28513616613476434
+bias = -0.28513616613476434
+
+[method."Metric Average (difficulty)"."Item heteroscedasticity 3"]
+corr_tau = 0.9055945933641987
+corr_wtau = 0.9348741956355746
+mae_model = 0.3431982176419441
+t_sel = 0.5045378488900198
+lat_sel = -0.7626655950585289
+sel_bias = -0.3431982176419441
+bias = -0.3431982176419441
+
+[method."Metric Average (difficulty)"."Model heteroscedasticity 3"]
+corr_tau = 0.6915628586703862
+corr_wtau = 0.579243965812041
+mae_model = 0.3019843209659844
+t_sel = 0.5031291358731573
+lat_sel = -0.7789626590670734
+sel_bias = -0.3019843209659844
+bias = -0.3019843209659844
+noisy_gap = 0.14479603153111398
+
+[method."Metric Average (difficulty)"."Annotator strict 3"]
+corr_tau = 0.7322729600828194
+corr_wtau = 0.7569813814919631
+mae_model = 0.4490306169319337
+t_sel = 0.5034056016795496
+lat_sel = -0.8194592519290752
+sel_bias = -0.292376484942828
+bias = -0.4490306169319337
+
+[method."Metric Average (difficulty)"."Annotator inconsistency 3"]
+corr_tau = 0.49740740740740724
+corr_wtau = 0.4805914047608094
+mae_model = 0.16201764004543706
+t_sel = 0.5034056016795496
+lat_sel = -0.8194592519290752
+sel_bias = -0.29237648494282803
+bias = -0.1613486425217787
+
+[method."Metric Average (difficulty)"."Metric noise 2.0"]
+corr_tau = 0.8785185185185184
+corr_wtau = 0.8932659541591235
+mae_model = 0.15155064980822996
+t_sel = 0.49409947655451986
+lat_sel = -0.4052659947772376
+sel_bias = -0.15155064980822996
+bias = -0.15155064980822996
+
+[method."Metric Consistency".base]
+corr_tau = 0.9570370370370372
+corr_wtau = 0.9615097241034803
+mae_model = 0.050483839128558895
+t_sel = 0.5075231726239074
+lat_sel = -0.0219769081515713
+sel_bias = -0.005060480242306998
+bias = -0.005060480242306998
+
+[method."Metric Consistency"."4 models"]
+corr_tau = 1.0
+corr_wtau = 0.9999999999999999
+mae_model = 0.07943404392330679
+t_sel = 0.47531925014049276
+lat_sel = 0.023789137404350402
+sel_bias = -0.002375724160114769
+bias = -0.002375724160114769
+
+[method."Metric Consistency"."16 models"]
+corr_tau = 0.9570370370370371
+corr_wtau = 0.9615097241034803
+mae_model = 0.050483839128558895
+t_sel = 0.5075231726239074
+lat_sel = -0.02197690815157131
+sel_bias = -0.005060480242306998
+bias = -0.005060480242306998
+
+[method."Metric Consistency"."256 models"]
+corr_tau = 0.913759531590414
+corr_wtau = 0.9270101870818861
+mae_model = 0.040433590550891366
+t_sel = 0.493980077262108
+lat_sel = -0.10937718319147963
+sel_bias = -0.024110284185968573
+bias = -0.024110284185968573
+
+[method."Metric Consistency"."Item heteroscedasticity 3"]
+corr_tau = 0.9755555555555555
+corr_wtau = 0.9578031854971916
+mae_model = 0.07078940284555224
+t_sel = 0.4952420375141819
+lat_sel = -0.1260722825365706
+sel_bias = -0.047188658967714306
+bias = -0.047188658967714306
+
+[method."Metric Consistency"."Model heteroscedasticity 3"]
+corr_tau = 0.9340740740740741
+corr_wtau = 0.9174402443956597
+mae_model = 0.05982655595991143
+t_sel = 0.5005928322252972
+lat_sel = -0.06671973623688367
+sel_bias = -0.018217655324020907
+bias = -0.018217655324020907
+noisy_gap = 0.02944813491664671
+
+[method."Metric Consistency"."Annotator strict 3"]
+corr_tau = 0.9355555555555556
+corr_wtau = 0.9413627399526533
+mae_model = 0.315050231091191
+t_sel = 0.5075231726239074
+lat_sel = -0.02197690815157131
+sel_bias = -0.005060480242306998
+bias = -0.315050231091191
+
+[method."Metric Consistency"."Annotator inconsistency 3"]
+corr_tau = 0.7422222222222223
+corr_wtau = 0.7227509158977431
+mae_model = 0.0442522319851432
+t_sel = 0.5075231726239074
+lat_sel = -0.02197690815157131
+sel_bias = -0.005060480242306998
+bias = -0.037169341142105565
+
+[method."Metric Consistency"."Metric noise 2.0"]
+corr_tau = 0.8748148148148148
+corr_wtau = 0.8888012388691503
+mae_model = 0.017285005773306637
+t_sel = 0.48954371388279205
+lat_sel = 0.0129135374326706
+sel_bias = 0.0007124029460484832
+bias = 0.0007124029460484832
+
+[method."Metric Variance".base]
+corr_tau = 0.9174074074074073
+corr_wtau = 0.9196141176203056
+mae_model = 0.05038438051406174
+t_sel = 0.49800322161077004
+lat_sel = -0.13319367537056465
+sel_bias = -0.03975551436389766
+bias = -0.03975551436389766
+
+[method."Metric Variance"."4 models"]
+corr_tau = 0.9259259259259258
+corr_wtau = 0.9247407407407406
+mae_model = 0.06704826852465266
+t_sel = 0.5017696726786908
+lat_sel = -0.12553633542453596
+sel_bias = -0.0472402137219317
+bias = -0.0472402137219317
+
+[method."Metric Variance"."16 models"]
+corr_tau = 0.9174074074074073
+corr_wtau = 0.9196141176203056
+mae_model = 0.05038438051406174
+t_sel = 0.49800322161077004
+lat_sel = -0.13319367537056465
+sel_bias = -0.039755514363897654
+bias = -0.039755514363897654
+
+[method."Metric Variance"."256 models"]
+corr_tau = 0.9118232570806102
+corr_wtau = 0.9322337291411645
+mae_model = 0.047393278224329705
+t_sel = 0.4978339147430664
+lat_sel = -0.1517824858351508
+sel_bias = -0.0410045938089733
+bias = -0.0410045938089733
+
+[method."Metric Variance"."Item heteroscedasticity 3"]
+corr_tau = 0.9825925925925927
+corr_wtau = 0.9835920568796069
+mae_model = 0.06659293068707837
+t_sel = 0.4941960838785154
+lat_sel = -0.2063907747573512
+sel_bias = -0.042104074279346024
+bias = -0.042104074279346024
+
+[method."Metric Variance"."Model heteroscedasticity 3"]
+corr_tau = 0.882962962962963
+corr_wtau = 0.8461704942639735
+mae_model = 0.07412297345885063
+t_sel = 0.49919016268869315
+lat_sel = -0.16282701006501374
+sel_bias = -0.06978429016041231
+bias = -0.06978429016041231
+noisy_gap = 0.06165902571039411
+
+[method."Metric Variance"."Annotator strict 3"]
+corr_tau = 0.8470370370370369
+corr_wtau = 0.8575724621241433
+mae_model = 0.3327269308700596
+t_sel = 0.49800322161077004
+lat_sel = -0.13319367537056465
+sel_bias = -0.039755514363897654
+bias = -0.3327269308700596
+
+[method."Metric Variance"."Annotator inconsistency 3"]
+corr_tau = 0.6455555555555557
+corr_wtau = 0.6532567031043611
+mae_model = 0.05985503393298656
+t_sel = 0.49800322161077004
+lat_sel = -0.13319367537056465
+sel_bias = -0.039755514363897654
+bias = -0.054274596852050945
+
+[method."Metric Variance"."Metric noise 2.0"]
+corr_tau = 0.8388888888888889
+corr_wtau = 0.8166494026419439
+mae_model = 0.017444900409448464
+t_sel = 0.49035703753185367
+lat_sel = -0.0077458214977069355
+sel_bias = -0.0031543269519583397
+bias = -0.0031543269519583397
+
+[method."Misses the Mark (AIPW)".base]
+corr_tau = 0.9255555555555556
+corr_wtau = 0.9252537199052101
+mae_model = 0.006526588957470828
+t_sel = 0.49942705516853814
+lat_sel = 0.020577954921719325
+sel_bias = 0.0026360361329177133
+bias = 0.00018926821322494164
+
+[method."Misses the Mark (AIPW)"."4 models"]
+corr_tau = 0.9481481481481483
+corr_wtau = 0.9555555555555553
+mae_model = 0.005454858327889214
+t_sel = 0.49942705516853814
+lat_sel = 0.026584485538566793
+sel_bias = 0.00031508678422021216
+bias = 0.00028955312698261313
+
+[method."Misses the Mark (AIPW)"."16 models"]
+corr_tau = 0.9255555555555557
+corr_wtau = 0.92525371990521
+mae_model = 0.00652658895747083
+t_sel = 0.49942705516853814
+lat_sel = 0.020577954921719325
+sel_bias = 0.0026360361329177133
+bias = 0.00018926821322494164
+
+[method."Misses the Mark (AIPW)"."256 models"]
+corr_tau = 0.8977791394335514
+corr_wtau = 0.9189874900338012
+mae_model = 0.009036540755789012
+t_sel = 0.499427055168538
+lat_sel = 0.008410708717105125
+sel_bias = 0.004925103726963785
+bias = 0.0001623581330429017
+
+[method."Misses the Mark (AIPW)"."Item heteroscedasticity 3"]
+corr_tau = 0.9637037037037038
+corr_wtau = 0.953369557156143
+mae_model = 0.002832709110955193
+t_sel = 0.49942705516853814
+lat_sel = 0.02057795492171932
+sel_bias = 0.005357985330432867
+bias = 0.0001163115027004378
+
+[method."Misses the Mark (AIPW)"."Model heteroscedasticity 3"]
+corr_tau = 0.9555555555555557
+corr_wtau = 0.9441486724455206
+mae_model = 0.003483671001516615
+t_sel = 0.49942705516853814
+lat_sel = 0.020577954921719325
+sel_bias = 0.0031274232570647023
+bias = 8.306491807833417e-5
+noisy_gap = 0.00017899738630143636
+
+[method."Misses the Mark (AIPW)"."Annotator strict 3"]
+corr_tau = 0.8425925925925926
+corr_wtau = 0.8378321778103189
+mae_model = 0.3049070970800053
+t_sel = 0.49942705516853814
+lat_sel = 0.020577954921719325
+sel_bias = 0.0026360361329177133
+bias = -0.3049070970800053
+
+[method."Misses the Mark (AIPW)"."Annotator inconsistency 3"]
+corr_tau = 0.5777777777777778
+corr_wtau = 0.5712609712060085
+mae_model = 0.05132328304240204
+t_sel = 0.49942705516853814
+lat_sel = 0.020577954921719325
+sel_bias = 0.0026360361329177133
+bias = -0.037904185906957315
+
+[method."Misses the Mark (AIPW)"."Metric noise 2.0"]
+corr_tau = 0.8599999999999999
+corr_wtau = 0.8544123443788588
+mae_model = 0.017470534311207646
+t_sel = 0.49942705516853814
+lat_sel = 0.02057795492171932
+sel_bias = 0.002636036132917714
+bias = 0.0015680271688481597
+
+[method."Neyman Allocation (oracle)".base]
+corr_tau = 0.8474074074074076
+corr_wtau = 0.865015419361971
+mae_model = 0.021680561758863102
+t_sel = 0.5096234437128225
+lat_sel = 0.019174002016643283
+sel_bias = 0.0025066587002834646
+bias = 0.0006938601902955919
+
+[method."Neyman Allocation (oracle)"."4 models"]
+corr_tau = 0.8
+corr_wtau = 0.795259259259259
+mae_model = 0.018996311057430274
+t_sel = 0.5085117176151244
+lat_sel = 0.013904218312537662
+sel_bias = -0.0010884283151353926
+bias = -0.0018831181172307729
+
+[method."Neyman Allocation (oracle)"."16 models"]
+corr_tau = 0.8474074074074076
+corr_wtau = 0.8650154193619712
+mae_model = 0.021680561758863102
+t_sel = 0.5096234437128225
+lat_sel = 0.019174002016643286
+sel_bias = 0.0025066587002834646
+bias = 0.0006938601902955915
+
+[method."Neyman Allocation (oracle)"."256 models"]
+corr_tau = 0.8612418300653598
+corr_wtau = 0.8870638628460695
+mae_model = 0.02119353416058675
+t_sel = 0.5074877960506553
+lat_sel = 0.002201112858203836
+sel_bias = 0.004129582099762786
+bias = 0.0020693568177621146
+
+[method."Neyman Allocation (oracle)"."Item heteroscedasticity 3"]
+corr_tau = 0.9548148148148149
+corr_wtau = 0.9393667605893453
+mae_model = 0.01778819670617344
+t_sel = 0.5039719322242369
+lat_sel = 0.04945788656275448
+sel_bias = 0.00447634669800697
+bias = -0.0023453512270301944
+
+[method."Neyman Allocation (oracle)"."Model heteroscedasticity 3"]
+corr_tau = 0.8874074074074075
+corr_wtau = 0.8693374306720012
+mae_model = 0.020067430983938872
+t_sel = 0.5070538986261764
+lat_sel = 0.03257727239274184
+sel_bias = 0.004586697710639325
+bias = 0.0023929123550288853
+noisy_gap = -0.0002650623146709723
+
+[method."Neyman Allocation (oracle)"."Annotator strict 3"]
+corr_tau = 0.795185185185185
+corr_wtau = 0.807205758734468
+mae_model = 0.30926330749681075
+t_sel = 0.5071557867056865
+lat_sel = 0.017800056515738894
+sel_bias = 0.0017352837804428022
+bias = -0.30926330749681075
+
+[method."Neyman Allocation (oracle)"."Annotator inconsistency 3"]
+corr_tau = 0.5329629629629629
+corr_wtau = 0.5286107826652258
+mae_model = 0.05351531285441645
+t_sel = 0.5055191349188677
+lat_sel = 0.006497947938530058
+sel_bias = -0.0033115766740051925
+bias = -0.0380412870873599
+
+[method."Neyman Allocation (oracle)"."Metric noise 2.0"]
+corr_tau = 0.8414814814814814
+corr_wtau = 0.8399999051485677
+mae_model = 0.018610614476467037
+t_sel = 0.5064471344806015
+lat_sel = 0.00741731238255237
+sel_bias = -0.0021421341373126014
+bias = -0.002015792454080076
+
+[method."Neyman Allocation (proportional)".base]
+corr_tau = 0.8611111111111109
+corr_wtau = 0.8673801409647329
+mae_model = 0.01969564022509985
+t_sel = 0.505582704385844
+lat_sel = 0.014591883589343936
+sel_bias = 0.0006070869543164808
+bias = 0.0003504269711699652
+
+[method."Neyman Allocation (proportional)"."4 models"]
+corr_tau = 0.8222222222222222
+corr_wtau = 0.8263703703703702
+mae_model = 0.017440204379991015
+t_sel = 0.5073478201553019
+lat_sel = 0.0007052489288114293
+sel_bias = -0.0034609130299319175
+bias = -0.0030620877247101823
+
+[method."Neyman Allocation (proportional)"."16 models"]
+corr_tau = 0.8611111111111109
+corr_wtau = 0.8673801409647329
+mae_model = 0.019695640225099856
+t_sel = 0.505582704385844
+lat_sel = 0.014591883589343935
+sel_bias = 0.0006070869543164822
+bias = 0.00035042697116996485
+
+[method."Neyman Allocation (proportional)"."256 models"]
+corr_tau = 0.8648311546840961
+corr_wtau = 0.8907707448124752
+mae_model = 0.018532683091385907
+t_sel = 0.5052087377577024
+lat_sel = -0.012315482651411047
+sel_bias = -0.0011148964648930904
+bias = -0.0014140302412006182
+
+[method."Neyman Allocation (proportional)"."Item heteroscedasticity 3"]
+corr_tau = 0.9640740740740742
+corr_wtau = 0.9607192930686267
+mae_model = 0.018863529563582986
+t_sel = 0.5052735891536159
+lat_sel = 0.017960793737719083
+sel_bias = 0.00031103172537239813
+bias = 0.00031056895160008774
+
+[method."Neyman Allocation (proportional)"."Model heteroscedasticity 3"]
+corr_tau = 0.8959259259259258
+corr_wtau = 0.8916809472034279
+mae_model = 0.021567853456532796
+t_sel = 0.505441875638402
+lat_sel = 0.0390233291190079
+sel_bias = 0.009672720706277565
+bias = 0.009178825444725586
+noisy_gap = -0.0028138599333399597
+
+[method."Neyman Allocation (proportional)"."Annotator strict 3"]
+corr_tau = 0.8151851851851849
+corr_wtau = 0.8259240133927181
+mae_model = 0.3082822417637268
+t_sel = 0.5055827043858439
+lat_sel = 0.014591883589343936
+sel_bias = 0.0006070869543164812
+bias = -0.3082822417637268
+
+[method."Neyman Allocation (proportional)"."Annotator inconsistency 3"]
+corr_tau = 0.5507407407407408
+corr_wtau = 0.5540347198499863
+mae_model = 0.05198030050819205
+t_sel = 0.5055827043858439
+lat_sel = 0.014591883589343935
+sel_bias = 0.0006070869543164822
+bias = -0.03571227131352016
+
+[method."Neyman Allocation (proportional)"."Metric noise 2.0"]
+corr_tau = 0.8448148148148148
+corr_wtau = 0.8407727971807479
+mae_model = 0.01687823498972837
+t_sel = 0.5053261796962532
+lat_sel = 0.013402795678280316
+sel_bias = 0.00020329553027162277
+bias = 0.00012122484415823609
+
+[method."Neyman Allocation (proxy)".base]
+corr_tau = 0.8581481481481481
+corr_wtau = 0.8555393703138701
+mae_model = 0.019906811853230847
+t_sel = 0.505115278528839
+lat_sel = -0.002335390074440412
+sel_bias = -0.0068642792015971565
+bias = -0.006363737083763909
+
+[method."Neyman Allocation (proxy)"."4 models"]
+corr_tau = 0.837037037037037
+corr_wtau = 0.8417777777777778
+mae_model = 0.017014300566266533
+t_sel = 0.5080491342473307
+lat_sel = 0.006981865333660687
+sel_bias = -0.001260581076561162
+bias = -0.000461886477587026
+
+[method."Neyman Allocation (proxy)"."16 models"]
+corr_tau = 0.8581481481481481
+corr_wtau = 0.8555393703138701
+mae_model = 0.019906811853230847
+t_sel = 0.5051152785288391
+lat_sel = -0.0023353900744404097
+sel_bias = -0.0068642792015971565
+bias = -0.006363737083763909
+
+[method."Neyman Allocation (proxy)"."256 models"]
+corr_tau = 0.8646092047930282
+corr_wtau = 0.8903718557766944
+mae_model = 0.018375036035572178
+t_sel = 0.5054569014572355
+lat_sel = -0.0030032602690978597
+sel_bias = 0.0022971127107642574
+bias = 0.0030182436838921967
+
+[method."Neyman Allocation (proxy)"."Item heteroscedasticity 3"]
+corr_tau = 0.9648148148148149
+corr_wtau = 0.9600872773022514
+mae_model = 0.02332370536538262
+t_sel = 0.5051454188800882
+lat_sel = 0.0006230666370821789
+sel_bias = -0.007302657386396381
+bias = -0.006907040782813305
+
+[method."Neyman Allocation (proxy)"."Model heteroscedasticity 3"]
+corr_tau = 0.8985185185185185
+corr_wtau = 0.8844251731870871
+mae_model = 0.021229725574945055
+t_sel = 0.5045342642957872
+lat_sel = 0.03580839519526684
+sel_bias = 0.005725502328425288
+bias = 0.006370171258748345
+noisy_gap = -0.0013034059243630237
+
+[method."Neyman Allocation (proxy)"."Annotator strict 3"]
+corr_tau = 0.8051851851851852
+corr_wtau = 0.8173825494918888
+mae_model = 0.3122742961455058
+t_sel = 0.505115278528839
+lat_sel = -0.002335390074440411
+sel_bias = -0.0068642792015971565
+bias = -0.3122742961455058
+
+[method."Neyman Allocation (proxy)"."Annotator inconsistency 3"]
+corr_tau = 0.5692592592592592
+corr_wtau = 0.558016199317395
+mae_model = 0.052697059713914196
+t_sel = 0.505115278528839
+lat_sel = -0.002335390074440412
+sel_bias = -0.0068642792015971565
+bias = -0.039389325235447
+
+[method."Neyman Allocation (proxy)"."Metric noise 2.0"]
+corr_tau = 0.8522222222222224
+corr_wtau = 0.8496604809700287
+mae_model = 0.018960658235289064
+t_sel = 0.5045855124711505
+lat_sel = 0.022659342140148968
+sel_bias = 0.0019398067827185142
+bias = 0.0019706767573410148
+
+[method."Optimal Eval Efficiency".base]
+corr_tau = 0.9792592592592595
+corr_wtau = 0.9777845894482675
+mae_model = 0.001916644674223138
+t_sel = 0.49819896618634096
+lat_sel = 0.017851191105906095
+sel_bias = 7.783499995720601e-5
+bias = 7.783499995720601e-5
+
+[method."Optimal Eval Efficiency"."4 models"]
+corr_tau = 0.9777777777777777
+corr_wtau = 0.9774814814814813
+mae_model = 0.001690099399446768
+t_sel = 0.499823888341056
+lat_sel = 0.018237526671141244
+sel_bias = 9.024302463820109e-5
+bias = 9.024302463820109e-5
+
+[method."Optimal Eval Efficiency"."16 models"]
+corr_tau = 0.9792592592592594
+corr_wtau = 0.9777845894482675
+mae_model = 0.001916644674223138
+t_sel = 0.4981989661863411
+lat_sel = 0.017851191105906095
+sel_bias = 7.783499995720601e-5
+bias = 7.783499995720601e-5
+
+[method."Optimal Eval Efficiency"."256 models"]
+corr_tau = 0.9310062636165577
+corr_wtau = 0.9431436527084407
+mae_model = 0.006139680466429496
+t_sel = 0.5007396436612201
+lat_sel = -0.012777476568586101
+sel_bias = -0.00010877425699912544
+bias = -0.00010877425699912544
+
+[method."Optimal Eval Efficiency"."Item heteroscedasticity 3"]
+corr_tau = 0.9762962962962963
+corr_wtau = 0.9663854719952436
+mae_model = 0.001512591208821844
+t_sel = 0.49669767612827065
+lat_sel = 0.017832070952880474
+sel_bias = -0.00023429663743728565
+bias = -0.00023429663743728565
+
+[method."Optimal Eval Efficiency"."Model heteroscedasticity 3"]
+corr_tau = 0.9903703703703706
+corr_wtau = 0.9888042792831718
+mae_model = 0.001218828140495143
+t_sel = 0.49941407188274256
+lat_sel = 0.016837665802411243
+sel_bias = -0.00018266470282486387
+bias = -0.00018266470282486387
+noisy_gap = 0.00013969107075478883
+
+[method."Optimal Eval Efficiency"."Annotator strict 3"]
+corr_tau = 0.8618518518518518
+corr_wtau = 0.8591616911846218
+mae_model = 0.3043410349003073
+t_sel = 0.4981989661863411
+lat_sel = 0.017851191105906095
+sel_bias = 7.783499995720601e-5
+bias = -0.3043410349003073
+
+[method."Optimal Eval Efficiency"."Annotator inconsistency 3"]
+corr_tau = 0.5814814814814816
+corr_wtau = 0.5452449902293145
+mae_model = 0.05189786485715176
+t_sel = 0.4981989661863411
+lat_sel = 0.017851191105906095
+sel_bias = 7.783499995720601e-5
+bias = -0.03767593231222977
+
+[method."Optimal Eval Efficiency"."Metric noise 2.0"]
+corr_tau = 0.8555555555555555
+corr_wtau = 0.8536455799924157
+mae_model = 0.016803230587986304
+t_sel = 0.49716081581151716
+lat_sel = 0.029865896175107542
+sel_bias = 0.004999574998659526
+bias = 0.004999574998659526
+
+[method."Random (nonsquare)".base]
+corr_tau = 0.8457407407407407
+corr_wtau = 0.8409093746701954
+mae_model = 0.019997677317542293
+t_sel = 0.5000440387720576
+lat_sel = 0.01633252474109715
+sel_bias = -0.00017981810238726345
+bias = -0.00017981810238726345
+
+[method."Random (nonsquare)"."4 models"]
+corr_tau = 0.8459259259259259
+corr_wtau = 0.8428444444444443
+mae_model = 0.01848521352579272
+t_sel = 0.5000917213459097
+lat_sel = 0.018237680855298383
+sel_bias = -5.218243815679122e-5
+bias = -5.218243815679122e-5
+
+[method."Random (nonsquare)"."16 models"]
+corr_tau = 0.8455185185185186
+corr_wtau = 0.8417696332014548
+mae_model = 0.019894124071121767
+t_sel = 0.5001139472001458
+lat_sel = 0.01609101084606378
+sel_bias = -0.0003510279443860936
+bias = -0.0003510279443860936
+
+[method."Random (nonsquare)"."256 models"]
+corr_tau = 0.8556078431372551
+corr_wtau = 0.8864375847256856
+mae_model = 0.01789160082754602
+t_sel = 0.5000927561473091
+lat_sel = -0.009822137457460257
+sel_bias = 0.0012903751294556917
+bias = 0.0012903751294556917
+
+[method."Random (nonsquare)"."Item heteroscedasticity 3"]
+corr_tau = 0.9306296296296296
+corr_wtau = 0.9192025877781225
+mae_model = 0.01955569163234584
+t_sel = 0.5000749013478211
+lat_sel = 0.016460993017795272
+sel_bias = 0.0011438859704171736
+bias = 0.0011438859704171736
+
+[method."Random (nonsquare)"."Model heteroscedasticity 3"]
+corr_tau = 0.8542592592592592
+corr_wtau = 0.8511687421117695
+mae_model = 0.020378907129536536
+t_sel = 0.5000854704959197
+lat_sel = 0.016474157834342796
+sel_bias = 0.0012054580377138886
+bias = 0.0012054580377138886
+noisy_gap = -0.002088945271713514
+
+[method."Random (nonsquare)"."Annotator strict 3"]
+corr_tau = 0.7818888888888889
+corr_wtau = 0.7770374278735801
+mae_model = 0.30369153113367864
+t_sel = 0.5000363967915262
+lat_sel = 0.01625291779057721
+sel_bias = -0.0002990062607116154
+bias = -0.30369153113367864
+
+[method."Random (nonsquare)"."Annotator inconsistency 3"]
+corr_tau = 0.5505185185185185
+corr_wtau = 0.536252407504919
+mae_model = 0.05146551437807387
+t_sel = 0.5000399398996396
+lat_sel = 0.016426347493088696
+sel_bias = -0.0002344810112526367
+bias = -0.034521241848953034
+
+[method."Random (nonsquare)"."Metric noise 2.0"]
+corr_tau = 0.8446296296296297
+corr_wtau = 0.84211294492067
+mae_model = 0.01991131950609345
+t_sel = 0.5000624898100717
+lat_sel = 0.01653993214946595
+sel_bias = -0.0002350776091777138
+bias = -0.0002350776091777138
+
+[method."Random (uniform)".base]
+corr_tau = 0.8492222222222222
+corr_wtau = 0.8429629525049847
+mae_model = 0.020120689905650052
+t_sel = 0.5002637549708676
+lat_sel = 0.01660769683660693
+sel_bias = -0.00012890786070573343
+bias = -0.00012890786070573343
+
+[method."Random (uniform)"."4 models"]
+corr_tau = 0.8644444444444445
+corr_wtau = 0.8571259259259257
+mae_model = 0.01858620500961635
+t_sel = 0.5002637549708676
+lat_sel = 0.018186502172976172
+sel_bias = -9.434760052693864e-5
+bias = -9.434760052693864e-5
+
+[method."Random (uniform)"."16 models"]
+corr_tau = 0.8492222222222223
+corr_wtau = 0.8429629525049847
+mae_model = 0.020120689905650052
+t_sel = 0.5002637549708676
+lat_sel = 0.01660769683660693
+sel_bias = -0.00012890786070573356
+bias = -0.00012890786070573356
+
+[method."Random (uniform)"."256 models"]
+corr_tau = 0.8627686546840959
+corr_wtau = 0.8922000972591544
+mae_model = 0.01779174097664355
+t_sel = 0.5002637549708676
+lat_sel = -0.010065963454980106
+sel_bias = 0.001265547605895098
+bias = 0.001265547605895098
+
+[method."Random (uniform)"."Item heteroscedasticity 3"]
+corr_tau = 0.9663703703703702
+corr_wtau = 0.9545846587262945
+mae_model = 0.019718092554799997
+t_sel = 0.5002637549708676
+lat_sel = 0.01660769683660693
+sel_bias = 0.0013156277067364296
+bias = 0.0013156277067364296
+
+[method."Random (uniform)"."Model heteroscedasticity 3"]
+corr_tau = 0.8849259259259259
+corr_wtau = 0.874710738898282
+mae_model = 0.020598644118881765
+t_sel = 0.5002637549708676
+lat_sel = 0.01660769683660693
+sel_bias = 0.0013376482673401757
+bias = 0.0013376482673401757
+noisy_gap = -0.0020567291764939538
+
+[method."Random (uniform)"."Annotator strict 3"]
+corr_tau = 0.7923703703703705
+corr_wtau = 0.7825616784739219
+mae_model = 0.3036880982864295
+t_sel = 0.5002637549708676
+lat_sel = 0.01660769683660693
+sel_bias = -0.00012890786070573356
+bias = -0.3036880982864295
+
+[method."Random (uniform)"."Annotator inconsistency 3"]
+corr_tau = 0.547074074074074
+corr_wtau = 0.5335804971349015
+mae_model = 0.051416083296732175
+t_sel = 0.5002637549708676
+lat_sel = 0.01660769683660693
+sel_bias = -0.00012890786070573356
+bias = -0.03453395768101858
+
+[method."Random (uniform)"."Metric noise 2.0"]
+corr_tau = 0.8492222222222223
+corr_wtau = 0.8429629525049845
+mae_model = 0.020120689905650052
+t_sel = 0.5002637549708676
+lat_sel = 0.016607696836606935
+sel_bias = -0.0001289078607057338
+bias = -0.0001289078607057338
+
+[method.SELECT-LLM.base]
+corr_tau = 0.9103703703703704
+corr_wtau = 0.9272740122443166
+mae_model = 0.09141929553846276
+t_sel = 0.49109199775211804
+lat_sel = -0.2384173454891711
+sel_bias = -0.09109480593614568
+bias = -0.09109480593614568
+
+[method.SELECT-LLM."4 models"]
+corr_tau = 0.925925925925926
+corr_wtau = 0.9303703703703702
+mae_model = 0.0841521960819797
+t_sel = 0.4996315258382727
+lat_sel = -0.18812980438924154
+sel_bias = -0.07582359667179756
+bias = -0.07582359667179756
+
+[method.SELECT-LLM."16 models"]
+corr_tau = 0.9103703703703704
+corr_wtau = 0.9272740122443167
+mae_model = 0.09141929553846276
+t_sel = 0.49109199775211804
+lat_sel = -0.23841734548917104
+sel_bias = -0.09109480593614568
+bias = -0.09109480593614568
+
+[method.SELECT-LLM."256 models"]
+corr_tau = 0.9094362745098039
+corr_wtau = 0.9371783667426009
+mae_model = 0.11337589763749444
+t_sel = 0.49897146674300985
+lat_sel = -0.31942635490710314
+sel_bias = -0.11333992992393609
+bias = -0.11333992992393609
+
+[method.SELECT-LLM."Item heteroscedasticity 3"]
+corr_tau = 0.977037037037037
+corr_wtau = 0.9812557323364326
+mae_model = 0.12586496991523421
+t_sel = 0.49681204525453027
+lat_sel = -0.28870007234875544
+sel_bias = -0.1256796558485075
+bias = -0.1256796558485075
+
+[method.SELECT-LLM."Model heteroscedasticity 3"]
+corr_tau = 0.8585185185185187
+corr_wtau = 0.8618450120603445
+mae_model = 0.08841881148162038
+t_sel = 0.49190946089710286
+lat_sel = -0.1839916361384858
+sel_bias = -0.08802501026432218
+bias = -0.08802501026432218
+noisy_gap = 0.04951905161098727
+
+[method.SELECT-LLM."Annotator strict 3"]
+corr_tau = 0.8277777777777777
+corr_wtau = 0.8591954935598081
+mae_model = 0.35526401377114014
+t_sel = 0.49109199775211804
+lat_sel = -0.238417345489171
+sel_bias = -0.09109480593614568
+bias = -0.35526401377114014
+
+[method.SELECT-LLM."Annotator inconsistency 3"]
+corr_tau = 0.6122222222222222
+corr_wtau = 0.6227786547735131
+mae_model = 0.08118320404608417
+t_sel = 0.49109199775211815
+lat_sel = -0.238417345489171
+sel_bias = -0.0910948059361457
+bias = -0.07765882887338618
+
+[method.SELECT-LLM."Metric noise 2.0"]
+corr_tau = 0.8385185185185186
+corr_wtau = 0.8348717849563589
+mae_model = 0.016515924324331757
+t_sel = 0.49473229951967423
+lat_sel = 0.0032769845779242377
+sel_bias = 1.1419074005678603e-5
+bias = 1.1419074005678603e-5
+
+[method."SMART Filtering".base]
+corr_tau = 0.912222222222222
+corr_wtau = 0.9149020522916249
+mae_model = 0.09045482154299975
+t_sel = 0.4984454326642704
+lat_sel = -0.2525819601913145
+sel_bias = -0.08386624895157209
+bias = -0.08386624895157209
+
+[method."SMART Filtering"."4 models"]
+corr_tau = 0.837037037037037
+corr_wtau = 0.8521481481481482
+mae_model = 0.19046970006693903
+t_sel = 0.4957551872704845
+lat_sel = -0.49587188745167
+sel_bias = -0.19046970006693903
+bias = -0.19046970006693903
+
+[method."SMART Filtering"."16 models"]
+corr_tau = 0.9122222222222223
+corr_wtau = 0.9149020522916249
+mae_model = 0.09045482154299975
+t_sel = 0.49844543266427027
+lat_sel = -0.2525819601913144
+sel_bias = -0.08386624895157208
+bias = -0.08386624895157208
+
+[method."SMART Filtering"."256 models"]
+corr_tau = 0.9107257625272331
+corr_wtau = 0.9324812027716188
+mae_model = 0.0627599613038515
+t_sel = 0.49806607748124104
+lat_sel = -0.20233827830833684
+sel_bias = -0.05700694135264987
+bias = -0.05700694135264987
+
+[method."SMART Filtering"."Item heteroscedasticity 3"]
+corr_tau = 0.8748148148148148
+corr_wtau = 0.901998645843798
+mae_model = 0.2734630364082108
+t_sel = 0.502869932104067
+lat_sel = -0.7189369288282952
+sel_bias = -0.2734630364082108
+bias = -0.2734630364082108
+
+[method."SMART Filtering"."Model heteroscedasticity 3"]
+corr_tau = 0.812962962962963
+corr_wtau = 0.7611012907957492
+mae_model = 0.15275913165577135
+t_sel = 0.4971213711373364
+lat_sel = -0.3551930030167999
+sel_bias = -0.15207062454359638
+bias = -0.15207062454359638
+noisy_gap = 0.08298187771936233
+
+[method."SMART Filtering"."Annotator strict 3"]
+corr_tau = 0.8311111111111111
+corr_wtau = 0.8522211546875921
+mae_model = 0.3534980680758505
+t_sel = 0.4984454326642704
+lat_sel = -0.2525819601913145
+sel_bias = -0.08386624895157209
+bias = -0.3534980680758505
+
+[method."SMART Filtering"."Annotator inconsistency 3"]
+corr_tau = 0.6055555555555555
+corr_wtau = 0.6150847528709013
+mae_model = 0.07694666452372173
+t_sel = 0.4984454326642704
+lat_sel = -0.2525819601913145
+sel_bias = -0.08386624895157209
+bias = -0.07271276166165123
+
+[method."SMART Filtering"."Metric noise 2.0"]
+corr_tau = 0.8666666666666667
+corr_wtau = 0.8560644550747971
+mae_model = 0.12736177568853926
+t_sel = 0.4935431448434789
+lat_sel = -0.3580676730997423
+sel_bias = -0.12733470406456468
+bias = -0.12733470406456468
+
+[method."Scales++".base]
+corr_tau = 0.8511111111111112
+corr_wtau = 0.8756188913834512
+mae_model = 0.013971548737337903
+t_sel = 0.49583460183152894
+lat_sel = -0.46445348758731586
+sel_bias = -0.16463315007014065
+bias = 0.002067219889290282
+
+[method."Scales++"."4 models"]
+corr_tau = 0.9481481481481483
+corr_wtau = 0.9555555555555553
+mae_model = 0.006052879737395266
+t_sel = 0.4915462116472804
+lat_sel = -0.3938094235473865
+sel_bias = -0.15143961055733315
+bias = 0.0038881192356717263
+
+[method."Scales++"."16 models"]
+corr_tau = 0.8511111111111112
+corr_wtau = 0.8756188913834512
+mae_model = 0.013971548737337903
+t_sel = 0.495834601831529
+lat_sel = -0.46445348758731586
+sel_bias = -0.16463315007014065
+bias = 0.002067219889290282
+
+[method."Scales++"."256 models"]
+corr_tau = 0.833423202614379
+corr_wtau = 0.8779684362693075
+mae_model = 0.016821873383208365
+t_sel = 0.49954189507763314
+lat_sel = -0.5518494652050465
+sel_bias = -0.17537125578093632
+bias = 0.0015764059964453979
+
+[method."Scales++"."Item heteroscedasticity 3"]
+corr_tau = 0.9974074074074074
+corr_wtau = 0.9966487626987864
+mae_model = 0.00043025529475499476
+t_sel = 0.49907207890207217
+lat_sel = -0.6583598434881078
+sel_bias = -0.2615353314477452
+bias = 0.00020908645405383225
+
+[method."Scales++"."Model heteroscedasticity 3"]
+corr_tau = 0.9474074074074074
+corr_wtau = 0.9320712395667033
+mae_model = 0.008220869077936585
+t_sel = 0.4964043222246963
+lat_sel = -0.3364292779836359
+sel_bias = -0.13811858851280362
+bias = 0.007373645607096555
+noisy_gap = 0.0025707896951084395
+
+[method."Scales++"."Annotator strict 3"]
+corr_tau = 0.7748148148148146
+corr_wtau = 0.7912658320379046
+mae_model = 0.2988037922834966
+t_sel = 0.49583460183152894
+lat_sel = -0.46445348758731586
+sel_bias = -0.16463315007014065
+bias = -0.2988037922834966
+
+[method."Scales++"."Annotator inconsistency 3"]
+corr_tau = 0.4085185185185186
+corr_wtau = 0.41245798290555263
+mae_model = 0.0583148163793507
+t_sel = 0.4958346018315291
+lat_sel = -0.4644534875873158
+sel_bias = -0.16463315007014065
+bias = -0.033811081350854325
+
+[method."Scales++"."Metric noise 2.0"]
+corr_tau = 0.851111111111111
+corr_wtau = 0.8756188913834512
+mae_model = 0.0139715487373379
+t_sel = 0.495834601831529
+lat_sel = -0.46445348758731586
+sel_bias = -0.16463315007014062
+bias = 0.0020672198892902815
+
+[method."Scaling Law IRT Recovery".base]
+corr_tau = 0.8429629629629632
+corr_wtau = 0.855459447645756
+mae_model = 0.013548330000027864
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.0012730911767505624
+
+[method."Scaling Law IRT Recovery"."4 models"]
+corr_tau = 0.7925925925925927
+corr_wtau = 0.8062222222222221
+mae_model = 0.02407288178075492
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.005767497464178358
+
+[method."Scaling Law IRT Recovery"."16 models"]
+corr_tau = 0.842962962962963
+corr_wtau = 0.8554594476457562
+mae_model = 0.013548330000027869
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.0012730911767505626
+
+[method."Scaling Law IRT Recovery"."256 models"]
+corr_tau = 0.8598978758169935
+corr_wtau = 0.8945902283633221
+mae_model = 0.012974724576478979
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = 0.0005424616959389313
+
+[method."Scaling Law IRT Recovery"."Item heteroscedasticity 3"]
+corr_tau = 0.9566666666666668
+corr_wtau = 0.9386495074345357
+mae_model = 0.0043136667467573876
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = 0.00028450767159462635
+
+[method."Scaling Law IRT Recovery"."Model heteroscedasticity 3"]
+corr_tau = 0.8403703703703704
+corr_wtau = 0.8383298985410407
+mae_model = 0.011146445952249388
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.0008263792489595952
+noisy_gap = 0.003661766883720194
+
+[method."Scaling Law IRT Recovery"."Annotator strict 3"]
+corr_tau = 0.7944444444444444
+corr_wtau = 0.8162503194965613
+mae_model = 0.3016827132428979
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.3016827132428979
+
+[method."Scaling Law IRT Recovery"."Annotator inconsistency 3"]
+corr_tau = 0.5640740740740741
+corr_wtau = 0.5676099364962062
+mae_model = 0.052362072433043146
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.03372853864530201
+
+[method."Scaling Law IRT Recovery"."Metric noise 2.0"]
+corr_tau = 0.842962962962963
+corr_wtau = 0.8554594476457562
+mae_model = 0.013548330000027869
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.0012730911767505626
+
+[method."Select Label Evaluate".base]
+corr_tau = 0.8859259259259259
+corr_wtau = 0.8851667466139598
+mae_model = 0.04558890585147788
+t_sel = 0.4986194675064413
+lat_sel = -0.08407399335466127
+sel_bias = -0.028234523107449474
+bias = -0.01043749228279849
+
+[method."Select Label Evaluate"."4 models"]
+corr_tau = 0.8740740740740741
+corr_wtau = 0.8764444444444442
+mae_model = 0.04230919211076067
+t_sel = 0.5021875514697826
+lat_sel = -0.0910141131352866
+sel_bias = -0.03521416912411865
+bias = -0.0009734167934319613
+
+[method."Select Label Evaluate"."16 models"]
+corr_tau = 0.8859259259259259
+corr_wtau = 0.8851667466139597
+mae_model = 0.04558890585147788
+t_sel = 0.4986194675064415
+lat_sel = -0.08407399335466127
+sel_bias = -0.028234523107449474
+bias = -0.010437492282798493
+
+[method."Select Label Evaluate"."256 models"]
+corr_tau = 0.8862990196078431
+corr_wtau = 0.9086717817596851
+mae_model = 0.033666414673363954
+t_sel = 0.504504827998148
+lat_sel = -0.08928596833029394
+sel_bias = -0.02060694786496411
+bias = -0.0038315633573198574
+
+[method."Select Label Evaluate"."Item heteroscedasticity 3"]
+corr_tau = 0.992962962962963
+corr_wtau = 0.990961884271129
+mae_model = 0.03572596678285659
+t_sel = 0.4968582349884955
+lat_sel = -0.1285772308664905
+sel_bias = -0.02794151367872307
+bias = 0.00516839003039029
+
+[method."Select Label Evaluate"."Model heteroscedasticity 3"]
+corr_tau = 0.908888888888889
+corr_wtau = 0.8939243222070928
+mae_model = 0.03824126572607256
+t_sel = 0.49568963818289136
+lat_sel = -0.05612301174471745
+sel_bias = -0.027829284389145965
+bias = -0.008044985914493478
+noisy_gap = 0.0003028294800625445
+
+[method."Select Label Evaluate"."Annotator strict 3"]
+corr_tau = 0.8174074074074072
+corr_wtau = 0.8214844544050607
+mae_model = 0.308227840068999
+t_sel = 0.4986194675064413
+lat_sel = -0.08407399335466127
+sel_bias = -0.028234523107449474
+bias = -0.308227840068999
+
+[method."Select Label Evaluate"."Annotator inconsistency 3"]
+corr_tau = 0.4885185185185185
+corr_wtau = 0.4831543695052767
+mae_model = 0.0632700083448417
+t_sel = 0.4986194675064413
+lat_sel = -0.08407399335466127
+sel_bias = -0.028234523107449474
+bias = -0.04049418143227208
+
+[method."Select Label Evaluate"."Metric noise 2.0"]
+corr_tau = 0.8711111111111112
+corr_wtau = 0.8792245007694749
+mae_model = 0.01809282166190094
+t_sel = 0.49723475204377016
+lat_sel = 0.020140289136906
+sel_bias = 0.002801686344025567
+bias = 0.003722025444011497
+
+[method.SparseEval.base]
+corr_tau = 0.9888888888888889
+corr_wtau = 0.9895036602392508
+mae_model = 0.002033922771911707
+t_sel = 0.49029595239862456
+lat_sel = 0.14933908646387936
+sel_bias = 0.054402459690866205
+bias = -0.0013482624285293865
+
+[method.SparseEval."4 models"]
+corr_tau = 0.9925925925925927
+corr_wtau = 0.9893333333333333
+mae_model = 0.008373074165135327
+t_sel = 0.4874210760144628
+lat_sel = 0.14708185518433112
+sel_bias = 0.05591493172763436
+bias = -0.0030837815207959886
+
+[method.SparseEval."16 models"]
+corr_tau = 0.988888888888889
+corr_wtau = 0.989503660239251
+mae_model = 0.002033922771911707
+t_sel = 0.49029595239862445
+lat_sel = 0.14933908646387936
+sel_bias = 0.054402459690866205
+bias = -0.0013482624285293865
+
+[method.SparseEval."256 models"]
+corr_tau = 0.9499972766884534
+corr_wtau = 0.9582609959625447
+mae_model = 0.004637592214986281
+t_sel = 0.4947285958159707
+lat_sel = -0.08198670031983578
+sel_bias = -0.017653306242473337
+bias = 0.000477971122081287
+
+[method.SparseEval."Item heteroscedasticity 3"]
+corr_tau = 0.9862962962962964
+corr_wtau = 0.9790702531878098
+mae_model = 0.002812124773820124
+t_sel = 0.5003737535034796
+lat_sel = 0.04404085484234862
+sel_bias = 0.033323689190826906
+bias = -0.0023515434211265093
+
+[method.SparseEval."Model heteroscedasticity 3"]
+corr_tau = 0.9900000000000002
+corr_wtau = 0.9845359283469173
+mae_model = 0.0019822248878469924
+t_sel = 0.4947117617951954
+lat_sel = 0.11620018740472916
+sel_bias = 0.04339039536614431
+bias = -0.001058377834793288
+noisy_gap = 0.00012099837129858125
+
+[method.SparseEval."Annotator strict 3"]
+corr_tau = 0.912962962962963
+corr_wtau = 0.9192712309084701
+mae_model = 0.12703799448897418
+t_sel = 0.4902959523986245
+lat_sel = 0.14933908646387936
+sel_bias = 0.054402459690866205
+bias = -0.12703799448897418
+
+[method.SparseEval."Annotator inconsistency 3"]
+corr_tau = 0.7262962962962963
+corr_wtau = 0.6953075005153366
+mae_model = 0.03834310813460616
+t_sel = 0.4902959523986245
+lat_sel = 0.14933908646387936
+sel_bias = 0.054402459690866205
+bias = -0.017386207248924358
+
+[method.SparseEval."Metric noise 2.0"]
+corr_tau = 0.5240740740740741
+corr_wtau = 0.5154092557334917
+mae_model = 0.07038305163215616
+t_sel = 0.49895616382677177
+lat_sel = 0.2080818328945989
+sel_bias = 0.06742917896992509
+bias = -0.04894113946241667
+
+[method."SySRs Bandit".base]
+corr_tau = 0.8037037037037037
+corr_wtau = 0.858808230362147
+mae_model = 0.02263194239843718
+t_sel = 0.49671458985001843
+lat_sel = 0.02258331864336324
+sel_bias = -0.0010632568049008396
+bias = -0.0010632568049008396
+
+[method."SySRs Bandit"."4 models"]
+corr_tau = 0.8888888888888888
+corr_wtau = 0.9019259259259258
+mae_model = 0.019018756629840535
+t_sel = 0.5007959240379696
+lat_sel = 0.014593415046970261
+sel_bias = -0.004607078824301547
+bias = -0.004607078824301547
+
+[method."SySRs Bandit"."16 models"]
+corr_tau = 0.8037037037037037
+corr_wtau = 0.858808230362147
+mae_model = 0.02263194239843718
+t_sel = 0.49671458985001843
+lat_sel = 0.022583318643363246
+sel_bias = -0.001063256804900839
+bias = -0.001063256804900839
+
+[method."SySRs Bandit"."256 models"]
+corr_tau = 0.81588779956427
+corr_wtau = 0.8970968756799402
+mae_model = 0.022404889193694873
+t_sel = 0.4973999084579416
+lat_sel = 0.0051471287657246755
+sel_bias = -0.0012297501772182678
+bias = -0.0012297501772182678
+
+[method."SySRs Bandit"."Item heteroscedasticity 3"]
+corr_tau = 0.8781481481481481
+corr_wtau = 0.8922898052358084
+mae_model = 0.021795600142661846
+t_sel = 0.49671458985001843
+lat_sel = 0.02258331864336324
+sel_bias = 0.0021711651954239293
+bias = 0.0021711651954239293
+
+[method."SySRs Bandit"."Model heteroscedasticity 3"]
+corr_tau = 0.804074074074074
+corr_wtau = 0.8489017637547838
+mae_model = 0.02212564313328308
+t_sel = 0.49671458985001843
+lat_sel = 0.02258331864336324
+sel_bias = -0.0008832919788522211
+bias = -0.0008832919788522211
+noisy_gap = -0.008042488336829206
+
+[method."SySRs Bandit"."Annotator strict 3"]
+corr_tau = 0.7137037037037035
+corr_wtau = 0.7506849764588323
+mae_model = 0.30300473354510044
+t_sel = 0.49671458985001843
+lat_sel = 0.02258331864336324
+sel_bias = -0.0007788700708958859
+bias = -0.30300473354510044
+
+[method."SySRs Bandit"."Annotator inconsistency 3"]
+corr_tau = 0.48259259259259263
+corr_wtau = 0.5220754150057976
+mae_model = 0.062061364562666005
+t_sel = 0.49671458985001843
+lat_sel = 0.022583318643363246
+sel_bias = 0.0007242435982986428
+bias = -0.04454075071929262
+
+[method."SySRs Bandit"."Metric noise 2.0"]
+corr_tau = 0.8037037037037037
+corr_wtau = 0.858808230362147
+mae_model = 0.02263194239843718
+t_sel = 0.49671458985001843
+lat_sel = 0.022583318643363246
+sel_bias = -0.001063256804900839
+bias = -0.001063256804900839
+
+[method."Tailored Benchmarks".base]
+corr_tau = 0.8296296296296295
+corr_wtau = 0.8423343965054055
+mae_model = 0.01475666193289698
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = 0.0001235119408690692
+
+[method."Tailored Benchmarks"."4 models"]
+corr_tau = 0.6000000000000002
+corr_wtau = 0.6159999999999998
+mae_model = 0.05377843353631173
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.018300998304772845
+
+[method."Tailored Benchmarks"."16 models"]
+corr_tau = 0.8296296296296295
+corr_wtau = 0.8423343965054055
+mae_model = 0.01475666193289698
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = 0.0001235119408690692
+
+[method."Tailored Benchmarks"."256 models"]
+corr_tau = 0.8552137799564273
+corr_wtau = 0.8857859874911008
+mae_model = 0.015486752835055255
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = 0.0009160876864782662
+
+[method."Tailored Benchmarks"."Item heteroscedasticity 3"]
+corr_tau = 0.9714814814814815
+corr_wtau = 0.9560768067377593
+mae_model = 0.0019584820972435597
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.00029275719464106026
+
+[method."Tailored Benchmarks"."Model heteroscedasticity 3"]
+corr_tau = 0.8714814814814815
+corr_wtau = 0.8627441732377502
+mae_model = 0.007945195314013474
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = 0.0017088031194609317
+noisy_gap = 0.009863391600636377
+
+[method."Tailored Benchmarks"."Annotator strict 3"]
+corr_tau = 0.7096296296296296
+corr_wtau = 0.7397205011019412
+mae_model = 0.2803412429883171
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.2803412429883171
+
+[method."Tailored Benchmarks"."Annotator inconsistency 3"]
+corr_tau = 0.5311111111111112
+corr_wtau = 0.5317033601104703
+mae_model = 0.05076266218664959
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.03011653562049498
+
+[method."Tailored Benchmarks"."Metric noise 2.0"]
+corr_tau = 0.7162962962962962
+corr_wtau = 0.7318849094000857
+mae_model = 0.024507149796334535
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = 0.0023958932397481303
+
+[method."Thompson Sampling (APIs)".base]
+corr_tau = 0.7743502196859661
+corr_wtau = 0.8507170678635015
+mae_model = 0.07176725824993274
+t_sel = 0.5049449934520345
+lat_sel = -0.08006603595666043
+sel_bias = -0.06024019509712368
+bias = -0.06024019509712368
+
+[method."Thompson Sampling (APIs)"."4 models"]
+corr_tau = 0.8177777777777778
+corr_wtau = 0.8301629629629628
+mae_model = 0.045482016565115954
+t_sel = 0.4942049262895101
+lat_sel = -0.03272298773419434
+sel_bias = -0.034808274922132273
+bias = -0.034808274922132273
+
+[method."Thompson Sampling (APIs)"."16 models"]
+corr_tau = 0.7743502196859661
+corr_wtau = 0.8507170678635014
+mae_model = 0.07176725824993274
+t_sel = 0.5049449934520345
+lat_sel = -0.08006603595666041
+sel_bias = -0.06024019509712368
+bias = -0.06024019509712368
+
+[method."Thompson Sampling (APIs)"."256 models"]
+corr_tau = 0.8231775305292445
+corr_wtau = 0.9220482169342262
+mae_model = 0.037703664721619776
+t_sel = 0.4974962946988905
+lat_sel = -0.03993522970848499
+sel_bias = -0.02582741598867691
+bias = -0.02582741598867691
+
+[method."Thompson Sampling (APIs)"."Item heteroscedasticity 3"]
+corr_tau = 0.8992915613799711
+corr_wtau = 0.9246733918259518
+mae_model = 0.0610050534654278
+t_sel = 0.5033612127624321
+lat_sel = -0.07712206702820011
+sel_bias = -0.04741879604174882
+bias = -0.04741879604174882
+
+[method."Thompson Sampling (APIs)"."Model heteroscedasticity 3"]
+corr_tau = 0.8017975621386291
+corr_wtau = 0.8514234219196904
+mae_model = 0.06559533534776604
+t_sel = 0.503565500825593
+lat_sel = -0.07497731821411881
+sel_bias = -0.05338986700149409
+bias = -0.05338986700149409
+noisy_gap = 0.007901947452633179
+
+[method."Thompson Sampling (APIs)"."Annotator strict 3"]
+corr_tau = 0.7073584136013433
+corr_wtau = 0.7627389621380252
+mae_model = 0.32750846537641964
+t_sel = 0.5061767722051158
+lat_sel = -0.03429442448201712
+sel_bias = -0.03482186510572102
+bias = -0.32750846537641964
+
+[method."Thompson Sampling (APIs)"."Annotator inconsistency 3"]
+corr_tau = 0.49215420487042755
+corr_wtau = 0.5236641151697181
+mae_model = 0.09140151941912339
+t_sel = 0.5002466715971844
+lat_sel = -0.02122769037506865
+sel_bias = -0.023516536505635843
+bias = -0.08045010208310736
+
+[method."Thompson Sampling (APIs)"."Metric noise 2.0"]
+corr_tau = 0.7743502196859662
+corr_wtau = 0.8507170678635015
+mae_model = 0.07176725824993274
+t_sel = 0.5049449934520345
+lat_sel = -0.08006603595666043
+sel_bias = -0.060240195097123674
+bias = -0.060240195097123674
+
+[method."Tiny Benchmarks (IRT)".base]
+corr_tau = 0.9025925925925926
+corr_wtau = 0.9028065125175845
+mae_model = 0.009170303765230568
+t_sel = 0.49654769114949476
+lat_sel = -0.07258690044520988
+sel_bias = -0.02128615956352744
+bias = 0.0015143894484589211
+
+[method."Tiny Benchmarks (IRT)"."4 models"]
+corr_tau = 0.9185185185185186
+corr_wtau = 0.9300740740740738
+mae_model = 0.007506237635977484
+t_sel = 0.5008146253706709
+lat_sel = -0.03226662722866129
+sel_bias = -0.021417355561329867
+bias = 0.0006349071599016928
+
+[method."Tiny Benchmarks (IRT)"."16 models"]
+corr_tau = 0.9025925925925926
+corr_wtau = 0.9028065125175845
+mae_model = 0.009170303765230568
+t_sel = 0.49654769114949476
+lat_sel = -0.07258690044520988
+sel_bias = -0.02128615956352744
+bias = 0.0015143894484589211
+
+[method."Tiny Benchmarks (IRT)"."256 models"]
+corr_tau = 0.8116176470588237
+corr_wtau = 0.8468964182739981
+mae_model = 0.018401204618844105
+t_sel = 0.5010873083026723
+lat_sel = -0.040344589367298456
+sel_bias = -0.007849579450388614
+bias = 0.0005918615904178981
+
+[method."Tiny Benchmarks (IRT)"."Item heteroscedasticity 3"]
+corr_tau = 0.991851851851852
+corr_wtau = 0.9889915233068589
+mae_model = 0.005258438742509984
+t_sel = 0.4971206621355586
+lat_sel = -0.09704957386039276
+sel_bias = -0.0053945441944853595
+bias = -0.0018542164294901027
+
+[method."Tiny Benchmarks (IRT)"."Model heteroscedasticity 3"]
+corr_tau = 0.951851851851852
+corr_wtau = 0.9429715990034702
+mae_model = 0.00541925107589593
+t_sel = 0.491861309214549
+lat_sel = -0.08539184115535702
+sel_bias = -0.03673144790866714
+bias = 0.00012462643483218097
+noisy_gap = -0.0009965270074196128
+
+[method."Tiny Benchmarks (IRT)"."Annotator strict 3"]
+corr_tau = 0.8003703703703704
+corr_wtau = 0.803890985728766
+mae_model = 0.29801187538761603
+t_sel = 0.49654769114949476
+lat_sel = -0.07258690044520988
+sel_bias = -0.02128615956352744
+bias = -0.29801187538761603
+
+[method."Tiny Benchmarks (IRT)"."Annotator inconsistency 3"]
+corr_tau = 0.41666666666666674
+corr_wtau = 0.452506676955615
+mae_model = 0.06099366248527234
+t_sel = 0.49654769114949476
+lat_sel = -0.07258690044520988
+sel_bias = -0.02128615956352744
+bias = -0.028544556061311437
+
+[method."Tiny Benchmarks (IRT)"."Metric noise 2.0"]
+corr_tau = 0.8485185185185184
+corr_wtau = 0.8579420008724203
+mae_model = 0.021683361444137163
+t_sel = 0.48986145094421657
+lat_sel = -0.00672702936725622
+sel_bias = -0.004985411150319041
+bias = -0.006450796709505562
+
+[method."Tiny Benchmarks (clustering)".base]
+corr_tau = 0.8818518518518517
+corr_wtau = 0.8809087223233895
+mae_model = 0.011263007657203892
+t_sel = 0.41151070324069655
+lat_sel = -0.038327426224273806
+sel_bias = -0.012260559591076572
+bias = 0.0025238626730183697
+
+[method."Tiny Benchmarks (clustering)"."4 models"]
+corr_tau = 0.6666666666666667
+corr_wtau = 0.7119999999999999
+mae_model = 0.028900031758381246
+t_sel = 0.01605820459260673
+lat_sel = 0.786704675578582
+sel_bias = 0.20755254430668574
+bias = -0.01169205663499226
+
+[method."Tiny Benchmarks (clustering)"."16 models"]
+corr_tau = 0.8818518518518518
+corr_wtau = 0.8809087223233895
+mae_model = 0.011263007657203892
+t_sel = 0.4115107032406965
+lat_sel = -0.0383274262242738
+sel_bias = -0.012260559591076572
+bias = 0.0025238626730183697
+
+[method."Tiny Benchmarks (clustering)"."256 models"]
+corr_tau = 0.809753540305011
+corr_wtau = 0.847082419140814
+mae_model = 0.021056764186987056
+t_sel = 0.4878194003527337
+lat_sel = -0.10799305337663409
+sel_bias = -0.022035094345801268
+bias = -0.0009524226434900221
+
+[method."Tiny Benchmarks (clustering)"."Item heteroscedasticity 3"]
+corr_tau = 0.9833333333333333
+corr_wtau = 0.9671681252126462
+mae_model = 0.022089181795380722
+t_sel = 0.10698785154082416
+lat_sel = 0.3221332199991568
+sel_bias = 0.09852333722889127
+bias = 0.011384309369551114
+
+[method."Tiny Benchmarks (clustering)"."Model heteroscedasticity 3"]
+corr_tau = 0.9055555555555556
+corr_wtau = 0.8867201832432385
+mae_model = 0.013693557346316767
+t_sel = 0.23995979754924315
+lat_sel = 0.10711524222626889
+sel_bias = 0.011260120820224862
+bias = 0.007281327844335828
+noisy_gap = -0.00869690169494837
+
+[method."Tiny Benchmarks (clustering)"."Annotator strict 3"]
+corr_tau = 0.8225925925925928
+corr_wtau = 0.8080133566625294
+mae_model = 0.18334200078634388
+t_sel = 0.4115107032406965
+lat_sel = -0.0383274262242738
+sel_bias = -0.012260559591076572
+bias = -0.18334200078634388
+
+[method."Tiny Benchmarks (clustering)"."Annotator inconsistency 3"]
+corr_tau = 0.6496296296296296
+corr_wtau = 0.6507699417574204
+mae_model = 0.03745793964395507
+t_sel = 0.41151070324069655
+lat_sel = -0.038327426224273806
+sel_bias = -0.012260559591076572
+bias = -0.018412659520934085
+
+[method."Tiny Benchmarks (clustering)"."Metric noise 2.0"]
+corr_tau = 0.8466666666666666
+corr_wtau = 0.8549554746247867
+mae_model = 0.01753549690397131
+t_sel = 0.46122343275616484
+lat_sel = 0.01728901178779604
+sel_bias = -0.0004063419230960988
+bias = -0.002713207069705582
+
+[method.UCB.base]
+corr_tau = 0.8581481481481483
+corr_wtau = 0.8837053918767926
+mae_model = 0.0196267429475049
+t_sel = 0.249498997995992
+lat_sel = 0.004670589620809148
+sel_bias = -0.0054628256592673214
+bias = -0.0054628256592673214
+
+[method.UCB."4 models"]
+corr_tau = 0.9333333333333333
+corr_wtau = 0.9484444444444443
+mae_model = 0.014986330729883405
+t_sel = 0.249498997995992
+lat_sel = 0.010765630022228573
+sel_bias = -0.0020261498923278463
+bias = -0.0020261498923278463
+
+[method.UCB."16 models"]
+corr_tau = 0.8581481481481483
+corr_wtau = 0.8837053918767924
+mae_model = 0.0196267429475049
+t_sel = 0.249498997995992
+lat_sel = 0.004670589620809147
+sel_bias = -0.0054628256592673214
+bias = -0.0054628256592673214
+
+[method.UCB."256 models"]
+corr_tau = 0.8710716230936821
+corr_wtau = 0.9257013254743576
+mae_model = 0.018128341390522402
+t_sel = 0.249498997995992
+lat_sel = 0.005082194736677662
+sel_bias = 0.0005873322165734081
+bias = 0.0005873322165734081
+
+[method.UCB."Item heteroscedasticity 3"]
+corr_tau = 0.9603703703703704
+corr_wtau = 0.9589041163439156
+mae_model = 0.018625642392866675
+t_sel = 0.249498997995992
+lat_sel = 0.003663406888383246
+sel_bias = -0.006602658884973935
+bias = -0.006602658884973935
+
+[method.UCB."Model heteroscedasticity 3"]
+corr_tau = 0.8611111111111112
+corr_wtau = 0.8807502571971072
+mae_model = 0.020153141488971127
+t_sel = 0.249498997995992
+lat_sel = 0.005173500253096781
+sel_bias = -0.0076843742508192385
+bias = -0.0076843742508192385
+noisy_gap = -0.0013275233824244627
+
+[method.UCB."Annotator strict 3"]
+corr_tau = 0.8344444444444444
+corr_wtau = 0.8525869145791256
+mae_model = 0.16884165512004226
+t_sel = 0.249498997995992
+lat_sel = 0.010632776102620574
+sel_bias = -0.0031737403211504756
+bias = -0.16842612772483753
+
+[method.UCB."Annotator inconsistency 3"]
+corr_tau = 0.6837037037037038
+corr_wtau = 0.6804212978372521
+mae_model = 0.04347186023693517
+t_sel = 0.249498997995992
+lat_sel = 0.008859876506920642
+sel_bias = -0.003792208069525611
+bias = -0.030784451681684033
+
+[method.UCB."Metric noise 2.0"]
+corr_tau = 0.8581481481481481
+corr_wtau = 0.8837053918767923
+mae_model = 0.019626742947504897
+t_sel = 0.249498997995992
+lat_sel = 0.004670589620809147
+sel_bias = -0.005462825659267321
+bias = -0.005462825659267321
+
+[method."Valid Best Model (PULSE)".base]
+corr_tau = 0.6900000000000001
+corr_wtau = 0.7153321068617519
+mae_model = 0.03279467291827823
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.01951692325140194
+
+[method."Valid Best Model (PULSE)"."4 models"]
+corr_tau = 0.6666666666666669
+corr_wtau = 0.6580740740740738
+mae_model = 0.025843546527986563
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.01559990405933529
+
+[method."Valid Best Model (PULSE)"."16 models"]
+corr_tau = 0.6900000000000001
+corr_wtau = 0.7153321068617519
+mae_model = 0.03279467291827823
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.019516923251401943
+
+[method."Valid Best Model (PULSE)"."256 models"]
+corr_tau = 0.7335716230936821
+corr_wtau = 0.8584788089056187
+mae_model = 0.03233648768859333
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.015750314290138866
+
+[method."Valid Best Model (PULSE)"."Item heteroscedasticity 3"]
+corr_tau = 0.7633333333333334
+corr_wtau = 0.7932761813932104
+mae_model = 0.031021507739995555
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.016588526599785634
+
+[method."Valid Best Model (PULSE)"."Model heteroscedasticity 3"]
+corr_tau = 0.685925925925926
+corr_wtau = 0.768702293016656
+mae_model = 0.032403434097886284
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.01709185720806226
+noisy_gap = -0.004646301980499742
+
+[method."Valid Best Model (PULSE)"."Annotator strict 3"]
+corr_tau = 0.6744444444444445
+corr_wtau = 0.7353384512673328
+mae_model = 0.31522564576258494
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.31522564576258494
+
+[method."Valid Best Model (PULSE)"."Annotator inconsistency 3"]
+corr_tau = 0.3540740740740741
+corr_wtau = 0.37914611913312546
+mae_model = 0.06976798366731565
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.0534697781788016
+
+[method."Valid Best Model (PULSE)"."Metric noise 2.0"]
+corr_tau = 0.6900000000000001
+corr_wtau = 0.7153321068617516
+mae_model = 0.03279467291827823
+t_sel = nan
+lat_sel = nan
+sel_bias = nan
+bias = -0.019516923251401936
+
+[method."Weighted Sampling".base]
+corr_tau = 0.8239259259259258
+corr_wtau = 0.8675194344276621
+mae_model = 0.023899137083240225
+t_sel = 0.49982094384938563
+lat_sel = 0.008205643019685691
+sel_bias = -0.007382975785400095
+bias = -0.007382975785400095
+
+[method."Weighted Sampling"."4 models"]
+corr_tau = 0.8592592592592592
+corr_wtau = 0.8580148148148147
+mae_model = 0.01898518148363092
+t_sel = 0.4996999884764933
+lat_sel = 0.008733704001782066
+sel_bias = -0.004949882137645658
+bias = -0.004949882137645658
+
+[method."Weighted Sampling"."16 models"]
+corr_tau = 0.8239259259259258
+corr_wtau = 0.8675194344276621
+mae_model = 0.023899137083240225
+t_sel = 0.49982094384938563
+lat_sel = 0.008205643019685691
+sel_bias = -0.007382975785400095
+bias = -0.007382975785400095
+
+[method."Weighted Sampling"."256 models"]
+corr_tau = 0.8159460784313726
+corr_wtau = 0.9186229305897606
+mae_model = 0.021847096167892325
+t_sel = 0.49952727484416143
+lat_sel = -0.012594374564233084
+sel_bias = -0.005967166328942072
+bias = -0.005967166328942072
+
+[method."Weighted Sampling"."Item heteroscedasticity 3"]
+corr_tau = 0.9157777777777777
+corr_wtau = 0.9299978585161075
+mae_model = 0.022180605615485096
+t_sel = 0.4997836894188688
+lat_sel = 0.008941345981334005
+sel_bias = -0.0029639474283245162
+bias = -0.0029639474283245162
+
+[method."Weighted Sampling"."Model heteroscedasticity 3"]
+corr_tau = 0.8345925925925924
+corr_wtau = 0.872754532807826
+mae_model = 0.023000881985337476
+t_sel = 0.49975203158370607
+lat_sel = 0.00817159932893047
+sel_bias = -0.006053118849569676
+bias = -0.006053118849569676
+noisy_gap = -0.005239261320358142
+
+[method."Weighted Sampling"."Annotator strict 3"]
+corr_tau = 0.7517777777777777
+corr_wtau = 0.7836102749212523
+mae_model = 0.3086243693193027
+t_sel = 0.5004013051024648
+lat_sel = 0.009007907321836931
+sel_bias = -0.006816083495165049
+bias = -0.3086243693193027
+
+[method."Weighted Sampling"."Annotator inconsistency 3"]
+corr_tau = 0.5044444444444445
+corr_wtau = 0.5168356678110098
+mae_model = 0.06055270235142096
+t_sel = 0.4998041192193701
+lat_sel = 0.010012799685718632
+sel_bias = -0.004412164483672373
+bias = -0.04603215228105908
+
+[method."Weighted Sampling"."Metric noise 2.0"]
+corr_tau = 0.8239259259259258
+corr_wtau = 0.8675194344276621
+mae_model = 0.023899137083240225
+t_sel = 0.49982094384938563
+lat_sel = 0.00820564301968569
+sel_bias = -0.007382975785400095
+bias = -0.007382975785400095
+
+[method."Weighted Sampling w/ Priors".base]
+corr_tau = 0.8239259259259258
+corr_wtau = 0.8675194344276621
+mae_model = 0.023899137083240225
+t_sel = 0.49982094384938563
+lat_sel = 0.008205643019685691
+sel_bias = -0.007382975785400095
+bias = -0.007382975785400095
+
+[method."Weighted Sampling w/ Priors"."4 models"]
+corr_tau = 0.8592592592592592
+corr_wtau = 0.8580148148148147
+mae_model = 0.01898518148363092
+t_sel = 0.4996999884764933
+lat_sel = 0.008733704001782066
+sel_bias = -0.004949882137645658
+bias = -0.004949882137645658
+
+[method."Weighted Sampling w/ Priors"."16 models"]
+corr_tau = 0.8239259259259258
+corr_wtau = 0.8675194344276619
+mae_model = 0.023899137083240225
+t_sel = 0.49982094384938563
+lat_sel = 0.008205643019685694
+sel_bias = -0.007382975785400094
+bias = -0.007382975785400094
+
+[method."Weighted Sampling w/ Priors"."256 models"]
+corr_tau = 0.8142690631808279
+corr_wtau = 0.9156587355564413
+mae_model = 0.02204077013295106
+t_sel = 0.49952005852475756
+lat_sel = -0.012102979596945314
+sel_bias = -0.005763686737622955
+bias = -0.005763686737622955
+
+[method."Weighted Sampling w/ Priors"."Item heteroscedasticity 3"]
+corr_tau = 0.9157777777777778
+corr_wtau = 0.9299978585161075
+mae_model = 0.022180605615485096
+t_sel = 0.4997836894188688
+lat_sel = 0.008941345981334005
+sel_bias = -0.0029639474283245162
+bias = -0.0029639474283245162
+
+[method."Weighted Sampling w/ Priors"."Model heteroscedasticity 3"]
+corr_tau = 0.8345925925925924
+corr_wtau = 0.872754532807826
+mae_model = 0.023000881985337476
+t_sel = 0.49975203158370607
+lat_sel = 0.00817159932893047
+sel_bias = -0.006053118849569676
+bias = -0.006053118849569676
+noisy_gap = -0.005239261320358142
+
+[method."Weighted Sampling w/ Priors"."Annotator strict 3"]
+corr_tau = 0.7517777777777777
+corr_wtau = 0.7836102749212523
+mae_model = 0.3086243693193027
+t_sel = 0.5004013051024648
+lat_sel = 0.009007907321836931
+sel_bias = -0.006816083495165049
+bias = -0.3086243693193027
+
+[method."Weighted Sampling w/ Priors"."Annotator inconsistency 3"]
+corr_tau = 0.5044444444444445
+corr_wtau = 0.5168356678110096
+mae_model = 0.060552702351420955
+t_sel = 0.4998041192193701
+lat_sel = 0.010012799685718632
+sel_bias = -0.004412164483672373
+bias = -0.04603215228105908
+
+[method."Weighted Sampling w/ Priors"."Metric noise 2.0"]
+corr_tau = 0.8239259259259258
+corr_wtau = 0.8675194344276621
+mae_model = 0.023899137083240225
+t_sel = 0.49982094384938563
+lat_sel = 0.008205643019685691
+sel_bias = -0.007382975785400095
+bias = -0.007382975785400095
+
+[method."Weighted Sampling w/ Priors Corrected".base]
+corr_tau = 0.8223703703703703
+corr_wtau = 0.8598075151306656
+mae_model = 0.024085804435549966
+t_sel = 0.49968012413788077
+lat_sel = 0.012463966877240442
+sel_bias = -0.0015514389765907265
+bias = -0.0015514389765907265
+
+[method."Weighted Sampling w/ Priors Corrected"."4 models"]
+corr_tau = 0.8340740740740741
+corr_wtau = 0.8272592592592591
+mae_model = 0.019810322736458413
+t_sel = 0.49934911786985337
+lat_sel = 0.010179811240105247
+sel_bias = -0.001898497124807156
+bias = -0.001898497124807156
+
+[method."Weighted Sampling w/ Priors Corrected"."16 models"]
+corr_tau = 0.8223703703703703
+corr_wtau = 0.8598075151306656
+mae_model = 0.024085804435549973
+t_sel = 0.49968012413788077
+lat_sel = 0.012463966877240445
+sel_bias = -0.0015514389765907272
+bias = -0.0015514389765907272
+
+[method."Weighted Sampling w/ Priors Corrected"."256 models"]
+corr_tau = 0.7860641791115853
+corr_wtau = 0.8521868241479089
+mae_model = 0.024474581645993275
+t_sel = 0.4996427249120868
+lat_sel = -0.0011075075681524164
+sel_bias = 0.00505224164272414
+bias = 0.00505224164272414
+
+[method."Weighted Sampling w/ Priors Corrected"."Item heteroscedasticity 3"]
+corr_tau = 0.9011851851851851
+corr_wtau = 0.9141420088587893
+mae_model = 0.02334285360912248
+t_sel = 0.4997000743263859
+lat_sel = 0.012534098278405261
+sel_bias = -0.0011799893599472755
+bias = -0.0011799893599472755
+
+[method."Weighted Sampling w/ Priors Corrected"."Model heteroscedasticity 3"]
+corr_tau = 0.8137037037037036
+corr_wtau = 0.8447797204232751
+mae_model = 0.02390758628164022
+t_sel = 0.4996627728168512
+lat_sel = 0.012608892186977586
+sel_bias = -1.8878665593852577e-5
+bias = -1.8878665593852577e-5
+noisy_gap = 0.0011139141505757354
+
+[method."Weighted Sampling w/ Priors Corrected"."Annotator strict 3"]
+corr_tau = 0.7260740740740741
+corr_wtau = 0.7455533832449475
+mae_model = 0.30449243846491364
+t_sel = 0.4997647826757716
+lat_sel = 0.012366773084102483
+sel_bias = -0.0014876137217618218
+bias = -0.30449243846491364
+
+[method."Weighted Sampling w/ Priors Corrected"."Annotator inconsistency 3"]
+corr_tau = 0.47274074074074063
+corr_wtau = 0.45587155559525944
+mae_model = 0.05872976115318991
+t_sel = 0.49963480275553873
+lat_sel = 0.01257012730290006
+sel_bias = -0.001593303746627032
+bias = -0.03705425727967237
+
+[method."Weighted Sampling w/ Priors Corrected"."Metric noise 2.0"]
+corr_tau = 0.8224444444444445
+corr_wtau = 0.86102610759834
+mae_model = 0.024018049365381086
+t_sel = 0.49973217360924743
+lat_sel = 0.013382334987782211
+sel_bias = -0.005194077984129226
+bias = -0.005194077984129226
+
+[method.mRMR.base]
+corr_tau = 0.9848148148148149
+corr_wtau = 0.9864111460282946
+mae_model = 0.0016563142239816168
+t_sel = 0.5035427896357088
+lat_sel = -0.013436744174965987
+sel_bias = -0.0031086366311734565
+bias = 0.000787974773146212
+
+[method.mRMR."4 models"]
+corr_tau = 1.0
+corr_wtau = 0.9999999999999999
+mae_model = 0.0015021810714723931
+t_sel = 0.49844440697974435
+lat_sel = 0.02632184485568289
+sel_bias = 0.0026867935803960136
+bias = 0.0008564225390974378
+
+[method.mRMR."16 models"]
+corr_tau = 0.9848148148148149
+corr_wtau = 0.9864111460282946
+mae_model = 0.0016563142239816168
+t_sel = 0.5035427896357088
+lat_sel = -0.013436744174965992
+sel_bias = -0.003108636631173457
+bias = 0.000787974773146212
+
+[method.mRMR."256 models"]
+corr_tau = 0.9413657407407409
+corr_wtau = 0.9516234973784102
+mae_model = 0.005415490605142262
+t_sel = 0.5010306030049516
+lat_sel = -0.07328456157096563
+sel_bias = -0.011027002008104721
+bias = -9.37584429021891e-5
+
+[method.mRMR."Item heteroscedasticity 3"]
+corr_tau = 0.977777777777778
+corr_wtau = 0.9622880263154353
+mae_model = 0.0027894102380577237
+t_sel = 0.5001704884195198
+lat_sel = -0.10358546908868732
+sel_bias = -0.0258668568653556
+bias = -0.0007959572872720566
+
+[method.mRMR."Model heteroscedasticity 3"]
+corr_tau = 0.9881481481481482
+corr_wtau = 0.9756071519986449
+mae_model = 0.0022415991814515434
+t_sel = 0.5019440379877921
+lat_sel = -0.02852817349468622
+sel_bias = -0.007995204935941379
+bias = 0.000563137123077288
+noisy_gap = -0.00028248899244366393
+
+[method.mRMR."Annotator strict 3"]
+corr_tau = 0.9311111111111112
+corr_wtau = 0.9311105027850979
+mae_model = 0.17406104781351558
+t_sel = 0.5035427896357088
+lat_sel = -0.013436744174965992
+sel_bias = -0.003108636631173457
+bias = -0.17406104781351558
+
+[method.mRMR."Annotator inconsistency 3"]
+corr_tau = 0.7274074074074074
+corr_wtau = 0.6991221837389897
+mae_model = 0.0582784309921564
+t_sel = 0.5035427896357088
+lat_sel = -0.013436744174965992
+sel_bias = -0.003108636631173457
+bias = -0.05117782036334488
+
+[method.mRMR."Metric noise 2.0"]
+corr_tau = 0.8288888888888888
+corr_wtau = 0.8348525726771358
+mae_model = 0.044063453133295884
+t_sel = 0.49829634507109444
+lat_sel = -0.0027073422959484218
+sel_bias = -0.006365665654041446
+bias = -0.029550301266646616

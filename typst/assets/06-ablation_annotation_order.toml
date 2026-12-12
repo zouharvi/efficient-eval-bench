@@ -1,0 +1,143 @@
+[base.UCB.dataset]
+corr_tau = 0.8581481481481483
+corr_wtau = 0.8837053918767924
+mae_model = 0.0196267429475049
+mae_item = 0.17471076023982177
+
+[base.UCB.shuffled]
+corr_tau = 0.8495185185185185
+corr_wtau = 0.8706945831456634
+mae_model = 0.02173874486095434
+mae_item = 0.1749196617792183
+
+[base.Arena-Lite.dataset]
+corr_tau = 0.8597647338792953
+corr_wtau = 0.8634205030385063
+mae_model = 0.0168014932391724
+mae_item = 0.20402819186691465
+
+[base.Arena-Lite.shuffled]
+corr_tau = 0.85761386827937
+corr_wtau = 0.8581587035446266
+mae_model = 0.01995820649083538
+mae_item = 0.20367393747342608
+
+[base.Adaptive-Arena.dataset]
+corr_tau = 0.8599041078533869
+corr_wtau = 0.8654359075398119
+mae_model = 0.016799077922165555
+mae_item = 0.2030047008934197
+
+[base.Adaptive-Arena.shuffled]
+corr_tau = 0.8569095816612217
+corr_wtau = 0.8572971510364676
+mae_model = 0.019941477617460658
+mae_item = 0.20273772131560772
+
+[base."Cost-Aware Gittins".dataset]
+corr_tau = 0.7151851851851851
+corr_wtau = 0.8233550790882338
+mae_model = 0.051596370232209796
+mae_item = 0.14222109067367278
+
+[base."Cost-Aware Gittins".shuffled]
+corr_tau = 0.6964162183581953
+corr_wtau = 0.7782268090227016
+mae_model = 0.06229834521930969
+mae_item = 0.14580307259766134
+
+["Annotator strict 3".UCB.dataset]
+corr_tau = 0.8344444444444445
+corr_wtau = 0.8525869145791256
+mae_model = 0.16884165512004226
+mae_item = 0.31608922164089753
+
+["Annotator strict 3".UCB.shuffled]
+corr_tau = 0.7934814814814815
+corr_wtau = 0.7998617889378392
+mae_model = 0.30560649485799624
+mae_item = 0.3764108626863917
+
+["Annotator strict 3".Arena-Lite.dataset]
+corr_tau = 0.8227323556094883
+corr_wtau = 0.8250498313307241
+mae_model = 0.1648025871097661
+mae_item = 0.31566214349057437
+
+["Annotator strict 3".Arena-Lite.shuffled]
+corr_tau = 0.7957005930891514
+corr_wtau = 0.7782813613136088
+mae_model = 0.3035780229780485
+mae_item = 0.38526450403842927
+
+["Annotator strict 3".Adaptive-Arena.dataset]
+corr_tau = 0.8224703007650105
+corr_wtau = 0.8264504062350236
+mae_model = 0.16468588842581808
+mae_item = 0.315416710964678
+
+["Annotator strict 3".Adaptive-Arena.shuffled]
+corr_tau = 0.7955355620856281
+corr_wtau = 0.7780355418012561
+mae_model = 0.3036983330296334
+mae_item = 0.38490136873214015
+
+["Annotator strict 3"."Cost-Aware Gittins".dataset]
+corr_tau = 0.11296296296296293
+corr_wtau = 0.08763120024166457
+mae_model = 0.2099006460101999
+mae_item = 0.32392419619077106
+
+["Annotator strict 3"."Cost-Aware Gittins".shuffled]
+corr_tau = 0.6354074074074073
+corr_wtau = 0.6979852215084195
+mae_model = 0.32265217079566394
+mae_item = 0.36460645848302825
+
+["Annotator inconsistency 3".UCB.dataset]
+corr_tau = 0.6837037037037038
+corr_wtau = 0.6804212978372521
+mae_model = 0.04347186023693517
+mae_item = 0.32026980617354356
+
+["Annotator inconsistency 3".UCB.shuffled]
+corr_tau = 0.5381851851851852
+corr_wtau = 0.5362919564176517
+mae_model = 0.055040339124754555
+mae_item = 0.3482077569430261
+
+["Annotator inconsistency 3".Arena-Lite.dataset]
+corr_tau = 0.6902375971287225
+corr_wtau = 0.6963514878093413
+mae_model = 0.03956462888655852
+mae_item = 0.3249336164002038
+
+["Annotator inconsistency 3".Arena-Lite.shuffled]
+corr_tau = 0.5651701508846005
+corr_wtau = 0.5604350436474428
+mae_model = 0.05102770984585332
+mae_item = 0.35794254903375267
+
+["Annotator inconsistency 3".Adaptive-Arena.dataset]
+corr_tau = 0.6862962962962963
+corr_wtau = 0.691095642727366
+mae_model = 0.039732115899413986
+mae_item = 0.32455520165293783
+
+["Annotator inconsistency 3".Adaptive-Arena.shuffled]
+corr_tau = 0.5631618916739165
+corr_wtau = 0.5575985124861819
+mae_model = 0.051060390957687066
+mae_item = 0.3576356699137618
+
+["Annotator inconsistency 3"."Cost-Aware Gittins".dataset]
+corr_tau = 0.5733333333333333
+corr_wtau = 0.592604394299654
+mae_model = 0.07776078826212564
+mae_item = 0.32941851762156116
+
+["Annotator inconsistency 3"."Cost-Aware Gittins".shuffled]
+corr_tau = 0.39411111111111113
+corr_wtau = 0.4378016867837587
+mae_model = 0.09235338190149248
+mae_item = 0.33673980839277456

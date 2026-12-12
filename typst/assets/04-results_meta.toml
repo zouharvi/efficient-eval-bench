@@ -1,0 +1,23 @@
+[spearman.corr_tau]
+corr_tau = 1.0
+corr_wtau = 0.9630916196265741
+mae_model = 0.20592705167173256
+mae_item = -0.33043855840208425
+
+[spearman.corr_wtau]
+corr_tau = 0.9630916196265741
+corr_wtau = 1.0
+mae_model = 0.16445940078158922
+mae_item = -0.2577073382544507
+
+[spearman.mae_model]
+corr_tau = 0.20592705167173256
+corr_wtau = 0.16445940078158922
+mae_model = 1.0
+mae_item = 0.3024316109422492
+
+[spearman.mae_item]
+corr_tau = -0.33043855840208425
+corr_wtau = -0.2577073382544507
+mae_model = 0.3024316109422492
+mae_item = 1.0

@@ -1,0 +1,125 @@
+[base.random]
+corr_tau = 0.8455555555555555
+corr_wtau = 0.8404489719586792
+mae_model = 0.01898091593228903
+mae_item = 0.2034271446276896
+
+[base."hardest half"]
+corr_tau = 0.8725925925925926
+corr_wtau = 0.895688678020778
+mae_model = 0.2834919533301218
+mae_item = 0.3341879442354043
+
+[base."easiest half"]
+corr_tau = 0.8007407407407408
+corr_wtau = 0.7794565204454313
+mae_model = 0.2831743668198189
+mae_item = 0.32542964585173595
+
+["Item heteroscedasticity 1".random]
+corr_tau = 0.8437037037037036
+corr_wtau = 0.8400661606981172
+mae_model = 0.019020146866210216
+mae_item = 0.18972689190042935
+
+["Item heteroscedasticity 1"."hardest half"]
+corr_tau = 0.8670370370370372
+corr_wtau = 0.8965317546406866
+mae_model = 0.2850862220686904
+mae_item = 0.3278862679825397
+
+["Item heteroscedasticity 1"."easiest half"]
+corr_tau = 0.7851851851851852
+corr_wtau = 0.7119392997042748
+mae_model = 0.2843953025609765
+mae_item = 0.3088904689400895
+
+["Item heteroscedasticity 2".random]
+corr_tau = 0.9133333333333333
+corr_wtau = 0.911529261218458
+mae_model = 0.018556546694291864
+mae_item = 0.17931915424070313
+
+["Item heteroscedasticity 2"."hardest half"]
+corr_tau = 0.9300000000000002
+corr_wtau = 0.9355869115542162
+mae_model = 0.3179307603744976
+mae_item = 0.3474610828490098
+
+["Item heteroscedasticity 2"."easiest half"]
+corr_tau = 0.8824305431084624
+corr_wtau = 0.8301108663903892
+mae_model = 0.317898041475198
+mae_item = 0.32958992867668113
+
+["Item heteroscedasticity 3".random]
+corr_tau = 0.9662962962962963
+corr_wtau = 0.9531209661445293
+mae_model = 0.018167517252958437
+mae_item = 0.1912871929098457
+
+["Item heteroscedasticity 3"."hardest half"]
+corr_tau = 0.9662962962962964
+corr_wtau = 0.9675532791819818
+mae_model = 0.36529596909780526
+mae_item = 0.38860299157396655
+
+["Item heteroscedasticity 3"."easiest half"]
+corr_tau = 0.9758614254037041
+corr_wtau = 0.9439461619311883
+mae_model = 0.3664836263471643
+mae_item = 0.37537065341752374
+
+["Model heteroscedasticity 1".random]
+corr_tau = 0.8166666666666667
+corr_wtau = 0.8017650155175576
+mae_model = 0.019081766512873348
+mae_item = 0.20507781044957468
+
+["Model heteroscedasticity 1"."hardest half"]
+corr_tau = 0.7785185185185186
+corr_wtau = 0.6939420332799932
+mae_model = 0.30092079813981565
+mae_item = 0.35482378112166835
+
+["Model heteroscedasticity 1"."easiest half"]
+corr_tau = -0.08074074074074074
+corr_wtau = -0.17335208898803273
+mae_model = 0.3012448544187255
+mae_item = 0.34869102345742653
+
+["Model heteroscedasticity 2".random]
+corr_tau = 0.8503703703703703
+corr_wtau = 0.8318677726039667
+mae_model = 0.019284980617615192
+mae_item = 0.20543306887333168
+
+["Model heteroscedasticity 2"."hardest half"]
+corr_tau = 0.6755555555555556
+corr_wtau = 0.5333575855069322
+mae_model = 0.3115351996403793
+mae_item = 0.3675522348624295
+
+["Model heteroscedasticity 2"."easiest half"]
+corr_tau = 0.15629629629629632
+corr_wtau = 0.09735030973324824
+mae_model = 0.3121729858146251
+mae_item = 0.3613447111626454
+
+["Model heteroscedasticity 3".random]
+corr_tau = 0.8981481481481479
+corr_wtau = 0.8932006167227969
+mae_model = 0.019306178347324805
+mae_item = 0.20432779399151985
+
+["Model heteroscedasticity 3"."hardest half"]
+corr_tau = 0.6303703703703705
+corr_wtau = 0.46203712147609266
+mae_model = 0.3206666899347554
+mae_item = 0.3753256994153848
+
+["Model heteroscedasticity 3"."easiest half"]
+corr_tau = 0.45518518518518497
+corr_wtau = 0.5081280718696599
+mae_model = 0.3213506924023427
+mae_item = 0.3684876595312722

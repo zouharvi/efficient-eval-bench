@@ -1,5 +1,4 @@
-#import "@preview/tracl:0.8.1": *
-#import "@preview/pergamon:0.8.0": *
+#import "lucky-icml/icml.typ": icml2025
 #import "@preview/booktabs:0.0.4": *
 #show: booktabs-default-table-style
 #import "macros.typ": *
@@ -37,7 +36,18 @@
 // ]
 
 
-#show: acl.with(
+#let affls = (
+  todo: ("TODO",),
+)
+#let authors = (
+  (
+    name: "TODO",
+    affl: ("todo",),
+    email: "vzouhar@ethz.ch",
+  ),
+)
+
+#show: icml2025.with(
   title: [
     // Some ideas:
     // - Efficient Evaluation, Really?
@@ -47,39 +57,19 @@
     _EfficientEvalBench_:
     When and How Efficient Benchmarking Fails
   ],
-  anonymous: ANONYMOUS,
-  authors: make-authors(
-    (
-      name: TODO[],
-      affiliation: [],
-    ),
-    // (
-    //   name: TODO[],
-    //   affiliation: [CMU],
-    // ),
-    // (
-    //   name: "TODO",
-    //   affiliation: [CMU],
-    // ),
-  )
+  authors: (authors, affls),
+  abstract: [
+    Efficient evaluation methods promise accurate model score predictions and rankings at a fraction of the full cost, yet practitioners still largely rely on exhaustive evaluation or uniform random sampling from large benchmarks.
+    To test whether this skepticism is warranted, we unify diverse efficient evaluation approaches under a common scenario-based framework and benchmark them across four objectives: item-level score estimation, model-level score estimation, global model ranking, and top-weighted model ranking.
+    We find that most methods outperform random sampling by only a slim margin and at times, can even increase estimation variance.
+    Worse, they break predictably under realistic evaluation scenarios, such as evaluating only a few models, presence of heteroscedastic noise, use of flawed automated metrics, or annotator drift.
+    By connecting these failure modes to the implicit assumptions of each method, we provide guidelines for when to use efficient evaluation in practice and which method to choose.
+  ],
+  bibliography: bibliography(("bibliography.bib", "assets/papers.bib")),
+  accepted: if ANONYMOUS { false } else { none },
+  header: [_EfficientEvalBench_: When and How Efficient Benchmarking Fails],
+  appendix: include "appendix.typ",
 )
-
-
-#abstract[
-  Efficient evaluation methods promise accurate model score predictions and rankings at a fraction of the full cost, yet practitioners still largely rely on exhaustive evaluation or uniform random sampling from large benchmarks.
-  To test whether this skepticism is warranted, we unify diverse efficient evaluation approaches under a common scenario-based framework and benchmark them across four objectives: item-level score estimation, model-level score estimation, global model ranking, and top-weighted model ranking.
-  We find that most methods outperform random sampling by only a slim margin and at times, can even increase estimation variance.
-  Worse, they break predictably under realistic evaluation scenarios, such as evaluating only a few models, presence of heteroscedastic noise, use of flawed automated metrics, or annotator drift.
-  By connecting these failure modes to the implicit assumptions of each method, we provide guidelines for when to use efficient evaluation in practice and which method to choose.
-  #if ANONYMOUS { footnote[Anonymized code submitted, available for camera-ready.] } else {
-    footnote[
-      Correspondence: #link("mailto:vzouhar@ethz.ch") \
-      #h(1.35em)Code: https://github.com/zouharvi/efficient-eval-bench \
-      #h(1.35em)Public benchmark: https://efficient-eval-bench.vilda.net \
-      #h(1.35em)Dataset: https://hf.co/datasets/zouhar/efficient-eval-bench
-    ]
-  }
-]
 
 #show figure: set text(size: 8pt)
 #set enum(indent: 0pt)
@@ -89,7 +79,13 @@
 
 = Introduction
 
-Evaluating frontier generative models at scale is expensive, whether the bottleneck is inference compute across massive benchmarks #cite("bommasani2023holistic", "mcfadyen2026inference") or the cost of human evaluation #cite("snow2008cheap").
+Evaluating frontier generative models at scale is expensive, whether the bottleneck is inference compute across massive benchmarks @bommasani2023holistic @mcfadyen2026inference or the cost of human evaluation @snow2008cheap.#if ANONYMOUS { footnote[Anonymized code submitted, available for camera-ready.] } else {
+  footnote[
+    Code: https://github.com/zouharvi/efficient-eval-bench \
+    Public benchmark: https://efficient-eval-bench.vilda.net \
+    Dataset: https://hf.co/datasets/zouhar/efficient-eval-bench
+  ]
+}
 To manage costs, methods for _efficient evaluation_ have been developed that work by estimating model scores and rankings from only a small fraction of overall possible evaluations.
 However, despite promising budget reductions, these methods seem to have seen little adoption in practice, where evaluators still overwhelmingly rely on exhaustive evaluation or random subsampling .
 This adoption gap likely stems from two concerns: 1) the engineering overhead of deploying complex efficient evaluation pipelines, and 2) a suspicion that the resulting estimates cannot be trusted.
@@ -131,15 +127,15 @@ For model ranking with a reliable automated metric, use _Metric Consistency_; fo
 
 = Related Work
 
-Most efficient evaluation methods optimize the evaluation process of models by selecting a subset of items (sometimes referred to as a _coreset_) from the full test set or benchmark #cite("pmlr-v139-kossen21a","hofmann2025fluid").
+Most efficient evaluation methods optimize the evaluation process of models by selecting a subset of items (sometimes referred to as a _coreset_) from the full test set or benchmark @pmlr-v139-kossen21a @hofmann2025fluid.
 
 //(as shown in #ref(<fig:efficient_eval_intro>)).
 Several studies empirically compare some efficient evaluation methods.
-#citep("Ruan_Pu_Gao_Wan_Zhu_2024") show that micro-benchmarks often fail to preserve model rankings and that random sampling is often competitive.
-#citep("Gusev_2026") compare dataset selection strategies and find that their advantages over random sampling depend on the domain.
-Similarly, #citep("she2026efficientbenchmarkingproductionstudy") compare fixed and adaptive evaluation strategies in a production setting.
-#citet("zhang2026benchmarkpredictionfewerdata") evaluate 11 benchmark prediction methods across 19 benchmarks and show that random sampling with regression outperforms most selectors and that all methods degrade when extrapolating to stronger models.
-Closest to our goal, #citet("krumdick2026costefficientestimationgeneralabilities") introduce the WILD dataset, which is a collection of many existing datasets where efficient evaluation methods can be tested.
+@Ruan_Pu_Gao_Wan_Zhu_2024 show that micro-benchmarks often fail to preserve model rankings and that random sampling is often competitive.
+@Gusev_2026 compare dataset selection strategies and find that their advantages over random sampling depend on the domain.
+Similarly, @she2026efficientbenchmarkingproductionstudy compare fixed and adaptive evaluation strategies in a production setting.
+#cite(<zhang2026benchmarkpredictionfewerdata>, form: "prose") evaluate 11 benchmark prediction methods across 19 benchmarks and show that random sampling with regression outperforms most selectors and that all methods degrade when extrapolating to stronger models.
+Closest to our goal, #cite(<krumdick2026costefficientestimationgeneralabilities>, form: "prose") introduce the WILD dataset, which is a collection of many existing datasets where efficient evaluation methods can be tested.
 
 Different from these works, EfficientEvalBench relies on controlled evaluations to identify drivers of poor performance, such as model sample size, heteroscedasticity, and annotator drift.
 Further, our meta-evaluation to 49 methods, while existing work considers just a handful.
@@ -204,7 +200,7 @@ Evaluates ranking quality using Weighted Kendall's $tau_w$, which gives greater 
 // Several related but distinct goals fall outside our formulation.
 
 Related, but outside of our scope is finding difficult or adversarial examples.
-Some works select items $x in cal(X)$ to maximally challenge models rather than to estimate rankings efficiently #citep("proietti-etal-2025-estimating", "xu2026searchinginternetchallengingbenchmarks").
+Some works select items $x in cal(X)$ to maximally challenge models rather than to estimate rankings efficiently @proietti-etal-2025-estimating @xu2026searchinginternetchallengingbenchmarks.
 These push evaluation into a specific capability territory and do not minimize cost under a ranking-quality constraint.
 // - Metric and annotation design: We treat $"eval"$ as given questions of which metric to use, inter-annotator agreement, or human vs.\ automatic evaluation quality are orthogonal to the efficiency of the sampling policy $pi$.
 // - Fixed-split benchmark design: Works that curate a single representative subset of $cal(X)$ once, before evaluation, are a degenerate case: the budget $B$ is fixed and $pi$ is non-adaptive. Representative coverage can be expressed as a specific instantiation of $"Utility"$, but the policy is not learned or optimized online.
@@ -283,7 +279,7 @@ Gains in ranking therefore do not imply gains in scoring, and the following subs
 )
 <fig:model_count>
 
-Item-parametric methods draw from techniques in educational testing, estimating item properties such as difficulty and discrimination using hundreds or thousands of students #citep("lord2012applications").
+Item-parametric methods draw from techniques in educational testing, estimating item properties such as difficulty and discrimination using hundreds or thousands of students @lord2012applications.
 But in practice, NLP benchmarks assess a handful of models, muddying how well these methods can reliably estimate item-level scores.
 
 @fig:model_count directly shows the consequence.
@@ -450,7 +446,7 @@ Robustness to heteroscedastic noise thus depends on the objective, and methods s
 
 
 Many methods use an automated metric as a cheap proxy for human scores, either to select items or to correct the final estimate.
-While methods assume that the metric is reliable, in practice, NLP benchmarks often rely on imperfect metrics like COMET #citep("rei2020comet") or LLM-as-a-judge #citep("zheng2023judging").
+While methods assume that the metric is reliable, in practice, NLP benchmarks often rely on imperfect metrics like COMET @rei2020comet or LLM-as-a-judge @zheng2023judging.
 We study this effect by manipulating metric noise through a $sigma$  parameter, ranging from 0.05 (base) to 0.4.
 
 In @fig:metric_noise, random sampling does not use the metric and stays constant.
@@ -511,7 +507,7 @@ Metric Variance uses the metric only to select items and becomes more accurate w
 )
 <fig:annot_drift>
 
-Many efficient evaluation methods assume that annotators behave the same throughout an annotation session, but work shows annotator behavior can change over time #citep("kiritchenko-mohammad-2017-best", "abercrombie-etal-2023-temporal").#footnote[For example, due to priming effects #citep("vriezen1995priming")]
+Many efficient evaluation methods assume that annotators behave the same throughout an annotation session, but work shows annotator behavior can change over time @kiritchenko-mohammad-2017-best @abercrombie-etal-2023-temporal.#footnote[For example, due to priming effects @vriezen1995priming]
 We simulate three such cases: annotators becoming stricter, less consistent, or replaced over time.
 
 As @fig:annot_drift shows, stricter annotators worsens model MAE across all methods.
@@ -641,250 +637,3 @@ We release all of our code to facilitate these efforts#changed[.]
 Finally, the authors of this work are also authors of some of the included works.
 However, no special treatment was given to these methods when designing evaluation scenarios.
 
-#{
-  // pagebreak()
-  add-bib-resource(read("bibliography.bib"))
-  add-bib-resource(read("assets/papers.bib"))
-  print-acl-bibliography()
-}
-
-#show: appendix
-#set page(columns: 1)
-
-
-
-// stress-test scenarios, with the unperturbed Homosc. setup as baseline
-#let columns = (
-  ([Base], "base"),
-  ([4\ models], "4 models"),
-  // ([64\ models], "64 models"),
-  ([256\ models], "256 models"),
-  ([Item\ hetero.], "Item heteroscedasticity 2"),
-  ([Model\ hetero.], "Model heteroscedasticity 2"),
-  ([Metric\ noise], "Metric noise 1.0"),
-  ([Annot.\ strict], "Annotator strict 2"),
-  ([Annot.\ incons.], "Annotator inconsistency 2"),
-  ([Annot.\ repl.], "Annotator replacement 2"),
-  ([Metric\ group], "Metric by group"),
-)
-
-#let results-table(cell_fn, key) = {
-  let get = (v, c) => v.at(c.at(1), default: none)
-  // average only over the scenarios the method has results for
-  let avg = v => {
-    let xs = columns.map(c => get(v, c)).filter(x => x != none).map(x => x.at(key))
-    if xs.len() == 0 { none } else { xs.sum() / xs.len() }
-  }
-  // sort by average across scenarios
-  let flip = if key.contains("mae_") { 1 } else { -1 }
-  let methods = data_results.pairs().sorted(key: x => {
-    let a = avg(x.at(1))
-    if a == none { 0 } else { a * flip }
-  })
-  show "Random": strong[Random]
-
-  table(
-    columns: (1fr,) + (30pt,) + (30pt,) * columns.len(),
-    column-gutter: (0pt, 2pt) + (-5pt,),
-    row-gutter: -3.2pt,
-    align: (left,) + (center + horizon,) * (columns.len() + 1),
-    toprule(),
-    strong[Method],
-    strong[Avg.],
-    ..columns.map(x => rotate(reflow: true, -90deg, par(leading: 0.15em, strong(x.at(0))))),
-    midrule(),
-    ..methods.map(x => {
-      let v = x.at(1)
-      (
-        x.at(0)+h(-100pt),
-        { let a = avg(v); if a == none [] else { cell_fn(a) } },
-        ..columns.map(c => {
-          let r = get(v, c)
-          if r == none [] else { cell_fn(r.at(key)) }
-        }),
-      )
-    }).flatten(),
-    bottomrule(),
-  )
-}
-
-#figure(
-  results-table(cell_colored_tau, "corr_tau"),
-  scope: "parent",
-  placement: auto,
-  caption: [Efficient evaluation for *model ranking* (Kendall $tau$ #sym.arrow.t).]
-)
-<tab:res_tau>
-
-#figure(
-  results-table(cell_colored_wtau, "corr_wtau"),
-  scope: "parent",
-  placement: top,
-  caption: [Efficient evaluation for *top-model ranking* (weighted Kendall $tau$ #sym.arrow.t with weights $1/"rank"$).]
-)
-<tab:res_wtau>
-
-#figure(
-  results-table(cell_colored_item_mae, "mae_item"),
-  scope: "parent",
-  placement: auto,
-  caption: [Efficient evaluation for *item-level model score* prediction (mean absolute error #sym.arrow.b).]
-)
-<tab:res_item_mae>
-
-#figure(
-  results-table(cell_colored_model_mae, "mae_model"),
-  scope: "parent",
-  placement: auto,
-  caption: [Efficient evaluation for *model-level model score* prediction (mean absolute error #sym.arrow.b).]
-)
-<tab:res_bench_mae>
-
-
-
-
-#figure(
-  placement: top,
-  caption: [
-    Overview of methods used in this paper.
-    *Selects*: whether the method selects items, models, model pairs, or both; *Seq.*: whether selection is sequential/adaptive; *Src.*: whether it only needs source inputs without model outputs; *Item*: whether it uses structured item features e.g. embeddings.
-  ],
-  table(
-    align: horizon+left,
-    columns: (100pt, 1fr, auto, auto, auto, auto),
-    row-gutter: -3pt,
-    column-gutter: -3pt,
-    toprule(),
-    ..(
-      [Method],
-      [Paper],
-      [Selects],
-      [Seq.],
-      [Src.],
-      [Item],
-    ).map(x => strong(text(size: 8pt, x))),
-    midrule(),
-    ..data_papers
-      .filter(x => x.at("Implemented", default: false))
-      .map(x => {
-        (
-          x.Methodname,
-          x.Paper + " " + citep(x.bibtex),
-          x.Problem.replace(" selection", "").replace("+", "&\n").replace(" ", "\n"),
-          x.Sequential,
-          x.Source-only,
-          x.Structured-items,
-        )
-      }).flatten().map(x => text(size: 7pt, par(leading: 0.4em, justify: false, x))),
-    bottomrule()
-  )
-)
-<tab:papers_overview>
-
-= The "_EfficientEvalBench_" Scenarios
-<sec:scenarios_all>
-
-#changed[
-The base scenario has 16 models, 500 items, continuous scores in $[0, 1]$, homoscedastic noise, an automated metric with noise $sigma$ = 0.05, and no annotator effects.
-Each other scenario changes one factor of the base scenario (@tab:scenarios); the _16 models_ scenario is identical to the base scenario.
-Each scenario is generated with 5 data seeds, each method is run with budgets of 10%, 20%, ..., 100% of all model-item pairs, and reported numbers average over budgets and data seeds.
-
-#figure(
-  table(
-    columns: (auto, 1fr),
-    align: left,
-    toprule(),
-    strong[Scenarios], strong[Change from the base scenario],
-    midrule(),
-    [4, 16, 64, 256 models], [Number of models.],
-    [Item hetero. 1, 2, 3], [Noise standard deviation multiplied by $e^(-gamma_"item" d_x)$ with $gamma_"item"$ = 1, 2, 4, so harder items are noisier.],
-    [Model hetero. 1, 2, 3], [Noise standard deviation multiplied by $e^(gamma_"model" z_m)$ with $gamma_"model"$ = 1, 2, 4, where $z_m$ is the standardized ability, so better models are noisier.],
-    [Metric noise 0.5, 1.0, 2.0], [Noise of the automated metric $sigma$ = 0.5, 1, 2.],
-    [Metric by group], [Items split at random into two halves with metric noise 0.02 and 0.40; the half is exposed as the item's domain.],
-    [Annot. strict 1, 2, 3], [Annotators get stricter over time, $delta_"strict"$ = 0.25, 0.5, 1.],
-    [Annot. incons. 1, 2, 3], [Annotators get less consistent over time, $delta_"incons"$ = 0.5, 1, 2.],
-    [Annot. repl. 1, 2, 3], [Pool of 5 annotators with bias $b tilde cal(N)(0, 0.15^2)$ and noise $tau tilde U(0.02, 0.2)$; each item replaces a random annotator with probability 0.05, 0.1, 0.2.],
-    [Binary, Likert], [Scores rounded to $\{0, 1\}$ or $\{0, 0.25, 0.5, 0.75, 1\}$.],
-    bottomrule(),
-  ),
-  placement: auto,
-  caption: [All _EfficientEvalBench_ scenarios. In the annotator scenarios, 5 annotators with noise $tau$ = 0.05 and no bias annotate items in dataset order unless stated otherwise.],
-)
-<tab:scenarios>
-]
-
-= Method Description
-<sec:methods_description>
-
-#changed[
-@tab:papers_overview summarizes the properties of all methods, and we briefly describe each below.
-
-#list(
-  ..data_papers
-    .filter(x => x.at("Implemented", default: false))
-    .map(x => [*#x.Methodname* #citep(x.bibtex). #x.Method])
-)
-]
-
-
-= Data Generation
-
-#changed[
-@fig:synth_data_gen shows the generative process.
-Model abilities are drawn as $theta_m tilde "clip"(cal(N)(0.7, 0.25^2), 0, 1)$ and item easiness as $d_x tilde cal(N)(0, 1)$.
-The noise has standard deviation equal to the average ability, multiplied by the heteroscedasticity factors, which are normalized to an average of 1 so that heteroscedasticity changes how the noise is distributed but not its average level.
-Scores and metric scores are clipped to $[0, 1]$.
-Item embeddings are a fixed random projection of the vector of clean scores of all models plus small Gaussian noise.
-In the annotator scenarios, items are annotated in dataset order, each by one annotator for all models; methods only see the observed scores, while meta-evaluation uses the clean scores.
-]
-
-#{
-  let cmodel = rgb("#1b5e20")
-  let citem = rgb("#0d47a1")
-  let cmetric = rgb("#e65100")
-  let cannot = rgb("#b71c1c")
-  let clr(c, body) = text(fill: c, body)
-  let lbl(s) = text(size: 8pt, s)
-
-  set math.equation(numbering: none)
-  [
-    #figure(
-      placement: auto,
-      caption: [
-        Generative process for synthetic _EfficientEvalBench_ scores of model $m$ on item $i$ at annotation time $t_i in [0, 1]$.
-        Setting $gamma_"model" = gamma_"item" = 0$ recovers homoscedastic noise, and setting the annotator terms to $0$ yields the clean score $y_(m,i)^*$.
-      ],
-      block(width: 100%, inset: (y: 8pt))[
-        #set text(size: 10.5pt)
-        $
-          y_(m,i)
-          &= clr(cmodel, overbrace(theta_m, lbl("model ability")))
-          + clr(citem, underbrace(d_i, lbl("item easiness")))
-          + cal(N)(
-            0,
-            clr(cmodel, overbrace(e^(gamma_"model" theta_m), lbl("model hetero.")))
-            dot clr(citem, underbrace(e^(-gamma_"item" d_i), lbl("item hetero.")))
-          )
-          + clr(cannot, overbrace(b_(a_i) - delta_"strict" t_i, lbl("annotator bias & strictness")))
-          + clr(cannot, underbrace(cal(N)(0, (tau + delta_"incons" t_i)^2), lbl("annotator inconsistency")))
-          \
-          #v(6pt)
-          hat(y)_(m,i)
-          &= y_(m,i)^*
-          + clr(cmetric, overbrace(cal(N)(0, sigma_"metric"^2), lbl("automated metric noise")))
-        $
-      ],
-    ) <fig:synth_data_gen>
-  ]
-}
-
-
-= Replication Validity
-<sec:reimplementation>
-
-#changed[
-For each method with public code, we check whether the original code reproduces the numbers of its paper, and whether our re-implementation matches the original code on the same data.
-Most methods reproduce fully or partially; the remaining differences are mostly in fitted parameters rather than in the selection or the estimator.
-The full report, including the methods that could not be checked, is in the repository (`repro/REPORT.md`).
-#TODO[short table of the verdicts per method]
-]

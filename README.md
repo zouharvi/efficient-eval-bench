@@ -5,7 +5,7 @@
 > In this project, we try to unify these works with a general problem statement, see how much they generalize, and explain why and where they might be applicable.
 > This should result in more confidence of practitioners to adopt efficient evaluation.
 
-- `papers.toml` contains an annotated list of efficient evaluation papers
+- `typst/assets/papers.toml` contains an annotated list of efficient evaluation papers
 
 ## Repository
 

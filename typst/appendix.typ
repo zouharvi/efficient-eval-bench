@@ -1,7 +1,6 @@
 #import "@preview/booktabs:0.0.4": *
 #import "macros.typ": *
 
-#let changed(body) = text(fill: blue, body)
 #let data_papers = toml("assets/papers.toml").papers
 #let data_results = toml("assets/01-results_all.toml")
 
@@ -38,7 +37,7 @@
   table(
     columns: (1fr,) + (30pt,) + (30pt,) * columns.len(),
     column-gutter: (0pt, 2pt) + (-5pt,),
-    row-gutter: -3.2pt,
+    row-gutter: -3.85pt,
     align: (left,) + (center + horizon,) * (columns.len() + 1),
     toprule(),
     strong[Method],

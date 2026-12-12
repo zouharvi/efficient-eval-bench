@@ -1,4 +1,4 @@
-#import "lucky-icml/icml.typ": icml2025
+#import "lucky-icml/icml.typ": icml2027
 #import "@preview/booktabs:0.0.4": *
 #show: booktabs-default-table-style
 #import "macros.typ": *
@@ -7,10 +7,7 @@
 #show table.cell: text.with(size: 9pt)
 #set footnote.entry(clearance: 0.4em)
 
-#let ANONYMOUS = false
-
-// additions in this revision are blue; use `#let changed(body) = body` to remove the highlighting
-#let changed(body) = text(fill: blue, body)
+#let ANONYMOUS = sys.inputs.at("preprint", default: "false") != "true"
 
 #let data_meta = toml("assets/04-results_meta.toml")
 #let data_abl_models = toml("assets/06-ablation_model_count.toml")
@@ -47,16 +44,8 @@
   ),
 )
 
-#show: icml2025.with(
-  title: [
-    // Some ideas:
-    // - Efficient Evaluation, Really?
-    // - Efficient Evaluation Isn't That Efficient
-    // - False Idol of Efficient Evaluation
-    // _Efficient Evaluation, Really?_\
-    _EfficientEvalBench_:
-    When and How Efficient Benchmarking Fails
-  ],
+#show: icml2027.with(
+  title: [_EfficientEvalBench_: When and How Efficient Benchmarking Fails],
   authors: (authors, affls),
   abstract: [
     Efficient evaluation methods promise accurate model score predictions and rankings at a fraction of the full cost, yet practitioners still largely rely on exhaustive evaluation or uniform random sampling from large benchmarks.
@@ -67,7 +56,6 @@
   ],
   bibliography: bibliography(("bibliography.bib", "assets/papers.bib")),
   accepted: if ANONYMOUS { false } else { none },
-  header: [_EfficientEvalBench_: When and How Efficient Benchmarking Fails],
   appendix: include "appendix.typ",
 )
 
@@ -79,7 +67,7 @@
 
 = Introduction
 
-Evaluating frontier generative models at scale is expensive, whether the bottleneck is inference compute across massive benchmarks @bommasani2023holistic @mcfadyen2026inference or the cost of human evaluation @snow2008cheap.#if ANONYMOUS { footnote[Anonymized code submitted, available for camera-ready.] } else {
+Evaluating frontier generative models at scale is expensive, whether the bottleneck is inference compute across massive benchmarks @bommasani2023holistic @mcfadyen2026inference or the cost of human evaluation @snow2008cheap.#if not ANONYMOUS {
   footnote[
     Code: https://github.com/zouharvi/efficient-eval-bench \
     Public benchmark: https://efficient-eval-bench.vilda.net \
@@ -87,7 +75,7 @@ Evaluating frontier generative models at scale is expensive, whether the bottlen
   ]
 }
 To manage costs, methods for _efficient evaluation_ have been developed that work by estimating model scores and rankings from only a small fraction of overall possible evaluations.
-However, despite promising budget reductions, these methods seem to have seen little adoption in practice, where evaluators still overwhelmingly rely on exhaustive evaluation or random subsampling .
+However, despite promising budget reductions, these methods seem to have seen little adoption in practice, where evaluators still overwhelmingly rely on exhaustive evaluation or random subsampling.
 This adoption gap likely stems from two concerns: 1) the engineering overhead of deploying complex efficient evaluation pipelines, and 2) a suspicion that the resulting estimates cannot be trusted.
 
 #figure(
@@ -432,7 +420,7 @@ Difficulty skew alone reproduces the failure: it does not hurt ranking under hom
 <tab:abl_difficulty>
 ]
 
-Robustness to heteroscedastic noise thus depends on the objective, and methods should be validated on data whose noise varies across both items and models, as is common when difficulty and annotation ambiguity go together, or when some models give less stable outputs #TODO[cite].
+Robustness to heteroscedastic noise thus depends on the objective, and methods should be validated on data whose noise varies across both items and models, as is common when difficulty and annotation ambiguity go together, or when some models give less stable outputs#TODO[cite].
 
 == Faulty automated metrics break methods
 
@@ -618,13 +606,6 @@ No method handles annotator drift.
 Since each failure traces back to an assumption that can be checked before the evaluation, practitioners can choose a method based on their setting, and method developers can test their methods against the scenarios that break them.
 ]
 
-#heading(numbering: none)[Ethics and AI Use]
-
-Conceptualization, paper writing, and experiment code was done solely by humans.
-#TODO[update: the blue additions and the analysis scripts (`scripts/04-results_meta.py`, `scripts/06-*.py`) were drafted with an AI assistant]
-Re-implementation of efficient evaluation methods was done by AI agents given access to the official papers' code, whenever available and is verified in @sec:reimplementation.
-We foresee no ethical issues.
-
 #heading(numbering: none)[Limitations]
 
 EfficientEvalBench relies on synthetic scenarios to evaluate methods, which flaunts some ecological validity.
@@ -637,3 +618,12 @@ We release all of our code to facilitate these efforts#changed[.]
 Finally, the authors of this work are also authors of some of the included works.
 However, no special treatment was given to these methods when designing evaluation scenarios.
 
+#heading(numbering: none)[AI Disclosure Statement]
+
+An AI assistant drafted portions of the manuscript and the analysis scripts.
+AI agents re-implemented efficient evaluation methods using the original authors' code when available.
+@sec:reimplementation describes the verification procedure.
+
+#heading(numbering: none)[Impact Statement]
+
+We foresee no ethical issues.

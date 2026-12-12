@@ -83,8 +83,9 @@
 }
 
 #let anonymous-author = (
-  name: "Anonymous Author",
-  email: "anon.email@example.org",
+  name: "Anonymous Authors",
+  corresponding-name: "Anonymous Author",
+  email: "anon.email@domain.com",
   affl: ("anonymous-affl", ),
 )
 
@@ -123,7 +124,7 @@
 
   // Render author and affilation references to content.
   set text(size: font.normal, weight: "regular")
-  return strong(author.name) + super(typographic: false, [
+  strong(author.name) + super(typographic: false, [
     #indices.join(" ")
   ])
 }
@@ -178,7 +179,8 @@
     let email = it.at("email", default: none)
     if email != none {
       let mailto = link("mailto:" + it.email, it.email)
-      acc.push([#it.name \<#mailto\>])
+      let name = it.at("corresponding-name", default: it.name)
+      acc.push([#name \<#mailto\>])
     }
     return acc
   })
@@ -306,7 +308,7 @@
   } else {
     font-family
   }
-  set par(justify: true, leading: 0.58em)
+  set par(justify: true, leading: 0.54em)
   set text(font: font-family, size: font.normal)
 
   set heading(numbering: "1.")
@@ -318,27 +320,16 @@
     }
 
     set align(left)
-    if it.level == 1 {
-      text(size: font.large, weight: "bold")[
-        #v(0.25in, weak: true)
-        #number
-        *#it.body*
-        #v(0.15in, weak: true)
-      ]
-    } else if it.level == 2 {
-      text(size: font.normal, weight: "bold")[
-        #v(0.2in, weak: true)
-        #number
-        *#it.body*
-        #v(0.13in, weak: true)
-      ]
-    } else if it.level == 3 {
-      text(size: font.normal, weight: "regular")[
-        #v(0.18in, weak: true)
-        #number
-        #smallcaps(it.body)
-        #v(0.1in, weak: true)
-      ]
+    // Keep headings with the first lines of the following paragraph.
+    if it.level <= 3 {
+      let (above, below) = ((0.25in, 0.15in), (0.2in, 0.13in), (0.18in, 0.1in)).at(it.level - 1)
+      block(sticky: true, above: above, below: below, {
+        if it.level == 3 {
+          text(size: font.normal, weight: "regular")[#number #smallcaps(it.body)]
+        } else {
+          text(size: if it.level == 1 { font.large } else { font.normal }, weight: "bold")[#number #it.body]
+        }
+      })
     }
   }
 
@@ -431,11 +422,11 @@
       set par(spacing: 18pt)
       set text(size: font.Large, weight: "bold")
       v(0.5pt)
-      line(length: 100%)
+      line(length: 100%, stroke: 1pt)
       v(1pt)
       title
       v(1pt)
-      line(length: 100%)
+      line(length: 100%, stroke: 1pt)
     }
 
     v(0.1in - 1pt)
@@ -455,9 +446,7 @@
     set text(size: font.normal)
     set par(spacing: 11pt)
     // Render abstract.
-    // ICML instruction tels that font size of `Abstract` must equal to 11 but
-    // it does not like so.
-    align(center, text(size: font.large, [*Abstract*]))
+    align(center, text(size: 11pt, [*Abstract*]))
     pad(left: 2em, right: 2em, abstract)
     v(0.12in)
 

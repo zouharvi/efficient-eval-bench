@@ -16,21 +16,24 @@
 #let data_diag = toml("assets/06-diagnostics.toml").method
 #let data_metric_r = toml("assets/06-metric_correlation.toml")
 
+// Hofmann et al., (2025)
+#let citet = cite.with(form: "prose")
+// (Hofmann et al., 2025)
+#let citep = cite.with()
 
-
-// #page(height: auto, margin: 1cm)[
-//   #set text(fill: red)
-//   = Writing
-//   - Write in textbook, not paper style. Don't add extra statements just to defend from reviewers.\ Remember to *#underline[KISSS]*: Keep it simple, short, and stupid. It's fine to sacrifice some accuracy in favor of enjoyable-to-read text.
-//   - Use one sentence per line in code.
-//   - Feel free to edit things directly if you're certain. When you make a change, make sure that the layout is not broken.
-//   - Don't use em-dash---I know, I miss it too #emoji.face.tear.smile.
-//   - Avoid abbreviations unless they occur many (>10) times in the paper. LLM is fine but spell out "machine translation" for easier reading experience.
-//   - Use "model" instead of "system"
-//   - Use e.g. without comma
-//   - Don't use contractions: don't $arrow$ do not
-//   - Don't use LLM for writing. People can tell.
-// ]
+#page(height: auto, margin: 1cm)[
+  #set text(fill: red)
+  = Writing
+  - Write in textbook, not paper style. Don't add extra statements just to defend from reviewers.\ Remember to *#underline[KISSS]*: Keep it simple, short, and stupid. It's fine to sacrifice some accuracy in favor of enjoyable-to-read text.
+  - Use one sentence per line in code.
+  - Feel free to edit things directly if you're certain. When you make a change, make sure that the layout is not broken.
+  - Don't use em-dash---I know, I miss it too #emoji.face.tear.smile.
+  - Avoid abbreviations unless they occur many (>10) times in the paper. LLM is fine but spell out "machine translation" for easier reading experience.
+  - Use "model" instead of "system"
+  - Use e.g. without comma
+  - Don't use contractions: don't $arrow$ do not
+  - Don't use LLM for writing. People can tell.
+]
 
 
 #let affls = (
@@ -95,7 +98,7 @@ Our findings indicate that while the computational overhead for such methods is 
 Worse, our controlled perturbations reveal that these methods overlook important real-world evaluation constraints that challenge their underlying modeling assumptions: evaluating only a handful of models, facing uneven item noise (heteroscedasticity), relying on flawed automated metrics, or encountering annotator drift. Luckily, the failure modes are predictable, and these practical assumptions can be made explicit into a set of recommendations when to use efficient evaluation and which one.
 #block(inset: 4pt, fill: rgb("#def").darken(5%), width: 100%)[
 *Recommendation for developers of efficient evaluation methods:*
-Evaluated your methods broadly across many varying scenarios, rather than on handful of existing benchmarks.
+Evaluated your methods broadly across many varying scenarios, rather than on handful of existing benchmarks. #TODO[Nishant: Assuming this will become more specific anyway. This could be a good time to advocate for our synthetic/simulated scenarios since you can bake in priors, generate data at scale, etc.]
 ]
 #block(inset: 4pt, fill: rgb("#def").darken(5%), width: 100%)[
 *Recommendation for users of efficient evaluation methods:*
@@ -115,22 +118,24 @@ For model ranking with a reliable automated metric, use _Metric Consistency_; fo
 
 = Related Work
 
-Most efficient evaluation methods optimize the evaluation process of models by selecting a subset of items (sometimes referred to as a _coreset_) from the full test set or benchmark @pmlr-v139-kossen21a @hofmann2025fluid.
+Most efficient evaluation methods optimize the evaluation process of models by selecting a subset of items (sometimes referred to as a _coreset_) from the full test set or benchmark @pmlr-v139-kossen21a @hofmann2025fluid. #changed[The goal is to cut evaluation cost while keeping the model scores and rankings close to those on the full benchmark @purificato2026selectlabelevaluateactive.]
+#TODO[Nishant: Probably need to add why? Reducing costs while preserving XYZ]
 
 //(as shown in #ref(<fig:efficient_eval_intro>)).
+
 Several studies empirically compare some efficient evaluation methods.
-@Ruan_Pu_Gao_Wan_Zhu_2024 show that micro-benchmarks often fail to preserve model rankings and that random sampling is often competitive.
+#citet(<Ruan_Pu_Gao_Wan_Zhu_2024>) show that micro-benchmarks often fail to preserve model rankings and that random sampling is often competitive.
 @Gusev_2026 compare dataset selection strategies and find that their advantages over random sampling depend on the domain.
-Similarly, @she2026efficientbenchmarkingproductionstudy compare fixed and adaptive evaluation strategies in a production setting.
-#cite(<zhang2026benchmarkpredictionfewerdata>, form: "prose") evaluate 11 benchmark prediction methods across 19 benchmarks and show that random sampling with regression outperforms most selectors and that all methods degrade when extrapolating to stronger models.
-Closest to our goal, #cite(<krumdick2026costefficientestimationgeneralabilities>, form: "prose") introduce the WILD dataset, which is a collection of many existing datasets where efficient evaluation methods can be tested.
+Similarly, #citet(<she2026efficientbenchmarkingproductionstudy>) compare fixed and adaptive evaluation strategies in a production setting.
+#citet(<zhang2026benchmarkpredictionfewerdata>) evaluate 11 benchmark prediction methods across 19 benchmarks and show that random sampling with regression outperforms most selectors and that all methods degrade when extrapolating to stronger models.
+Closest to our goal, #citet(<krumdick2026costefficientestimationgeneralabilities>) introduce the WILD dataset, which is a collection of many existing datasets where efficient evaluation methods can be tested.
 
 Different from these works, EfficientEvalBench relies on controlled evaluations to identify drivers of poor performance, such as model sample size, heteroscedasticity, and annotator drift.
-Further, our meta-evaluation to 49 methods, while existing work considers just a handful.
+Further, our meta-evaluation extends to 49 methods, while existing work considers just a handful.
 
 = Problem
 
-We consider the following problem statement, where sequentially a model is chosen to be evaluated on an item, as sketched in @fig:efficient_eval_intro.
+We consider the following problem statement for efficient evaluation, where sequentially a model is chosen to be evaluated on an item, as sketched in @fig:efficient_eval_intro.
 
 #block(inset: 4pt, fill: rgb("#efe").darken(10%), width: 100%)[
 Set of items $cal(X)$, set of participating models $m in cal(M)$, where each model is a function from inputs to outputs $m: cal(X) arrow cal(Y)$, which is possibly stochastic.
@@ -159,6 +164,8 @@ Let $v_(m, x) = "eval"(x, m(x))$ and let $mu_m = 1 / (|cal(X)|) sum_(x in cal(X)
 The estimator $delta(D_B)$ yields item-level predictions $hat(v)_(m, x)$ and aggregate scores $hat(mu)_m$.
 We instantiate $"Utility"$ through four complementary criteria:
 
+#TODO[Nishant: Would be great to give an example of why we want to do this. Item-level score estimation for identifying benchmark splits, score/rank efficiency, etc.]
+
 #noindent
 *Item-level Score Estimation*:
 Evaluates score estimation error across all model-item pairs using Item MAE:
@@ -166,6 +173,7 @@ $
 limits("MAE")_"item" = 1 / (|cal(M)| |cal(X)|) sum_(m in cal(M)) sum_(x in cal(X)) |hat(v)_(m, x) -v_(m, x)|
 #h(10pt)
 $
+#changed[Useful for finding which items a model fails on or for building a harder benchmark split.]
 
 #noindent
 *Model-level Score Estimation*:
@@ -173,16 +181,21 @@ Evaluates point-estimation error on overall model capability across the whole be
 $
 limits("MAE")_"model" = 1 / (|cal(M)|) sum_(m in cal(M)) |hat(mu)_m - mu_m|
 $
+#changed[Useful for reporting the accuracy of a model in a paper or for checking whether it passes a quality threshold for deployment.]
 
 #noindent
 *Global Model Ranking*:
 Evaluates global pairwise ordering agreement between estimated and true model ranking using Kendall's $tau$ (akin to Spearman correlation)
+#changed[.
+Useful for ordering all submissions to a shared task.]
 
 #v(5pt)
 #noindent
 *Top-Weighted Model Ranking*:
 Evaluates ranking quality using Weighted Kendall's $tau_w$, which gives greater weight to agreement near the top of the leaderboard with weight $1/"rank"^2$.
+#changed[Useful for picking the best model to deploy, where the order of the weak models does not matter.]
 ]
+
 
 // #TODO[process this]
 // Several related but distinct goals fall outside our formulation.
@@ -202,10 +215,14 @@ We consider #data_results.len() various methods from #data_papers.filter(x => x.
 For example, a method may choose to evaluate models on most diverse items or prioritize evaluating models with highest ranking uncertainty.
 See @sec:methods_description for full descriptions of all methods.
 
+#TODO[Nishant: If we have space, it would be great to add a table with a categorization of the methods, a description, and representative citations (even if we can't show all 49)]
+
 ===== The _EfficientEvalBench_ scenarios.
 We release a large dataset that can be used to meta-evaluate methods for efficient evaluation.
 It consists of #data_results.at("Metric Variance").len() "scenarios" designed to stress-test common assumptions of efficient evaluation methods, such as noisy annotations, low model count, or reliable proxy metrics.
 See @sec:scenarios_all for full descriptions of all EfficientEvalBench scenarios.
+
+#TODO[Nishant: Slightly concerned that this is the main method/contribution of this paper and we aren't really describing it]
 
 = Results
 
@@ -218,7 +235,7 @@ Different objectives require different methods and there is no clear winner.
 Indeed, there is a general tradeoff between methods good for item-level prediction and for methods that optimize finding model ranking, as per @tab:results_meta_meta.
 
 #let objectives = (
-  ("corr_tau", [Standard\ Ranking]),
+  ("corr_tau", h(-1pt)+[Standard\ Ranking]),
   ("corr_wtau", [Weighted\ Ranking]),
   ("mae_model", [Model\ MAE]),
   ("mae_item", [Item\ MAE]),
@@ -324,7 +341,7 @@ Choosing items at random instead of by discrimination does not help, but replaci
 == Item and model heteroscedasticity break different objectives
 
 #figure(
-  image("assets/02-dist_item_hetero.svg", width: 100%)+v(-7pt)+
+  image("assets/02-dist_item_hetero.svg", width: 100%)+v(-12pt)+
   image("assets/02-dist_model_hetero.svg", width: 100%),
   placement: top,
   caption: [Item MAE #sym.arrow.b with increasing item-dependent (top) and model-dependent (bottom) noise; _none_ is the homoscedastic base scenario.],
@@ -422,6 +439,11 @@ Difficulty skew alone reproduces the failure: it does not hurt ranking under hom
 
 Robustness to heteroscedastic noise thus depends on the objective, and methods should be validated on data whose noise varies across both items and models, as is common when difficulty and annotation ambiguity go together, or when some models give less stable outputs#TODO[cite].
 
+#TODO[Nishant: If I'm understanding this follow-up experiment/ablation correctly, you are basically showing how our sampling procedure connects noise to the difficulty of the item. Then when you do the evaluations on the easier/harder subsets, you are finding that the subsets without extra noise is better. But this seems to be attributing how our sampling procedure is breaking the methods, not why the methods break.
+
+Can we connect it more strongly to the assumptions of the models you brought up? I think Metric Average and DiffUse already have the results there, since you are saying that they prioritize difficult items but we are showing difficulty is not the only metric you need to optimize for. Then for Atlas/Fluid Benchmarking, is there any evidence to show why difficulty noise would confuse these methods when they do model-specific sampling?
+]
+
 == Faulty automated metrics break methods
 
 #figure(
@@ -435,7 +457,7 @@ Robustness to heteroscedastic noise thus depends on the objective, and methods s
 
 Many methods use an automated metric as a cheap proxy for human scores, either to select items or to correct the final estimate.
 While methods assume that the metric is reliable, in practice, NLP benchmarks often rely on imperfect metrics like COMET @rei2020comet or LLM-as-a-judge @zheng2023judging.
-We study this effect by manipulating metric noise through a $sigma$  parameter, ranging from 0.05 (base) to 0.4.
+We study this effect by manipulating metric noise through a $sigma$  parameter, ranging from 0.05 (base) to 0.4. #TODO[Nishant: higher means more noise? let's spell this out]
 
 In @fig:metric_noise, random sampling does not use the metric and stays constant.
 // Thirteen methods lose more than 0.03 $tau$ between $sigma = 0.05$ and $sigma = 0.4$ (@tab:res_tau).
@@ -451,6 +473,9 @@ Consider estimating the benchmark score $mu_m$ from a random subset $S$ of items
 $
 hat(mu)_m = underbrace(1/(|cal(X)|) sum_(x in cal(X)) f(x), "prediction") + underbrace(1/(|S|) sum_(x in S) (v_(m,x) - f(x)), "correction").
 $
+
+#TODO[Nishant: this equation is not clicking that well with me. can we spell out briefly how we derived this? or is this based on a prior paper someone can look at? | Vilém: it's actually just standard Prediction Powered Inference. So it *is* correct. I'm just not sure what its meaning is here.]
+
 With the correction term, the estimator is unbiased for any $f$, and with the best linear $f$ its variance is about $(1 - r^2)$ times that of random sampling, where $r$ is the correlation between metric and human scores.
 A worse metric thus makes it approach random sampling from below, but not fall behind it.
 Without the correction term, any error of the metric passes directly into the estimate.
@@ -487,8 +512,8 @@ Metric Variance uses the metric only to select items and becomes more accurate w
 == Annotator drift breaks methods
 
 #figure(
-  image("assets/02-dist_annot_strict.svg")+v(-7pt)+
-  image("assets/02-dist_annot_inconsistency.svg")+v(-7pt)+
+  image("assets/02-dist_annot_strict.svg")+v(-12pt)+
+  image("assets/02-dist_annot_inconsistency.svg")+v(-12pt)+
   image("assets/02-dist_annot_replacement.svg"),
   placement: top,
   caption: [Item MAE #sym.arrow.b with increasingly strict, inconsistent, and replaced annotators (left to right); _none_ is the base scenario.],
@@ -549,6 +574,8 @@ To test this, we rerun them with shuffled items (@tab:abl_order): their advantag
 <tab:abl_order>
 ]
 
+#TODO[Nishant: This again seems like a property of our sampling procedure versus properties of the methods?]
+
 = Which Efficient Evaluation Method\ Should One Use?
 <sec:which_to_use>
 
@@ -590,7 +617,7 @@ The failure modes above follow from assumptions that can mostly be checked befor
   ),
   placement: top,
   scope: "parent",
-  caption: [Checklist for choosing an efficient evaluation method. Each condition corresponds to a failure mode in the previous section and can be checked before or early in the evaluation.],
+  caption: [Checklist for choosing an efficient evaluation method. Each condition corresponds to a failure mode in the previous section and can be checked before or early in the evaluation.]+TODO[Vilém: this table is actually not that bad (if it's simplified and has 1/2 suggestions per node). But I wonder if it'd make sense to put it in a decision tree?],
 )
 <tab:which_to_use>
 ]
@@ -626,4 +653,6 @@ AI agents re-implemented efficient evaluation methods using the original authors
 
 #heading(numbering: none)[Impact Statement]
 
-We foresee no ethical issues.
+This paper presents work whose goal is to advance the field of Machine
+Learning. There are many potential societal consequences of our work, none
+which we feel must be specifically highlighted here.

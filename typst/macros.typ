@@ -1,8 +1,8 @@
 #import "@preview/algo:0.3.6": algo, i, d, comment, code
 
 #let draft = sys.inputs.at("draft", default: "false") == "true"
-#let changed(body) = if draft { text(fill: blue, body) } else { body }
-#let TODO(body) = if draft { text(fill: red)[[TODO: #body]] }
+#let changed(body) = text(fill: blue, body)
+#let TODO(body) = text(fill: red)[[TODO: #body]]
 #let WIP = (body) => text(fill: green.mix(black))[(?) #body (?)]
 #let vilem = (body) => text(fill: rgb("#595"))[[Vilém: #body]]
 #let kocmi = (body) => text(fill: rgb("#599"))[[Kocmi: #body]]

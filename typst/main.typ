@@ -112,7 +112,7 @@ For model ranking with a reliable automated metric, use _Metric Consistency_; fo
 #figure(
   caption: [Sketch of in-progress evaluation where some models have been evaluated on some items with item-level evaluation scores between 0% and 100%. An efficient evaluation method is a policy $pi$ that answers _which model to evaluate next and on which item?_],
   placement: top,
-  image("assets/efficient_eval_intro.pdf", width: 90%)
+  include "assets/efficient_eval_intro.typ",
 )
 <fig:efficient_eval_intro>
 
@@ -245,10 +245,11 @@ Indeed, there is a general tradeoff between methods good for item-level predicti
 
 #figure(
   {
-    set par(leading: 0.1em)  
+    set par(leading: 0.1em)
     table(
       columns: (auto, ) + (38pt, ) * 4,
-      align: (right,) + (center+horizon,) * 4,
+      rows: (22pt, ) + (21pt, ) * 4,
+      align: (right + horizon,) + (center + horizon,) * 4,
       row-gutter: 1pt,
       column-gutter: 1pt,
       inset: 2pt,
@@ -295,30 +296,35 @@ IRT and adaptive testing methods fail badly when calibrated only on the four eva
 Non-parametric reweighted coresets and model bandits do not rely on high-variance item parameters and remain stable even without historical models.
 
 #figure(
-  table(
-    columns: (1.5fr, 0.7fr, 0.7fr, 0.7fr, 0.7fr),
-    align: (left,) + (center + horizon,) * 4,
-    toprule(),
-    table.cell(rowspan: 2, align: horizon, strong[Method family]),
-    table.cell(colspan: 4, strong[Calibration pool $|cal(M)_"train"|$]),
-    ..("4", "16", "64", "256").map(strong),
-    midrule(),
-    ..(
-      "IRT & Adaptive Testing",
-      "Proxy Regression",
-      "Reweighted & Debiased",
-      "Bandits & Arenas",
-      "Heuristic Filtering",
-      "Random (uniform)",
-    ).map(fam => (
-      if fam == "Random (uniform)" { emph[Random sampling] } else { fam },
-      ..("4", "16", "64", "256").map(n => {
-        let r = data_fam.calibration_41b_family.at(fam).at(n)
-        cell_colored_model_mae(r.mae_model)
-      }),
-    )).flatten(),
-    bottomrule(),
-  ),
+  {
+    show table.cell: set text(size: 8.5pt)
+    table(
+      columns: (1fr,) + (32pt,) * 4,
+      rows: (14pt, 14pt) + (15pt,) * 6,
+      inset: (x: 3pt, y: 0pt),
+      align: (left + horizon,) + (center + horizon,) * 4,
+      toprule(),
+      table.cell(rowspan: 2, align: left + horizon, strong[Method family]),
+      table.cell(colspan: 4, strong[Calibration pool $|cal(M)_"train"|$]),
+      ..("4", "16", "64", "256").map(strong),
+      midrule(),
+      ..(
+        "IRT & Adaptive Testing",
+        "Proxy Regression",
+        "Reweighted & Debiased",
+        "Bandits & Arenas",
+        "Heuristic Filtering",
+        "Random (uniform)",
+      ).map(fam => (
+        if fam == "Random (uniform)" { emph[Random sampling] } else { fam },
+        ..("4", "16", "64", "256").map(n => {
+          let r = data_fam.calibration_41b_family.at(fam).at(n)
+          cell_colored_model_mae(r.mae_model)
+        }),
+      )).flatten(),
+      bottomrule(),
+    )
+  },
   placement: top,
   caption: [Model MAE #sym.arrow.b on four fixed target models as the historical calibration pool $|cal(M)_"train"|$ grows. IRT and adaptive testing methods fail when fitted only on the four target models, but recover once item parameters are pre-calibrated on historical models.],
 )
@@ -357,34 +363,39 @@ When stronger models have larger score variance $sigma_m^2$, the denominator gro
 Methods assuming a single shared noise scale across models (IRT/CAT and pairwise arenas) therefore underestimate noisy top models and misrank the top of the leaderboard (@tab:hetero_families).
 
 #figure(
-  table(
-    columns: (1fr, auto, auto, auto, auto),
-    align: (left,) + (center + horizon,) * 4,
-    toprule(),
-    table.cell(rowspan: 2, align: horizon, strong[Method family]),
-    table.cell(colspan: 2, strong[Model MAE #sym.arrow.b]),
-    table.cell(colspan: 2, strong[Weighted $tau$ #sym.arrow.t]),
-    strong[Base], strong[ItemH.], strong[Base], strong[ModelH.],
-    midrule(),
-    ..(
-      "Heuristic Filtering",
-      "Reweighted & Debiased",
-      "IRT & Adaptive Testing",
-      "Bandits & Arenas",
-      "Proxy Regression",
-      "Random (uniform)",
-    ).map(fam => {
-      let d = data_fam.family_scenarios.at(fam)
-      (
-        if fam == "Random (uniform)" { emph[Random sampling] } else { fam },
-        cell_colored_model_mae(d.at("base").mae_model),
-        cell_colored_model_mae(d.at("Item heteroscedasticity 2").mae_model),
-        cell_colored_wtau(d.at("base").corr_wtau),
-        cell_colored_wtau(d.at("Model heteroscedasticity 2").corr_wtau),
-      )
-    }).flatten(),
-    bottomrule(),
-  ),
+  {
+    show table.cell: set text(size: 8.5pt)
+    table(
+      columns: (1fr,) + (32pt,) * 4,
+      rows: (14pt, 14pt) + (15pt,) * 6,
+      inset: (x: 2pt, y: 0pt),
+      align: (left + horizon,) + (center + horizon,) * 4,
+      toprule(),
+      table.cell(rowspan: 2, align: left + horizon, strong[Method family]),
+      table.cell(colspan: 2, strong[Model MAE #sym.arrow.b]),
+      table.cell(colspan: 2, strong[Weighted $tau$ #sym.arrow.t]),
+      strong[Base], strong[ItemH.], strong[Base], strong[ModelH.],
+      midrule(),
+      ..(
+        "Heuristic Filtering",
+        "Reweighted & Debiased",
+        "IRT & Adaptive Testing",
+        "Bandits & Arenas",
+        "Proxy Regression",
+        "Random (uniform)",
+      ).map(fam => {
+        let d = data_fam.family_scenarios.at(fam)
+        (
+          if fam == "Random (uniform)" { emph[Random sampling] } else { fam },
+          cell_colored_model_mae(d.at("base").mae_model),
+          cell_colored_model_mae(d.at("Item heteroscedasticity 2").mae_model),
+          cell_colored_wtau(d.at("base").corr_wtau),
+          cell_colored_wtau(d.at("Model heteroscedasticity 2").corr_wtau),
+        )
+      }).flatten(),
+      bottomrule(),
+    )
+  },
   placement: top,
   caption: [Heteroscedasticity breaks different families depending on the objective. Item heteroscedasticity (_ItemH._) biases unweighted _Heuristic Filtering_ on Model MAE while _Reweighted & Debiased_ coresets remain unbiased. Model heteroscedasticity (_ModelH._) degrades top-weighted ranking for _IRT & Adaptive Testing_ and _Bandits & Arenas_.],
 )
@@ -411,29 +422,34 @@ By contrast, debiased estimators subtract the proxy residual on the human-evalua
 Finally, unweighted methods that use the proxy only to select items actually _improve_ in Model MAE as metric noise increases, because noise washes out their selection skew and pushes selection closer to uniform random sampling.
 
 #figure(
-  table(
-    columns: (1.55fr, 0.68fr, 0.68fr, 0.68fr, 0.78fr),
-    align: (left,) + (center + horizon,) * 4,
-    toprule(),
-    strong[Proxy role], strong[Base], strong[$sigma$=0.5], strong[$sigma$=2.0], strong[Group],
-    midrule(),
-    [$r$ (metric, human)],
-    ..("base", "Metric noise 0.5", "Metric noise 2.0", "Metric by group").map(sc => round(data_fam.metric_correlation.at(sc).r)),
-    midrule(),
-    ..(
-      ("Uncorrected proxy regression", [Uncorrected regression]),
-      ("Debiased / reweighted proxy", [Debiased / reweighted]),
-      ("Proxy selection only (unweighted)", [Selection only]),
-      ("No proxy metric", [No proxy used]),
-      ("Random (uniform)", emph[Random sampling]),
-    ).map(role => (
-      role.at(1),
-      ..("base", "Metric noise 0.5", "Metric noise 2.0", "Metric by group").map(sc =>
-        cell_colored_model_mae(data_fam.proxy_role_scenarios.at(role.at(0)).at(sc).mae_model)
-      ),
-    )).flatten(),
-    bottomrule(),
-  ),
+  {
+    show table.cell: set text(size: 8.5pt)
+    table(
+      columns: (1fr,) + (32pt,) * 4,
+      rows: (15pt,) + (15pt,) * 6,
+      inset: (x: 3pt, y: 0pt),
+      align: (left + horizon,) + (center + horizon,) * 4,
+      toprule(),
+      strong[Proxy role], strong[Base], strong[$sigma$=0.5], strong[$sigma$=2.0], strong[Group],
+      midrule(),
+      [$r$ (metric, human)],
+      ..("base", "Metric noise 0.5", "Metric noise 2.0", "Metric by group").map(sc => round(data_fam.metric_correlation.at(sc).r)),
+      midrule(),
+      ..(
+        ("Uncorrected proxy regression", [Uncorrected regression]),
+        ("Debiased / reweighted proxy", [Debiased / reweighted]),
+        ("Proxy selection only (unweighted)", [Selection only]),
+        ("No proxy metric", [No proxy used]),
+        ("Random (uniform)", emph[Random sampling]),
+      ).map(role => (
+        role.at(1),
+        ..("base", "Metric noise 0.5", "Metric noise 2.0", "Metric by group").map(sc =>
+          cell_colored_model_mae(data_fam.proxy_role_scenarios.at(role.at(0)).at(sc).mae_model)
+        ),
+      )).flatten(),
+      bottomrule(),
+    )
+  },
   placement: top,
   caption: [Model MAE #sym.arrow.b across global metric noise ($sigma$) and subdomain metric failure (_Group_). Uncorrected proxy regression excels with a clean proxy ($r approx 1$) but degrades past random sampling under global or subgroup noise, whereas debiased/reweighted estimators never fall behind random sampling.],
 )
@@ -473,10 +489,12 @@ Practitioners can therefore choose a method by checking their setting against th
 
 #figure(
   {
-    set text(size: 8pt)
+    show table.cell: set text(size: 8.2pt)
+    set par(leading: 0.25em)
     table(
-      columns: (1.35fr, auto, auto, auto, auto, auto),
-      inset: (x: 3.5pt, y: 4pt),
+      columns: (1fr,) + (27pt,) * 5,
+      rows: (21pt,) + (15pt,) * 5,
+      inset: (x: 1.5pt, y: 0pt),
       align: (left + horizon,) + (center + horizon,) * 5,
       toprule(),
       strong[Method family],
@@ -486,10 +504,10 @@ Practitioners can therefore choose a method by checking their setting against th
       strong[Faulty\ metric],
       strong[Annot.\ drift],
       midrule(),
-      [IRT & CAT],
-      table.cell(fill: red.lighten(75%))[Breaks\ (fit)],
+      [IRT & Adaptive Testing],
+      table.cell(fill: red.lighten(75%))[Breaks],
       table.cell(fill: yellow.lighten(70%))[Mild],
-      table.cell(fill: red.lighten(75%))[Breaks\ (rank)],
+      table.cell(fill: red.lighten(75%))[Breaks],
       table.cell(fill: yellow.lighten(70%))[Mild],
       table.cell(fill: red.lighten(75%))[Breaks],
 
@@ -497,17 +515,17 @@ Practitioners can therefore choose a method by checking their setting against th
       table.cell(fill: green.lighten(75%))[Safe],
       table.cell(fill: green.lighten(75%))[Safe],
       table.cell(fill: green.lighten(75%))[Safe],
-      table.cell(fill: red.lighten(75%))[Breaks\ (all)],
-      table.cell(fill: yellow.lighten(70%))[Proxy\ only],
+      table.cell(fill: red.lighten(75%))[Breaks],
+      table.cell(fill: yellow.lighten(70%))[Mild],
 
       [Heuristic Filtering],
       table.cell(fill: green.lighten(75%))[Safe],
-      table.cell(fill: red.lighten(75%))[Breaks\ (score)],
+      table.cell(fill: red.lighten(75%))[Breaks],
       table.cell(fill: yellow.lighten(70%))[Mild],
       table.cell(fill: green.lighten(75%))[Safe],
       table.cell(fill: red.lighten(75%))[Breaks],
 
-      [Reweighted / Debiased],
+      [Reweighted & Debiased],
       table.cell(fill: green.lighten(75%))[Safe],
       table.cell(fill: green.lighten(75%))[Safe],
       table.cell(fill: green.lighten(75%))[Safe],
@@ -517,14 +535,14 @@ Practitioners can therefore choose a method by checking their setting against th
       [Bandits & Arenas],
       table.cell(fill: green.lighten(75%))[Safe],
       table.cell(fill: green.lighten(75%))[Safe],
-      table.cell(fill: red.lighten(75%))[Breaks\ (arenas)],
+      table.cell(fill: red.lighten(75%))[Breaks],
       table.cell(fill: green.lighten(75%))[Safe],
       table.cell(fill: red.lighten(75%))[Breaks],
       bottomrule(),
     )
   },
   placement: top,
-  caption: changed[Susceptibility summary across the five efficient evaluation families. _Safe_ indicates no systematic degradation relative to uniform random sampling; _Breaks_ indicates the primary objective or sub-family where modeling assumptions fail.],
+  caption: changed[Susceptibility summary across the five efficient evaluation families. _Safe_ indicates no systematic degradation relative to uniform random sampling, _Mild_ indicates partial sensitivity, and _Breaks_ indicates a violated modeling assumption on at least one objective.],
 )
 <tab:susceptibility>
 
@@ -561,7 +579,6 @@ However, no special treatment was given to these methods when designing evaluati
 
 #heading(numbering: none)[AI Disclosure Statement]
 
-An AI assistant drafted portions of the manuscript and the analysis scripts.
 AI agents re-implemented efficient evaluation methods using the original authors' code when available.
 @sec:reimplementation describes the verification procedure.
 

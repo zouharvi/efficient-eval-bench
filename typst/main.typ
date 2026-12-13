@@ -236,35 +236,38 @@ Different objectives require different methods and there is no clear winner.
 Indeed, there is a general tradeoff between methods good for item-level prediction and for methods that optimize finding model ranking, as per @tab:results_meta_meta.
 
 #let objectives = (
-  ("corr_tau", h(-1pt)+[Standard\ Ranking]),
-  ("corr_wtau", [Weighted\ Ranking]),
-  ("mae_model", [Model\ MAE]),
-  ("mae_item", [Item\ MAE]),
+  ("corr_tau", [Global ranking], [Ranking\ Global]),
+  ("corr_wtau", [Top-weighted ranking], [Ranking\ Top]),
+  ("mae_model", [Model MAE], [Model\ MAE]),
+  ("mae_item", [Item MAE], [Item\ MAE]),
 )
-#let cell_colored_spearman = x => cell(round(x), -0.2,  1.1)
+#let cell_colored_spearman = x => {
+  let s = round(x)
+  let body = if s.starts-with(sym.minus) or s.starts-with("-") { s } else { [#hide(sym.minus)#s] }
+  cell(s, -0.2, 1.1, body: body)
+}
 
 #figure(
   {
-    set par(leading: 0.1em)
+    show table.cell: set text(size: 8.5pt)
+    set par(leading: 0.25em)
     table(
-      columns: (auto, ) + (38pt, ) * 4,
-      rows: (22pt, ) + (21pt, ) * 4,
-      align: (right + horizon,) + (center + horizon,) * 4,
-      row-gutter: 1pt,
-      column-gutter: 1pt,
-      inset: 2pt,
+      columns: (1fr,) + (34pt,) * 4,
+      rows: (21pt,) + (15pt,) * 4,
+      inset: (x: 3pt, y: 0pt),
+      align: (left + horizon,) + (center + horizon,) * 4,
       toprule(),
-      [], ..objectives.map(o => h(-2pt)+strong(o.at(1))+h(-2pt)),
+      strong[Objective], ..objectives.map(o => strong(o.at(2))),
       midrule(),
       ..objectives.map(a => (
-        strong(a.at(1)),
+        a.at(1),
         ..objectives.map(b => cell_colored_spearman(data_meta.spearman.at(a.at(0)).at(b.at(0)))),
       )).flatten(),
       bottomrule(),
     )
   },
   placement: top,
-  caption: [Similarity of efficient evaluation method ranking (Spearman). Methods good for Item-MAE are not good for model ranking and vice versa.],
+  caption: changed[Similarity of efficient evaluation method rankings across the four objectives (Spearman correlation). Methods that excel at item-level prediction rank poorly on model ranking and vice versa.],
 )
 <tab:results_meta_meta>
 

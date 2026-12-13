@@ -102,13 +102,13 @@
 
 
 
-#let cell = (x, min, max) => if x == none { [] } else { table.cell(
+#let cell = (x, min, max, body: none) => if x == none { [] } else { table.cell(
   inset: 0pt,
   fill: white.mix(
     (green, calc.max(0%, (float(x) - min)/(max - min) * 100%)),
     (red, 40% - calc.max(0%, (float(x) - min)/(max - min) * 20%)),
   ),
-  x
+  if body != none { body } else { x }
 )}
 
 #let round(x, digits: 2) = {

@@ -71,7 +71,7 @@
   results-table(cell_colored_wtau, "corr_wtau"),
   scope: "parent",
   placement: top,
-  caption: [Efficient evaluation for *top-model ranking* (weighted Kendall $tau$ #sym.arrow.t with weights $1/"rank"$).]
+  caption: [Efficient evaluation for *top-model ranking* (weighted Kendall $tau$ #sym.arrow.t with weights $1/"rank"^2$).]
 )
 <tab:res_wtau>
 
@@ -202,26 +202,26 @@ In the annotator scenarios, items are annotated in dataset order, each by one an
     #figure(
       placement: auto,
       caption: [
-        Generative process for synthetic _EfficientEvalBench_ scores of model $m$ on item $i$ at annotation time $t_i in [0, 1]$.
-        Setting $gamma_"model" = gamma_"item" = 0$ recovers homoscedastic noise, and setting the annotator terms to $0$ yields the clean score $y_(m,i)^*$.
+        Generative process for synthetic _EfficientEvalBench_ scores of model $m$ on item $x$ at annotation time $t_x in [0, 1]$, where $z_m$ is standardized model ability.
+        Setting $gamma_"model" = gamma_"item" = 0$ recovers homoscedastic noise, and setting the annotator terms to $0$ yields the clean score $v_(m,x)^*$.
       ],
       block(width: 100%, inset: (y: 8pt))[
         #set text(size: 10.5pt)
         $
-          y_(m,i)
+          tilde(v)_(m,x)
           &= clr(cmodel, overbrace(theta_m, lbl("model ability")))
-          + clr(citem, underbrace(d_i, lbl("item easiness")))
+          + clr(citem, underbrace(d_x, lbl("item easiness")))
           + cal(N)(
             0,
-            clr(cmodel, overbrace(e^(gamma_"model" theta_m), lbl("model hetero.")))
-            dot clr(citem, underbrace(e^(-gamma_"item" d_i), lbl("item hetero.")))
+            clr(cmodel, overbrace(e^(gamma_"model" z_m), lbl("model hetero.")))
+            dot clr(citem, underbrace(e^(-gamma_"item" d_x), lbl("item hetero.")))
           )
-          + clr(cannot, overbrace(b_(a_i) - delta_"strict" t_i, lbl("annotator bias & strictness")))
-          + clr(cannot, underbrace(cal(N)(0, (tau + delta_"incons" t_i)^2), lbl("annotator inconsistency")))
+          + clr(cannot, overbrace(b_(a_x) - delta_"strict" t_x, lbl("annotator bias & strictness")))
+          + clr(cannot, underbrace(cal(N)(0, (tau + delta_"incons" t_x)^2), lbl("annotator inconsistency")))
           \
           #v(6pt)
-          hat(y)_(m,i)
-          &= y_(m,i)^*
+          hat(v)_(m,x)^"metric"
+          &= v_(m,x)^*
           + clr(cmetric, overbrace(cal(N)(0, sigma_"metric"^2), lbl("automated metric noise")))
         $
       ],
@@ -236,6 +236,4 @@ In the annotator scenarios, items are annotated in dataset order, each by one an
 #changed[
 For each method with public code, we check whether the original code reproduces the numbers of its paper, and whether our re-implementation matches the original code on the same data.
 Most methods reproduce fully or partially; the remaining differences are mostly in fitted parameters rather than in the selection or the estimator.
-The full report, including the methods that could not be checked, is in the repository (`repro/REPORT.md`).
-#TODO[short table of the verdicts per method]
 ]

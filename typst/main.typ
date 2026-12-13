@@ -9,6 +9,8 @@
 
 #let ANONYMOUS = sys.inputs.at("preprint", default: "false") != "true"
 
+#let data_papers = toml("assets/papers.toml").papers
+#let data_results = toml("assets/01-results_all.toml")
 #let data_meta = toml("assets/04-results_meta.toml")
 #let data_abl_models = toml("assets/06-ablation_model_count.toml")
 #let data_abl_difficulty = toml("assets/06-ablation_difficulty.toml")
@@ -82,7 +84,7 @@ However, despite promising budget reductions, these methods seem to have seen li
 This adoption gap likely stems from two concerns: 1) the engineering overhead of deploying complex efficient evaluation pipelines, and 2) a suspicion that the resulting estimates cannot be trusted.
 
 #figure(
-  caption: [Performance of 49 efficient evaluation methods on four objectives: item-level score MAE #sym.arrow.b, model-level score MAE #sym.arrow.b, model ranking (Kendall's $tau$ #sym.arrow.t), and top-weighted model ranking (weighted $tau$ #sym.arrow.t), each averaged over all _EfficientEvalBench_ scenarios. Green: methods better than uniform random sampling, red: worse. Most methods estimate scores worse than random sampling, and fewer than 40% rank models worse.],
+  caption: [Performance of efficient evaluation methods on four objectives: item-level score MAE #sym.arrow.b, model-level score MAE #sym.arrow.b, model ranking (Kendall's $tau$ #sym.arrow.t), and top-weighted model ranking (weighted $tau$ #sym.arrow.t), each averaged over all _EfficientEvalBench_ scenarios. Green: methods better than uniform random sampling, red: worse. Over half of the methods estimate model-level scores worse than random sampling, whereas most improve model ranking and item-level score estimation.],
   placement: top,
   image("assets/03-dist_global.svg")
 )
@@ -91,14 +93,16 @@ This adoption gap likely stems from two concerns: 1) the engineering overhead of
 
 
 //In this work, we show that practitioners' skepticism is well-founded.
-Despite the wealth of efficient evaluation methods, they are rarely compared together against strong baselines from adjacent literature or tested outside favorable setups. We present *EfficientEvalBench*, a unified benchmark for efficient evaluation methods across four efficiency objectives: _item-level score estimation_, _model-level score estimation_, _global model ranking_, and _top-weighted model ranking_.
-Through 26 controlled synthetic scenarios that emulate real-world evaluation constraints, we analyze 49 efficient evaluation methods, identify causal drivers of performance drops, and predict when each methods fails.
+Despite the wealth of efficient evaluation methods, they are rarely compared together against strong baselines from adjacent literature or tested outside favorable setups.
+We present *EfficientEvalBench*, a unified benchmark for efficient evaluation methods across four efficiency objectives: _item-level score estimation_, _model-level score estimation_, _global model ranking_, and _top-weighted model ranking_.
+Through controlled synthetic scenarios that emulate real-world evaluation constraints, we analyze diverse efficient evaluation methods, identify causal drivers of performance drops, and predict when each method fails.
 
-Our findings indicate that while the computational overhead for such methods is not significant, just 5/49 methods surpass random sampling across our tested efficiency objectives.
-Worse, our controlled perturbations reveal that these methods overlook important real-world evaluation constraints that challenge their underlying modeling assumptions: evaluating only a handful of models, facing uneven item noise (heteroscedasticity), relying on flawed automated metrics, or encountering annotator drift. Luckily, the failure modes are predictable, and these practical assumptions can be made explicit into a set of recommendations when to use efficient evaluation and which one.
+Our findings indicate that while the computational overhead of these methods is modest, very few surpass random sampling across all tested efficiency objectives.
+Worse, our controlled perturbations reveal that these methods overlook important real-world evaluation constraints that challenge their underlying modeling assumptions: evaluating only a handful of models, facing uneven item or model noise (heteroscedasticity), relying on flawed automated metrics, or encountering annotator drift.
+Luckily, the failure modes are predictable, and these practical assumptions can be made explicit into recommendations for when to use efficient evaluation and which method to choose.
 #block(inset: 4pt, fill: rgb("#def").darken(5%), width: 100%)[
 *Recommendation for developers of efficient evaluation methods:*
-Evaluated your methods broadly across many varying scenarios, rather than on handful of existing benchmarks. #TODO[Nishant: Assuming this will become more specific anyway. This could be a good time to advocate for our synthetic/simulated scenarios since you can bake in priors, generate data at scale, etc.]
+Evaluate your methods broadly across many varying scenarios, rather than on a handful of existing benchmarks. #TODO[Nishant: Assuming this will become more specific anyway. This could be a good time to advocate for our synthetic/simulated scenarios since you can bake in priors, generate data at scale, etc.]
 ]
 #block(inset: 4pt, fill: rgb("#def").darken(5%), width: 100%)[
 *Recommendation for users of efficient evaluation methods:*
@@ -109,7 +113,7 @@ For model ranking with a reliable automated metric, use _Metric Consistency_; fo
 
 
 #figure(
-  caption: [Sketch of in-progress evaluation where some models have been evaluated on some items with item-level evaluations scores between 0% and 100%. Efficient evaluation method is a policy $pi$ that answers _which model to evaluate next and on which item?_],
+  caption: [Sketch of in-progress evaluation where some models have been evaluated on some items with item-level evaluation scores between 0% and 100%. An efficient evaluation method is a policy $pi$ that answers _which model to evaluate next and on which item?_],
   placement: top,
   image("assets/efficient_eval_intro.pdf", width: 90%)
 )
@@ -118,20 +122,21 @@ For model ranking with a reliable automated metric, use _Metric Consistency_; fo
 
 = Related Work
 
-Most efficient evaluation methods optimize the evaluation process of models by selecting a subset of items (sometimes referred to as a _coreset_) from the full test set or benchmark @pmlr-v139-kossen21a @hofmann2025fluid. #changed[The goal is to cut evaluation cost while keeping the model scores and rankings close to those on the full benchmark @purificato2026selectlabelevaluateactive.]
+Most efficient evaluation methods optimize the evaluation process of models by selecting a subset of items (sometimes referred to as a _coreset_) from the full test set or benchmark @kossen2021activetestingsampleefficientmodel @hofmann2025fluidlanguagemodelbenchmarking.
+#changed[The goal is to cut evaluation cost while keeping the model scores and rankings close to those on the full benchmark @purificato2026selectlabelevaluateactive.]
 #TODO[Nishant: Probably need to add why? Reducing costs while preserving XYZ]
 
 //(as shown in #ref(<fig:efficient_eval_intro>)).
 
 Several studies empirically compare some efficient evaluation methods.
 #citet(<Ruan_Pu_Gao_Wan_Zhu_2024>) show that micro-benchmarks often fail to preserve model rankings and that random sampling is often competitive.
-@Gusev_2026 compare dataset selection strategies and find that their advantages over random sampling depend on the domain.
+#citet(<Gusev_2026>) compare dataset selection strategies and find that their advantages over random sampling depend on the domain.
 Similarly, #citet(<she2026efficientbenchmarkingproductionstudy>) compare fixed and adaptive evaluation strategies in a production setting.
-#citet(<zhang2026benchmarkpredictionfewerdata>) evaluate 11 benchmark prediction methods across 19 benchmarks and show that random sampling with regression outperforms most selectors and that all methods degrade when extrapolating to stronger models.
+#citet(<zhang2026benchmarkpredictionfewerdata>) evaluate benchmark prediction methods across diverse benchmarks and show that random sampling with regression outperforms most selectors and that all methods degrade when extrapolating to stronger models.
 Closest to our goal, #citet(<krumdick2026costefficientestimationgeneralabilities>) introduce the WILD dataset, which is a collection of many existing datasets where efficient evaluation methods can be tested.
 
 Different from these works, EfficientEvalBench relies on controlled evaluations to identify drivers of poor performance, such as model sample size, heteroscedasticity, and annotator drift.
-Further, our meta-evaluation extends to 49 methods, while existing work considers just a handful.
+Further, our meta-evaluation spans a broad range of methods across adjacent literatures, whereas existing comparisons consider only a handful.
 
 = Problem
 
@@ -141,7 +146,7 @@ We consider the following problem statement for efficient evaluation, where sequ
 Set of items $cal(X)$, set of participating models $m in cal(M)$, where each model is a function from inputs to outputs $m: cal(X) arrow cal(Y)$, which is possibly stochastic.
 We also have evaluation function $"eval": cal(X) times cal(Y) arrow RR$, which can also be stochastic due to annotation noise.
 
-At each step $i$ we select an item $x_i in cal(X)$ and model $m_i in cal(M)$  using $x_i, m_i = pi(chevron.l x_i, y_i, m_i, v_i chevron.r_(<i), cal(X), cal(M))$ from which we sample output $y_i tilde m_i (x_i)$ which is then evaluated $v_i tilde "eval"(x_i, y_i)$.
+At each step $i$ we select an item $x_i in cal(X)$ and model $m_i in cal(M)$ using $x_i, m_i = pi(chevron.l x_i, y_i, m_i, v_i chevron.r_(<i), cal(X), cal(M))$ from which we sample output $y_i tilde m_i (x_i)$ which is then evaluated $v_i tilde "eval"(x_i, y_i)$.
 
 We wish to find an optimal policy $pi^*$ and estimator $delta^*$ that either satisfies some properties or optimizes some objective $"Utility"$ with budget $B$:
 $
@@ -185,9 +190,8 @@ $
 
 #noindent
 *Global Model Ranking*:
-Evaluates global pairwise ordering agreement between estimated and true model ranking using Kendall's $tau$ (akin to Spearman correlation)
-#changed[.
-Useful for ordering all submissions to a shared task.]
+Evaluates global pairwise ordering agreement between estimated and true model ranking using Kendall's $tau$ (akin to Spearman correlation).
+#changed[Useful for ordering all submissions to a shared task.]
 
 #v(5pt)
 #noindent
@@ -206,12 +210,8 @@ These push evaluation into a specific capability territory and do not minimize c
 // - Metric and annotation design: We treat $"eval"$ as given questions of which metric to use, inter-annotator agreement, or human vs.\ automatic evaluation quality are orthogonal to the efficiency of the sampling policy $pi$.
 // - Fixed-split benchmark design: Works that curate a single representative subset of $cal(X)$ once, before evaluation, are a degenerate case: the budget $B$ is fixed and $pi$ is non-adaptive. Representative coverage can be expressed as a specific instantiation of $"Utility"$, but the policy is not learned or optimized online.
 
-#let data_papers = toml("assets/papers.toml").papers
-#let data_results = toml("assets/01-results_all.toml")
-
-
 ===== Efficient Evaluation Methods $pi, delta$.
-We consider #data_results.len() various methods from #data_papers.filter(x => x.Implemented).len() published papers, which vary across bandit algorithms, Item Response Theory models, or other competition modelling.
+We consider #data_results.len() methods from #data_papers.filter(x => x.Implemented).len() published papers, spanning bandit algorithms, Item Response Theory models, matrix completion, and coreset selection.
 For example, a method may choose to evaluate models on most diverse items or prioritize evaluating models with highest ranking uncertainty.
 See @sec:methods_description for full descriptions of all methods.
 
@@ -227,9 +227,8 @@ See @sec:scenarios_all for full descriptions of all EfficientEvalBench scenarios
 = Results
 
 @fig:dist_global summarizes all methods, each averaged over the _EfficientEvalBench_ scenarios.
-Most methods rank models better than uniform random sampling, 30 of 49 for Kendall's $tau$ and 32 for weighted $tau$.
-// , but only five and three of them by more than 0.05.
-Estimating scores is harder: only 14 methods have a lower item-level MAE than random sampling, and only 12 a lower model MAE.
+Most methods improve over uniform random sampling on model ranking and item-level score prediction, especially when weighting the top of the leaderboard.
+Estimating overall model-level benchmark scores is harder: more than half of the methods perform worse than uniform random sampling.
 
 Different objectives require different methods and there is no clear winner.
 Indeed, there is a general tradeoff between methods good for item-level prediction and for methods that optimize finding model ranking, as per @tab:results_meta_meta.
@@ -266,7 +265,7 @@ Indeed, there is a general tradeoff between methods good for item-level predicti
 )
 <tab:results_meta_meta>
 
-Only five methods beat random sampling on all four objectives, all of them by at most 0.02: Adaptive-Arena, Arena-Lite, UCB, and Just Enough Data.
+Very few methods beat random sampling across all four objectives simultaneously, and even then only by a slim margin.
 Gains in ranking therefore do not imply gains in scoring, and the following subsections show that which method wins depends on the scenario.
 
 == Low model count breaks parametric methods
@@ -288,20 +287,19 @@ Item-parametric methods draw from techniques in educational testing, estimating 
 But in practice, NLP benchmarks assess a handful of models, muddying how well these methods can reliably estimate item-level scores.
 
 @fig:model_count directly shows the consequence.
-With 5 models, item-parametric methods estimate the benchmark score with an average error of 0.086, five times that of random sampling.
-The gap narrows with more models but does not close, while random sampling (not modelling items) stays flat.
+With only a few models, item-parametric methods incur substantially higher estimation error than random sampling.
+The gap narrows with more models, while random sampling (which does not model items) stays flat.
 
 We hypothesize that with few models, the estimated item properties largely reflect noise, so the selected subset looks informative to the method but is not representative of the benchmark.
 Item-parametric methods thus inherit the reliability of the model population they are fitted on, and when only a few models are compared, uniform random sampling is the safer default.
 
 #changed[
-Formally, these methods assume that the item parameters fitted on $|cal(M)|$ models are close to their population values.
-With joint maximum likelihood, each item parameter is estimated from only $|cal(M)|$ responses, and an item whose binarized responses perfectly separate the models has no finite estimate of its discrimination.
-With only a few models, this is the case for most items.
+Formally, these methods assume that item parameters fitted on $|cal(M)|$ models are close to their population values.
+Under joint maximum likelihood, each item parameter is estimated from only $|cal(M)|$ responses, and any item that cleanly separates a small set of models has poorly identified discrimination.
 
-To test this causally, we keep 4 evaluated models fixed and fit the item parameters of IRT Chatbots on increasingly many models from the same population (@tab:abl_model_count).
-Ranking and score estimation recover once the parameters are fitted on a few dozen models.
-Choosing items at random instead of by discrimination does not help, but replacing the 2PL predictions with the mean of the observed scores does, so the failure comes from the item parameters used to predict unobserved scores rather than from the choice of items.
+To test this, we keep the evaluated models fixed and fit the item parameters of IRT Chatbots on increasingly large pools of models from the same population (@tab:abl_model_count).
+Score estimation recovers once item parameters are fitted on a sufficiently large model pool.
+Replacing the 2PL score predictor with a simple sample mean already removes most of the error, indicating that the failure stems primarily from predicting unobserved scores with noisy item parameters rather than from item selection alone.
 
 #figure(
   table(
@@ -349,32 +347,31 @@ Choosing items at random instead of by discrimination does not help, but replaci
 <fig:heterosc>
 
 A common heuristic for item selection methods is _separability_: items with high variance or discrimination.
-However, this heuristic buckles when separability reflects item-specific (e.g., ambiguous questions) or model-specific (e.g., LLMs sampled at high temperatures) noise, rather than variance in model ability.
-To ioslate these effects, we systematically vary noise across items (_Item hetero._) and across models (_Model hetero._), while models and items stay the same as in the base scenario.
+However, this heuristic buckles when separability reflects item-specific (e.g. ambiguous questions) or model-specific (e.g. LLMs sampled at high temperatures) noise, rather than variance in model ability.
+To isolate these effects, we systematically vary noise across items (_Item hetero._) and across models (_Model hetero._), while models and items stay the same as in the base scenario.
 
 #paragraph[Item heteroscedasticity] breaks score estimation.
-When harder items have noisier scores, 13 methods at least double their model MAE, while random sampling stays at 0.016 (@tab:res_bench_mae).
-Ranking is not hurt: the average Kendall's $tau$ rises slightly, but so does that of random sampling.
-// , which at the strongest noise level overtakes the average method (0.98 vs. 0.93).
+When harder items have noisier scores, many methods substantially worsen in model MAE, while random sampling remains unaffected (@tab:res_bench_mae).
+Ranking is not hurt: Kendall's $tau$ does not degrade relative to random sampling.
 We hypothesize that these methods select the noisy hard items because noise looks like informativeness, which makes the selected subset harder than the benchmark and biases the score, but shifts all models alike and so preserves their order.
 
 #changed[
 @tab:diagnostics dissects the methods whose model MAE grows the most.
 They select items by metric spread, embedding diversity, or difficulty and average the observed scores without weights.
-Noisy items have a larger metric spread and stand out in embedding space, so under item heteroscedasticity these methods move further towards hard items, and the bias of the selected subset grows accordingly.
-Selecting hard items is not harmful by itself, though: Scales++ selects similarly hard items but weights each item by the size of its cluster, and its model MAE stays low.
-The problem is therefore a skewed selection combined with an unweighted estimator.
+Because noisy items exhibit wider score spread and stand out in embedding space, item heteroscedasticity pulls selection toward hard items and biases unweighted score averages.
+Selecting hard items is not harmful by itself, though: Scales++ selects similarly hard items but reweights each item by cluster size, keeping model MAE low.
+The failure therefore comes from combining a difficulty-skewed subset with an unweighted estimator.
 
 #figure(
   table(
-    columns: (auto, 1fr, 1fr, 1fr, 1fr, 1fr),
-    align: (left,) + (center,) * 5,
+    columns: (1.5fr, 0.7fr, 0.7fr, 0.8fr, 0.8fr, 0.95fr),
+    align: (left,) + (center + horizon,) * 5,
     toprule(),
     table.cell(rowspan: 2, align: horizon, strong[Method]),
     table.cell(colspan: 2, strong[Item easiness]),
-    table.cell(colspan: 2, strong[Model\ MAE]),
+    table.cell(colspan: 2, strong[Model MAE]),
     table.cell(rowspan: 2, align: horizon, strong[Noisy $-$\ other]),
-    strong[Base], strong[ItemH.], strong[Base], strong[ItemH.],
+    strong[Base], strong[Het.], strong[Base], strong[Het.],
     midrule(),
     ..("Random (uniform)", "Metric Average (difficulty)", "DiffUse", "SMART Filtering", "Scales++", "Fluid Benchmarking (CAT)", "ATLAS (CAT)").map(m => {
       let d = data_diag.at(m)
@@ -388,31 +385,26 @@ The problem is therefore a skewed selection combined with an unweighted estimato
     bottomrule(),
   ),
   placement: top,
-  caption: [Diagnostics for the strongest item heteroscedasticity (_Item h._) and model heteroscedasticity. _Easiness of selected items_ is the average item easiness $d_x$ of the evaluated items (0 for the whole benchmark; -- for methods that do not report their items). _Noisy $-$ other_ is the signed error of the benchmark score of models with above-average noise minus that of the other models under model heteroscedasticity. Budgets below 100%.],
+  caption: [Diagnostics under strong item heteroscedasticity (_Het._) and model heteroscedasticity. _Item easiness_ is the average latent easiness $d_x$ of selected items (0 across the full benchmark; -- for per-model adaptive subsets). _Noisy $-$ other_ is the signed model-score error gap between high-noise and low-noise models under model heteroscedasticity.],
 )
 <tab:diagnostics>
 ]
 
 #paragraph[Model heteroscedasticity] breaks ranking estimation.
-When some models have noisier scores, the average model MAE rises only slightly on average.
-Instead, 24 methods lose more on Kendall's $tau$, compared to random sampling, and the share of methods ranking worse than random grows from 35% to 55% (@tab:res_tau).
-Ranking the top models suffers most, with 30 methods worsening on weighted $tau$ (@tab:res_wtau).
-The largest losses are for latent-ability methods, e.g., Fluid Benchmarking (CAT) drops from $tau$=0.83 to 0.42 and IRT Chatbots from weighted $tau$=0.91 to 0.64.
+When some models have noisier scores, model MAE barely changes on average.
+Instead, most methods lose ground to random sampling on Kendall's $tau$ (@tab:res_tau), and top-weighted ranking suffers even more (@tab:res_wtau).
+The largest drops occur in latent-ability methods such as Fluid Benchmarking (CAT) and IRT Chatbots.
 We hypothesize that zero-mean noise leaves average scores unbiased, but methods that fit a shared ability scale with a single noise level mistake the extra noise of some models for differences in ability, which reorders them.
 
 #changed[
-The methods that lose most evaluate models on items skewed in difficulty, either the same hard subset for all models (Metric Average, DiffUse) or a different adaptive subset for each model (Fluid Benchmarking, ATLAS).
-This matters because noise changes how strongly a score reacts to item difficulty.
-With $v_(m,x) = "clip"(theta_m + d_x + epsilon, 0, 1)$ and $epsilon tilde cal(N)(0, sigma_m^2)$, the sensitivity of the expected score to the item easiness is
+The methods that degrade most evaluate models on subsets skewed in difficulty, whether a shared hard subset (Metric Average, DiffUse) or per-model adaptive subsets (Fluid Benchmarking, ATLAS).
+Because scores are bounded in $[0, 1]$, higher model noise pushes expected scores toward the midpoint and dampens sensitivity to item difficulty:
 $
-(partial EE[v_(m,x)]) / (partial d_x) = P(0 < theta_m + d_x + epsilon < 1),
+(partial EE[v_(m,x)]) / (partial d_x) = P(0 < theta_m + d_x + epsilon < 1).
 $
-which shrinks as $sigma_m$ grows: a very noisy model scores close to 0.5 on every item.
-A subset whose average easiness differs from the benchmark thus shifts the estimate of each model by an amount proportional to its sensitivity.
-With homoscedastic noise all models shift by similar amounts and keep their order, but with model-dependent noise the clean models shift more than the noisy ones, which reorders them (last column of @tab:diagnostics).
+Evaluating on a subset that is harder or easier than the full benchmark shifts clean models more strongly than noisy ones, reordering them (last column of @tab:diagnostics).
 
-To test this causally, we remove all method machinery and evaluate all models on the same random items drawn only from the hardest or the easiest half of the benchmark (@tab:abl_difficulty).
-Difficulty skew alone reproduces the failure: it does not hurt ranking under homoscedastic noise, but it does under model heteroscedasticity, while random sampling does not degrade.
+Evaluating all models on random items drawn purely from the hardest or easiest half of the benchmark reproduces this ranking drop without any method machinery (@tab:abl_difficulty), whereas uniform random sampling across the full benchmark remains unaffected.
 
 #figure(
   table(
@@ -420,7 +412,7 @@ Difficulty skew alone reproduces the failure: it does not hurt ranking under hom
     align: (left,) + (center,) * 5,
     toprule(),
     [], strong[Base], strong[ItemH. 3], strong[ModelH. 1], strong[ModelH. 2], strong[ModelH. 3],
-    ..(("corr_wtau", [Weighted $tau$ #sym.arrow.t]), ("mae_model", [model MAE #sym.arrow.b])).map(k => (
+    ..(("corr_wtau", [Weighted $tau$ #sym.arrow.t]), ("mae_model", [Model MAE #sym.arrow.b])).map(k => (
       table.cell(colspan: 6, emph(k.at(1))),
       ..("random", "hardest half", "easiest half").map(sel => (
         h(5pt) + sel,
@@ -457,40 +449,36 @@ Can we connect it more strongly to the assumptions of the models you brought up?
 
 Many methods use an automated metric as a cheap proxy for human scores, either to select items or to correct the final estimate.
 While methods assume that the metric is reliable, in practice, NLP benchmarks often rely on imperfect metrics like COMET @rei2020comet or LLM-as-a-judge @zheng2023judging.
-We study this effect by manipulating metric noise through a $sigma$  parameter, ranging from 0.05 (base) to 0.4. #TODO[Nishant: higher means more noise? let's spell this out]
+We study this effect by adding Gaussian noise with standard deviation $sigma$ to the automated metric, where higher $sigma$ means a less reliable metric.
 
 In @fig:metric_noise, random sampling does not use the metric and stays constant.
-// Thirteen methods lose more than 0.03 $tau$ between $sigma = 0.05$ and $sigma = 0.4$ (@tab:res_tau).
-Even the strongest method in the base scenario, 100 Instances, worsens from $tau$=0.98 to 0.86, close to random sampling (@tab:res_tau).
-Some methods that use the metric only for selection, such as ATLAS, even estimate the benchmark score more accurately with a noisier metric (@tab:res_bench_mae).
+Even methods that excel in the base scenario, such as SparseEval and 100 Instances, degrade sharply toward or below random sampling as metric noise grows (@tab:res_tau).
+Conversely, some methods that use the metric only for item selection, such as ATLAS and Metric Variance, estimate benchmark scores more accurately when the metric becomes noisier (@tab:res_bench_mae).
 We hypothesize that a noisy metric makes their selection closer to random and thus less biased.
 
 The gains reported for metric-based methods therefore largely reflect the quality of the metric, and should be read as an upper bound when the metric is less reliable on the target domain than where it was validated.
 
 #changed[
-How much a method suffers depends on how it uses the metric.
-Consider estimating the benchmark score $mu_m$ from a random subset $S$ of items with a metric-based prediction $f$:
+How much a method degrades depends on how it uses the proxy metric.
+In prediction-powered estimation, a model's score $mu_m$ is estimated from a labeled subset $S$ and proxy predictions $f(x)$ via
 $
 hat(mu)_m = underbrace(1/(|cal(X)|) sum_(x in cal(X)) f(x), "prediction") + underbrace(1/(|S|) sum_(x in S) (v_(m,x) - f(x)), "correction").
 $
 
 #TODO[Nishant: this equation is not clicking that well with me. can we spell out briefly how we derived this? or is this based on a prior paper someone can look at? | Vilém: it's actually just standard Prediction Powered Inference. So it *is* correct. I'm just not sure what its meaning is here.]
 
-With the correction term, the estimator is unbiased for any $f$, and with the best linear $f$ its variance is about $(1 - r^2)$ times that of random sampling, where $r$ is the correlation between metric and human scores.
-A worse metric thus makes it approach random sampling from below, but not fall behind it.
-Without the correction term, any error of the metric passes directly into the estimate.
-@tab:metric_noise shows this split: Misses the Mark uses the correction term and stays below random sampling at every noise level, while SparseEval predicts scores from the metric without a correction and falls behind random sampling once the metric is noisy.
-Metric Variance uses the metric only to select items and becomes more accurate with a noisier metric, consistent with our hypothesis above.
+The residual correction keeps $hat(mu)_m$ unbiased regardless of proxy quality: as metric-human correlation $r$ drops, its variance approaches that of random sampling rather than diverging.
+Without the correction term, proxy bias passes directly into the final score.
+@tab:metric_noise illustrates these three regimes: Misses the Mark includes a correction term and never falls behind random sampling, SparseEval relies on uncorrected proxy predictions and degrades severely, and Metric Variance uses the metric only for selection and improves as noise washes out its selection bias.
 
 #figure(
   table(
-    columns: (auto, 1fr, 1fr, 1fr, 1fr, 1fr),
-    align: (left,) + (center,) * 5,
+    columns: (auto, 1fr, 1fr, 1fr, 1fr),
+    align: (left,) + (center,) * 4,
     toprule(),
     strong[Method], strong[$sigma$ = 0.05], strong[0.5], strong[1], strong[2],
-    [],
     midrule(),
-    [$r$ (metric, human)], ..("base", "Metric noise 0.5", "Metric noise 1.0", "Metric noise 2.0").map(sc => round(data_metric_r.at(sc).r)), [],
+    [$r$ (metric, human)], ..("base", "Metric noise 0.5", "Metric noise 1.0", "Metric noise 2.0").map(sc => round(data_metric_r.at(sc).r)),
     ..(
       ("Random (uniform)", [Random sampling]),
       ("Misses the Mark (AIPW)", [Misses the Mark]),
@@ -499,12 +487,11 @@ Metric Variance uses the metric only to select items and becomes more accurate w
     ).map(m => (
       m.at(1),
       ..("base", "Metric noise 0.5", "Metric noise 1.0", "Metric noise 2.0").map(sc => round(data_results.at(m.at(0)).at(sc).mae_model, digits: 3)),
-      [],
     )).flatten(),
     bottomrule(),
   ),
   placement: top,
-  caption: [model MAE #sym.arrow.b with increasing metric noise $sigma$ for a method with a correction term (Misses the Mark), one without (SparseEval), and one that uses the metric only for selection (Metric Variance). The first row is the item-level Pearson correlation between metric and human scores.],
+  caption: [Model MAE #sym.arrow.b with increasing metric noise $sigma$ for a method with residual correction (Misses the Mark), one without (SparseEval), and one that uses the metric only for selection (Metric Variance). The first row shows the item-level Pearson correlation between metric and human scores.],
 )
 <tab:metric_noise>
 ]
@@ -516,35 +503,30 @@ Metric Variance uses the metric only to select items and becomes more accurate w
   image("assets/02-dist_annot_inconsistency.svg")+v(-12pt)+
   image("assets/02-dist_annot_replacement.svg"),
   placement: top,
-  caption: [Item MAE #sym.arrow.b with increasingly strict, inconsistent, and replaced annotators (left to right); _none_ is the base scenario.],
+  caption: [Item MAE #sym.arrow.b with increasingly strict, inconsistent, and replaced annotators (top to bottom); _none_ is the base scenario.],
 )
 <fig:annot_drift>
 
 Many efficient evaluation methods assume that annotators behave the same throughout an annotation session, but work shows annotator behavior can change over time @kiritchenko-mohammad-2017-best @abercrombie-etal-2023-temporal.#footnote[For example, due to priming effects @vriezen1995priming]
 We simulate three such cases: annotators becoming stricter, less consistent, or replaced over time.
 
-As @fig:annot_drift shows, stricter annotators worsens model MAE across all methods.
-// of random sampling increases from 0.018 to 0.164, and the median across methods is 0.168.
-Only two methods stay at low error: CollabEval, which relies on the automated metric that in our simulation is computed from the undrifted scores, and Scaling Law IRT Recovery.
-Five arena-style and bandit methods (Adaptive-Arena and its A-optimality variant, Arena-Lite, UCB, and Just Enough Data) follow closely.
-They are not robust to drift, though: they take items in dataset order, which in our simulation is also the annotation order, so they only see the early items annotated before annotators became much stricter.
-Less consistent annotators instead degrade the ranking: $tau$ drops by 0.148 on average,, while replacing annotators has barely any effect.
-#changed[This is a property of our scenario rather than robustness of the methods: each item is annotated by a single annotator for all models, so the annotator's bias shifts all models equally and does not change their order, and averaged over many items the biases cancel out.
-The replacement rate only changes which annotator is drawn, not the distribution of biases, so all replacement levels are statistically almost identical.]
+As @fig:annot_drift shows, stricter annotators worsen model MAE across nearly all methods (@tab:res_bench_mae).
+The main exceptions are methods that predict scores directly from the automated metric (such as SparseEval and mRMR), which in our simulation is computed from undrifted scores, and sequential arena or bandit methods (such as Adaptive-Arena, Arena-Lite, and UCB).
+These sequential methods are not genuinely robust to drift, though: they iterate through items in dataset order, which in our simulation coincides with annotation order, so at partial budgets they mostly observe early items before annotators become much stricter.
+Less consistent annotators instead degrade model ranking across methods, while replacing annotators has barely any effect.
+#changed[This insensitivity to replacement comes from the scenario structure rather than method robustness: each item is annotated by one annotator across all models, so constant annotator bias shifts all models equally without altering their order, and averages out across items.]
 
 No method corrects for annotator drift, which is expected, as none models the annotation process; the methods that are least affected either benefit from a metric that does not drift or only see items annotated before the drift sets in.
 Drift thus has to be handled when collecting annotations, for example by randomizing the order of items and models, rather than by the choice of efficient evaluation method.
 
 #changed[
-Drift is a time effect.
-If item $x$ is annotated at time $t_x in [0, 1]$, the observed score is
+Because drift grows with annotation time $t_x in [0, 1]$, observed scores follow
 $
-tilde(v)_(m,x) &= "clip"(v_(m,x) + b_(a_x)- delta_"strict" t_x \
-&#h(15pt)+ cal(N)(0, (tau + delta_"incons" t_x)^2), 0, 1),
+tilde(v)_(m,x) &= "clip"(v_(m,x) + b_(a_x) - delta_"strict" t_x \
+&#h(15pt)+ cal(N)(0, (tau + delta_"incons" t_x)^2), 0, 1).
 $
-so averaging the observed scores of items with average annotation time $overline(t)$ biases the benchmark score by about $-delta_"strict" overline(t)$, and adds noise that grows with $overline(t)$.
-Methods that take items in dataset order mostly see early items with a small $overline(t)$, which explains why they look robust.
-To test this, we rerun them with shuffled items (@tab:abl_order): their advantage disappears and they match random sampling.
+Averaging items with mean annotation time $overline(t)$ therefore biases score estimates downward by roughly $delta_"strict" overline(t)$ and inflates variance with $overline(t)$.
+Rerunning dataset-ordered sequential methods on shuffled items removes their apparent advantage and brings them in line with random sampling (@tab:abl_order).
 
 #figure(
   table(
@@ -552,7 +534,7 @@ To test this, we rerun them with shuffled items (@tab:abl_order): their advantag
     align: (left,) + (center,) * 4,
     toprule(),
     table.cell(rowspan: 2, align: horizon, strong[Method]),
-    table.cell(colspan: 2, strong[Strict: bench. MAE #sym.arrow.b]),
+    table.cell(colspan: 2, strong[Strict: Model MAE #sym.arrow.b]),
     table.cell(colspan: 2, strong[Incons.: $tau$ #sym.arrow.t]),
     strong[Dataset], strong[Shuffled], strong[Dataset], strong[Shuffled],
     midrule(),
@@ -590,7 +572,7 @@ The failure modes above follow from assumptions that can mostly be checked befor
     toprule(),
     strong[Condition (how to check)], strong[Avoid], strong[Prefer],
     midrule(),
-    [Few models, e.g. < 20 (count)],
+    [Few models (count)],
     [Methods fitting item parameters on the evaluated models, e.g. IRT Chatbots, Tailored Benchmarks, ATLAS],
     [Random sampling, or item parameters fitted on a larger external population of models],
 
@@ -635,9 +617,9 @@ Since each failure traces back to an assumption that can be checked before the e
 
 #heading(numbering: none)[Limitations]
 
-EfficientEvalBench relies on synthetic scenarios to evaluate methods, which flaunts some ecological validity.
+EfficientEvalBench relies on synthetic scenarios to evaluate methods, which trades off some ecological validity for experimental control.
 To ground the tested dimensions of our benchmark, we select axes that commonly appear in realistic evaluation constraints: model count, heteroscedasticity, imperfect metrics, and annotator drift.
-We are excited about the possibility for future work to instantiate and analyze these dimensions in more ecologically valid settings (e.g., benchmarks, leaderboards) to establish their importance beyond our work.
+We are excited about the possibility for future work to instantiate and analyze these dimensions in more ecologically valid settings (e.g. benchmarks and leaderboards) to establish their importance beyond our work.
 
 Further, we acknowledge that there are likely other drivers of performance degradation that our work does not test, including diversity, model-item correlations, and saturation.
 We release all of our code to facilitate these efforts#changed[.]

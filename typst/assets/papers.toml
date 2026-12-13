@@ -169,7 +169,7 @@ Method = "Annotates benchmark items with a 16-dimensional cognitive demand embed
 Meta-goal = "Compute efficient evaluation subset selection"
 
 [[papers]]
-Paper = "FAQ: Efficient Evaluation of LLM Performance"
+Paper = "Efficient Evaluation of LLM Performance with Statistical Guarantees"
 Filename = "faq"
 Implemented = true
 Methodname = "FAQ"
@@ -191,7 +191,7 @@ Filename = "llm_selector"
 Implemented = true
 Methodname = "LLM-Selector"
 Link = "https://arxiv.org/abs/2510.09418"
-bibtex = "durmazkeser2026largelanguagemodelselection"
+bibtex = "durmazkeser2025activemodelselection"
 Problem = "model selection"
 Sequential = "yes"
 Meta-evaluation = "identification probability, annotation efficiency"
@@ -233,7 +233,7 @@ Code = "https://github.com/akashkm99/duelnlg"
 Critique = ""
 Source-only = "no"
 Structured-items = "no"
-Method = "Uses dueling bandit algorithms to actively choose system pairs for pairwise comparison, combined with automatic metrics to eliminate sub-optimal systems."
+Method = "Uses dueling bandit algorithms to actively choose model pairs for pairwise comparison, combined with automatic metrics to eliminate suboptimal models."
 Meta-goal = "Efficient NLG system ranking via pairwise comparisons"
 
 [[papers]]
@@ -250,7 +250,7 @@ Code = ""
 Critique = "https://github.com/rvivek3/AnchorPoints"
 Source-only = "no"
 Structured-items = "no"
-Method = "Selects anchor points—small subsets of examples with strongly correlated model confidence—that reliably rank models and estimate per-class predictions."
+Method = "Selects small subsets of examples with strongly correlated model confidence (anchor points) that reliably rank models and estimate per-class predictions."
 Meta-goal = "Benchmarking models with much fewer examples"
 
 [[papers]]
@@ -405,23 +405,6 @@ Source-only = "yes"
 Structured-items = "no"
 Method = "Applies exploratory Factor Analysis to model performance data to uncover latent skills, enabling prediction of unseen performance from a small diverse task subset."
 Meta-goal = "Uncovering core skills in LLMs"
-
-[[papers]]
-Paper = "Efficient Evaluation of LLM Performance with Statistical Guarantees"
-Filename = "efficient_eval_statistical"
-Implemented = true
-Methodname = "FAQ"
-Link = "https://arxiv.org/pdf/2601.20251"
-bibtex = "wu2026efficientevaluationllmperformance"
-Problem = "item selection"
-Sequential = "yes"
-Meta-evaluation = "CI width, ESS, coverage"
-Code = "https://github.com/skbwu/efficiently-evaluating-llms"
-Critique = ""
-Source-only = "no"
-Structured-items = "no"
-Method = "Combines a Bayesian factor model with a hybrid variance-reduction and active-learning sampling policy, using Pro-Active Inference for valid frequentist coverage."
-Meta-goal = "Efficient evaluation with statistical guarantees"
 
 [[papers]]
 Paper = "The Scaling Law of Evaluation Failure: Why Simple Averaging Collapses Under Data Sparsity and Item Difficulty Gaps, and How Item Response Theory Recovers Ground Truth Across Domains"

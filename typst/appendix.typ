@@ -154,7 +154,7 @@ Each scenario is generated with 5 data seeds, each method is run with budgets of
     [Metric by group], [Items split at random into two halves with metric noise 0.02 and 0.40; the half is exposed as the item's domain.],
     [Annot. strict 1, 2, 3], [Annotators get stricter over time, $delta_"strict"$ = 0.25, 0.5, 1.],
     [Annot. incons. 1, 2, 3], [Annotators get less consistent over time, $delta_"incons"$ = 0.5, 1, 2.],
-    [Annot. repl. 1, 2, 3], [Pool of 5 annotators with bias $b tilde cal(N)(0, 0.15^2)$ and noise $tau tilde U(0.02, 0.2)$; each item replaces a random annotator with probability 0.05, 0.1, 0.2.],
+    [Annot. repl. 1, 2, 3], [Pool of 5 initially calibrated annotators; at each item an annotator is replaced with probability 0.005, 0.02, 0.10 by an uncalibrated annotator with bias $b tilde cal(N)(0, 0.25^2)$ and noise $tau tilde U(0.10, 0.40)$, drawn per model-item pair.],
     [Binary, Likert], [Scores rounded to $\{0, 1\}$ or $\{0, 0.25, 0.5, 0.75, 1\}$.],
     bottomrule(),
   ),
@@ -186,7 +186,7 @@ Model abilities are drawn as $theta_m tilde "clip"(cal(N)(0.7, 0.25^2), 0, 1)$ a
 The noise has standard deviation equal to the average ability, multiplied by the heteroscedasticity factors, which are normalized to an average of 1 so that heteroscedasticity changes how the noise is distributed but not its average level.
 Scores and metric scores are clipped to $[0, 1]$.
 Item embeddings are a fixed random projection of the vector of clean scores of all models plus small Gaussian noise.
-In the annotator scenarios, items are annotated in dataset order, each by one annotator for all models; methods only see the observed scores, while meta-evaluation uses the clean scores.
+In the annotator scenarios, items are annotated in dataset order by a pool of 5 annotators, while item presentation order is randomized during evaluation; methods only see the observed scores, whereas meta-evaluation uses the clean scores.
 ]
 
 #{

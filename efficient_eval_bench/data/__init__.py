@@ -10,7 +10,8 @@ class AnnotatorDrift:
     """Simulates human annotation that changes over (annotation) time.
 
     Items are annotated in dataset order, so item index i corresponds to time t = i / (items - 1) in [0, 1].
-    Each item is annotated (for all models) by one annotator drawn from the current pool.
+    Each (model, item) evaluation is scored by an annotator drawn from the current pool.
+    Initial annotators start calibrated (zero bias, noise 0.05); when `replacement_rate > 0`, replacements draw fresh uncalibrated annotators with `bias_scale` and `noise_range`.
     The observed score is clip(true + annotator_bias - strictness_drift * t + N(0, noise_sd(t)), 0, 1),
     where noise_sd(t) = annotator_noise + inconsistency_drift * t.
 
@@ -94,11 +95,14 @@ def load_data_synth(
     if annotator_drift is not None:
         n_annotators_total = [0]
 
-        def _new_annotator():
+        def _new_annotator(calibrated: bool = False):
             n_annotators_total[0] += 1
+            if calibrated:
+                return (0.0, 0.05, n_annotators_total[0] - 1)
             return (random_annot.normal(0, annotator_drift.bias_scale), random_annot.uniform(*annotator_drift.noise_range), n_annotators_total[0] - 1)
 
-        annotators = [_new_annotator() for _ in range(annotator_drift.n_annotators)]
+        start_calibrated = annotator_drift.replacement_rate > 0
+        annotators = [_new_annotator(calibrated=start_calibrated) for _ in range(annotator_drift.n_annotators)]
 
     data_out: Data = []
     for item_i, item_latent in enumerate(items_latent):
@@ -112,13 +116,11 @@ def load_data_synth(
 
             t = item_i / max(1, items - 1)
             if random_annot.rand() < annotator_drift.replacement_rate:
-                annotators[random_annot.randint(len(annotators))] = _new_annotator()
-            annot_bias, annot_noise, annot_id = annotators[random_annot.randint(len(annotators))]
-            annot_shift = annot_bias - annotator_drift.strictness_drift * t
-            annot_noise = annot_noise + annotator_drift.inconsistency_drift * t
+                annotators[random_annot.randint(len(annotators))] = _new_annotator(calibrated=False)
 
         cur_metric_noise = metric_group_noise[items_group[item_i]] if items_group is not None else metric_noise # type: ignore
 
+        first_annot_id = 0
         for model_i, model_latent in enumerate(models_latent):
             error = random.normal(loc=0, scale=model_latent_mean * models_noise_mult[model_i] * items_noise_mult[item_i])
             score_raw = np.clip(model_latent + item_latent + error, 0, 1)
@@ -128,8 +130,13 @@ def load_data_synth(
             scores_metric_dict[model_name] = {"metric": float(np.clip(score + random.normal(loc=0, scale=cur_metric_noise), 0, 1))}
 
             if annotator_drift is not None:
+                annot_bias, annot_base_noise, annot_id = annotators[random_annot.randint(len(annotators))]
+                if model_i == 0:
+                    first_annot_id = annot_id
+                annot_shift = annot_bias - annotator_drift.strictness_drift * t  # type: ignore
+                annot_noise = annot_base_noise + annotator_drift.inconsistency_drift * t  # type: ignore
                 # annotators perceive the continuous quality, then report on the same scale (bins)
-                score_obs = _bin(np.clip(score_raw + annot_shift + random_annot.normal(0, annot_noise), 0, 1)) # type: ignore
+                score_obs = _bin(np.clip(score_raw + annot_shift + random_annot.normal(0, annot_noise), 0, 1))
                 scores_dict[model_name] = float(score_obs)
             else:
                 scores_dict[model_name] = float(score)
@@ -148,7 +155,7 @@ def load_data_synth(
         }
         if annotator_drift is not None:
             item_out["scores_true"] = scores_true_dict
-            item_out["annotator"] = annot_id  # type: ignore
+            item_out["annotator"] = first_annot_id  # type: ignore
         data_out.append(item_out)  # type: ignore
     return data_out
 
@@ -237,13 +244,13 @@ load_data_annot_inconsistency3: Callable[..., Data] = functools.partial(
     load_data_synth, annotator_drift=AnnotatorDrift(inconsistency_drift=2.0)
 )
 load_data_annot_replacement1: Callable[..., Data] = functools.partial(
-    load_data_synth, annotator_drift=AnnotatorDrift(bias_scale=0.15, noise_range=(0.02, 0.20), replacement_rate=0.05)
+    load_data_synth, annotator_drift=AnnotatorDrift(bias_scale=0.25, noise_range=(0.10, 0.40), replacement_rate=0.005)
 )
 load_data_annot_replacement2: Callable[..., Data] = functools.partial(
-    load_data_synth, annotator_drift=AnnotatorDrift(bias_scale=0.15, noise_range=(0.02, 0.20), replacement_rate=0.10)
+    load_data_synth, annotator_drift=AnnotatorDrift(bias_scale=0.25, noise_range=(0.10, 0.40), replacement_rate=0.02)
 )
 load_data_annot_replacement3: Callable[..., Data] = functools.partial(
-    load_data_synth, annotator_drift=AnnotatorDrift(bias_scale=0.15, noise_range=(0.02, 0.20), replacement_rate=0.20)
+    load_data_synth, annotator_drift=AnnotatorDrift(bias_scale=0.25, noise_range=(0.10, 0.40), replacement_rate=0.10)
 )
 
 

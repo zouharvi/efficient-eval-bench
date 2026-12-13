@@ -11,7 +11,7 @@ import tqdm
 
 import efficient_eval_bench.methods
 import efficient_eval_bench.utils
-from efficient_eval_bench.data import get_data_dict_all, shuffle_items
+from efficient_eval_bench.data import _DATA, shuffle_items
 
 args = argparse.ArgumentParser()
 args.add_argument("--no-reuse", action="store_true", help="Don't reuse results from computed/01-results_all.toml even if it exists")
@@ -29,28 +29,26 @@ if os.path.exists("computed/01-results_all.toml") and not args.no_reuse:
 else:
     results_out = {}
 
-# instantiate and load data
-DATA_BY_SEED = [get_data_dict_all(seed=s) for s in range(args.data_seeds)]
 BUDGETS_FRAC = np.linspace(0.1, 1.0, 10)
 
-# prepare the parallelization queue
+# prepare the parallelization queue lazily (do not materialize or pickle all datasets up front)
 parallelization_queue = []
-for method_name, method_fn in efficient_eval_bench.methods.METHODS_BUDGETS.items():
+for method_name in efficient_eval_bench.methods.METHODS_BUDGETS:
     results_out[method_name] = results_out.get(method_name, {})
-    for DATA in DATA_BY_SEED:
-        for data_name, data in DATA.items():
-            # skip if already computed
-            if not args.no_reuse and data_name in results_out[method_name]:
-                continue
-
-            budgets = [int(b * len(data) * len(data[0]["scores"])) for b in BUDGETS_FRAC]
-            parallelization_queue.append((method_name, method_fn, data_name, data, budgets))
+    for data_name in _DATA:
+        if not args.no_reuse and data_name in results_out[method_name]:
+            continue
+        for data_seed in range(args.data_seeds):
+            parallelization_queue.append((method_name, data_name, data_seed))
 
 
 
 # do the computation
 def _my_compute_method_with_data(x):
-    method_name, method_fn, data_name, data, budgets = x
+    method_name, data_name, data_seed = x
+    method_fn = efficient_eval_bench.methods.METHODS_BUDGETS[method_name]
+    data = _DATA[data_name](seed=data_seed)
+    budgets = [int(b * len(data) * len(data[0]["scores"])) for b in BUDGETS_FRAC]
 
     if isinstance(method_fn, functools.partial):
         n_seeds = method_fn.keywords.get("seeds") or 1
@@ -61,7 +59,7 @@ def _my_compute_method_with_data(x):
     t0 = time.perf_counter()
     all_seed_results = []
     for s in range(n_seeds):
-        data_cur = shuffle_items(data, seed=s) if n_seeds > 1 else data
+        data_cur = shuffle_items(data, seed=data_seed * 1000 + s)
         # meta-evaluate against the ground truth, which differs from the observed scores e.g. under annotator drift
         model_scores_all = {model: [item.get("scores_true", item["scores"])[model] for item in data_cur] for model in data_cur[0]["scores"]}
         model_scores_subset_at_budgets = method_fn(data_cur, budgets, seed=s)
@@ -85,7 +83,7 @@ def _my_compute_method_with_data(x):
 
     return (method_name, results_local, data_name, runtime_avg)
 
-with multiprocessing.Pool(args.workers) as pool:
+with multiprocessing.Pool(args.workers, maxtasksperchild=20) as pool:
     results = list(
         tqdm.tqdm(
             pool.imap_unordered(_my_compute_method_with_data, parallelization_queue),

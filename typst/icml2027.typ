@@ -105,7 +105,7 @@
 
   let has-equal-contrib = authors.any(it => it.at("equal", default: false))
   if has-equal-contrib {
-    info.push(super[\*] + [Equal contribution])
+    info.push(super[\*] + h(0.05em) + [Equal contribution])
   }
 
   let ordered-affls = authors.map(it => it.affl).flatten().dedup()
@@ -120,7 +120,7 @@
     }
 
     assert(type(affl) == array and affl.len() > 0, message: "invalid affiliation: " + it)
-    super(str(ix)) + affl.join(", ")
+    super(str(ix)) + h(0.05em) + affl.join(", ")
   })
   if affilations != () {
     info.push(affilations.join([ ]) + [.])
@@ -183,27 +183,6 @@
     date: date,
   )
 
-  let contrib-info = make-affilations-and-notice(authors, affls)
-  let make-contribs() = {
-    set text(size: font.small)
-    set par(leading: 0.5em, justify: true)
-    line(length: 0.8in, stroke: (thickness: 0.05em))
-    block(spacing: 0.45em, width: 100%, {
-      h(1.2em)
-      if contrib-info != () {
-        contrib-info.join([ ])
-        parbreak()
-      }
-      if accepted == none {
-        []
-      } else if accepted {
-        public-notice
-      } else {
-        anonymous-notice
-      }
-    })
-  }
-
   let ordered-affls = authors.map(it => it.affl).flatten().dedup()
   let affl2idx = ordered-affls.enumerate(start: 1).fold((:), (acc, it) => {
     let (ix, affl) = it
@@ -211,6 +190,31 @@
     acc
   })
   let make-authors() = authors.map(it => make-author(it, affl2idx))
+
+  let contrib-info = make-affilations-and-notice(authors, affls)
+  let notice = if accepted == none {
+    none
+  } else if accepted {
+    public-notice
+  } else {
+    anonymous-notice
+  }
+  let make-contribs() = {
+    if contrib-info != () or notice != none {
+      footnote(numbering: _ => [])[
+        #if contrib-info != () {
+          contrib-info.join([ ])
+        }
+        #if contrib-info != () and notice != none {
+          parbreak()
+        }
+        #if notice != none {
+          notice
+        }
+      ]
+    }
+    counter(footnote).update(ordered-affls.len())
+  }
 
   set page(
     paper: "us-letter",
@@ -245,6 +249,12 @@
   set columns(gutter: 0.25in)
   set par(justify: true, leading: 0.54em)
   set text(font: body-font, size: font.normal)
+  set footnote.entry(
+    separator: line(length: 0.8in, stroke: (thickness: 0.05em)),
+    indent: 1em,
+  )
+  show footnote.entry: set text(size: font.small, weight: "regular")
+  show footnote.entry: set par(leading: 0.5em, justify: true, spacing: 0.55em)
 
   set heading(numbering: "1.")
   show heading: it => {
@@ -354,14 +364,12 @@
   {
     set text(size: font.normal)
     set par(spacing: 11pt)
-    align(center, text(size: 11pt, [*Abstract*]))
-    pad(left: 2em, right: 2em, abstract)
-    v(0.12in)
-
-    place(bottom, float: true, clearance: 0.5em, {
-      set block(spacing: 0pt)
+    align(center, {
+      text(size: 11pt, weight: "bold")[Abstract]
       make-contribs()
     })
+    pad(left: 2em, right: 2em, abstract)
+    v(0.12in)
 
     set text(size: font.normal)
     body

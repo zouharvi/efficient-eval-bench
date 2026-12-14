@@ -36,11 +36,11 @@
 
 
 #let affls = (
-  todo: ("TODO",),
+  todo: ("TODO affl",),
 )
 #let authors = (
   (
-    name: "TODO",
+    name: "TODO name",
     affl: ("todo",),
     email: "vzouhar@ethz.ch",
   ),

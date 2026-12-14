@@ -306,7 +306,60 @@ Extending this idea, we release a large dataset with synthetic evaluation runs, 
 It consists of #data_results.at("Metric Variance").len() "scenarios" designed to stress-test common assumptions of efficient evaluation methods, such as noisy annotations, low model count, or reliable proxy metrics.
 See @sec:scenarios_all for full descriptions of all EfficientEvalBench scenarios.
 
-#TODO[Nishant -> I think we should add the math here on how the sample works. Even if it's not how it's implemented, we can make it way simpler]
+// #TODO[Nishant -> I think we should add the math here on how the sample works. Even if it's not how it's implemented, we can make it way simpler]
+
+#changed[
+\@Nishant: moved the equation up here. I agree that it should be dissected.
+
+@fig:synth_data_gen shows the generative process.
+Model abilities are drawn as $theta_m tilde "clip"(cal(N)(0.7, 0.25^2), 0, 1)$ and item easiness as $d_x tilde cal(N)(0, 1)$.
+The noise has standard deviation equal to the average ability, multiplied by the heteroscedasticity factors, which are normalized to an average of 1 so that heteroscedasticity changes how the noise is distributed but not its average level.
+Scores and metric scores are clipped to $[0, 1]$.
+Item embeddings are a fixed random projection of the vector of clean scores of all models plus small Gaussian noise.
+In the annotator scenarios, items are annotated in dataset order by a pool of 5 annotators, while item presentation order is randomized during evaluation; methods only see the observed scores, whereas meta-evaluation uses the clean scores.
+]
+
+#{
+  let cmodel = rgb("#1b5e20")
+  let citem = rgb("#0d47a1")
+  let cmetric = rgb("#e65100")
+  let cannot = rgb("#b71c1c")
+  let clr(c, body) = text(fill: c, body)
+  let lbl(s) = text(size: 8pt, s)
+
+  set math.equation(numbering: none)
+  [
+    #figure(
+      kind: math.equation,
+      scope: "parent",
+      placement: top,
+      caption: [
+        Generative process for synthetic _EfficientEvalBench_ scores of model $m$ on item $x$ at annotation time $t_x in [0, 1]$, where $z_m$ is standardized model ability.
+        Setting $gamma_"model" = gamma_"item" = 0$ recovers homoscedastic noise, and setting the annotator terms to $0$ yields the clean score $v_(m,x)^*$.
+      ],
+      block(width: 100%, inset: (y: 8pt))[
+        #set text(size: 10.5pt)
+        $
+          tilde(v)_(m,x)
+          &= clr(cmodel, overbrace(theta_m, lbl("model ability")))
+          + clr(citem, underbrace(d_x, lbl("item easiness")))
+          + cal(N)(
+            0,
+            clr(cmodel, overbrace(e^(gamma_"model" z_m), lbl("model hetero.")))
+            dot clr(citem, underbrace(e^(-gamma_"item" d_x), lbl("item hetero.")))
+          )
+          + clr(cannot, overbrace(b_(a_x) - delta_"strict" t_x, lbl("annotator bias & strictness")))
+          + clr(cannot, underbrace(cal(N)(0, (tau + delta_"incons" t_x)^2), lbl("annotator inconsistency")))
+          \
+          #v(6pt)
+          hat(v)_(m,x)^"metric"
+          &= v_(m,x)^*
+          + clr(cmetric, overbrace(cal(N)(0, sigma_"metric"^2), lbl("automated metric noise")))
+        $
+      ],
+    ) <fig:synth_data_gen>
+  ]
+}
 
 @fig:dist_global summarizes all methods, each averaged over the _EfficientEvalBench_ scenarios.
 Most methods improve over uniform random sampling on model ranking and item-level score prediction, especially when weighting the top of the leaderboard.
@@ -779,7 +832,7 @@ Below we summarize each implemented method together with its family, what its po
     .sorted(key: x => (family_order.position(f => f == x.Family), lower(x.Methodname)))
     .map(x => {
       let meta = (
-        [family: x.Family],
+        [family: #x.Family],
         [selects: #x.Problem.replace(" selection", "")],
         [sequential: #x.Sequential],
         [source-only: #x.Source-only],
@@ -792,59 +845,6 @@ Below we summarize each implemented method together with its family, what its po
       ]
     })
 )
-
-
-= Data Generation
-
-#changed[
-#TODO[I think we talked about moving this up to the main paper]
-@fig:synth_data_gen shows the generative process.
-Model abilities are drawn as $theta_m tilde "clip"(cal(N)(0.7, 0.25^2), 0, 1)$ and item easiness as $d_x tilde cal(N)(0, 1)$.
-The noise has standard deviation equal to the average ability, multiplied by the heteroscedasticity factors, which are normalized to an average of 1 so that heteroscedasticity changes how the noise is distributed but not its average level.
-Scores and metric scores are clipped to $[0, 1]$.
-Item embeddings are a fixed random projection of the vector of clean scores of all models plus small Gaussian noise.
-In the annotator scenarios, items are annotated in dataset order by a pool of 5 annotators, while item presentation order is randomized during evaluation; methods only see the observed scores, whereas meta-evaluation uses the clean scores.
-]
-
-#{
-  let cmodel = rgb("#1b5e20")
-  let citem = rgb("#0d47a1")
-  let cmetric = rgb("#e65100")
-  let cannot = rgb("#b71c1c")
-  let clr(c, body) = text(fill: c, body)
-  let lbl(s) = text(size: 8pt, s)
-
-  set math.equation(numbering: none)
-  [
-    #figure(
-      placement: auto,
-      caption: [
-        Generative process for synthetic _EfficientEvalBench_ scores of model $m$ on item $x$ at annotation time $t_x in [0, 1]$, where $z_m$ is standardized model ability.
-        Setting $gamma_"model" = gamma_"item" = 0$ recovers homoscedastic noise, and setting the annotator terms to $0$ yields the clean score $v_(m,x)^*$.
-      ],
-      block(width: 100%, inset: (y: 8pt))[
-        #set text(size: 10.5pt)
-        $
-          tilde(v)_(m,x)
-          &= clr(cmodel, overbrace(theta_m, lbl("model ability")))
-          + clr(citem, underbrace(d_x, lbl("item easiness")))
-          + cal(N)(
-            0,
-            clr(cmodel, overbrace(e^(gamma_"model" z_m), lbl("model hetero.")))
-            dot clr(citem, underbrace(e^(-gamma_"item" d_x), lbl("item hetero.")))
-          )
-          + clr(cannot, overbrace(b_(a_x) - delta_"strict" t_x, lbl("annotator bias & strictness")))
-          + clr(cannot, underbrace(cal(N)(0, (tau + delta_"incons" t_x)^2), lbl("annotator inconsistency")))
-          \
-          #v(6pt)
-          hat(v)_(m,x)^"metric"
-          &= v_(m,x)^*
-          + clr(cmetric, overbrace(cal(N)(0, sigma_"metric"^2), lbl("automated metric noise")))
-        $
-      ],
-    ) <fig:synth_data_gen>
-  ]
-}
 
 
 = Replication Validity

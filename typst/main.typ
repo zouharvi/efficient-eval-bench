@@ -101,7 +101,7 @@ Through controlled synthetic scenarios that simulate real-world evaluation const
 Our findings (@fig:dist_global) indicate that while the computational overhead of these methods is modest, very few surpass random sampling across all tested efficiency objectives.
 Worse, our setup reveals that these methods overlook important real-world evaluation scenarios that challenge their underlying modeling assumptions: evaluating only a handful of models, facing uneven item or model noise (heteroscedasticity), relying on noisy automated metrics, or annotator drift.
 Luckily, the failure modes are predictable, which informs our recommendations:
-#block(inset: 4pt, fill: rgb("#def").darken(5%), width: 100%)[
+#block(inset: 4pt, fill: green.lighten(80%), width: 100%)[
 *Recommendation for developers of efficient evaluation methods:*
 (1) Complement real leaderboards with controlled synthetic stress tests (EfficientEvalBench) that isolate common points of failure.
 (2) Report multiple meta-evaluation objectives.

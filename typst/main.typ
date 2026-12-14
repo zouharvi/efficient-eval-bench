@@ -1,4 +1,4 @@
-#import "lucky-icml/icml.typ": icml2027
+#import "icml2027.typ": icml2027
 #import "@preview/booktabs:0.0.4": *
 #show: booktabs-default-table-style
 #import "macros.typ": *

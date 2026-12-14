@@ -51,19 +51,23 @@
 }
 
 #let make_figure(caption_above: false, it) = {
-  place(center + top, float: true, scope: it.scope,
-    block(breakable: false, width: 100%, {
-      if caption_above {
-        it.caption
-      }
-      v(0.1in, weak: true)
-      it.body
-      v(0.1in, weak: true)
-      if not caption_above {
-        it.caption
-      }
-    })
-  )
+  let inner = block(breakable: false, width: 100%, align(center, {
+    if caption_above {
+      it.caption
+    }
+    v(0.1in, weak: true)
+    it.body
+    v(0.1in, weak: true)
+    if not caption_above {
+      it.caption
+    }
+  }))
+  if it.placement == none {
+    inner
+  } else {
+    let pos = if it.placement == auto { auto } else { center + it.placement }
+    place(pos, float: true, scope: it.scope, inner)
+  }
 }
 
 #let anonymous-author = (
@@ -274,6 +278,8 @@
     }
   }
 
+  set figure(placement: top)
+  show figure.where(kind: ""): set figure(placement: none)
   set figure.caption(separator: [.])
   show figure: set block(breakable: false)
   show figure.caption.where(kind: table): it => make_figure_caption(it)

@@ -137,7 +137,7 @@
 
 The base scenario has 16 models, 500 items, continuous scores in $[0, 1]$, homoscedastic noise, an automated metric with noise $sigma$ = 0.05, and no annotator effects.
 Each other scenario changes one factor of the base scenario (@tab:scenarios); the _16 models_ scenario is identical to the base scenario.
-Each scenario is generated with 5 data seeds, each method is run with budgets of 10%, 20%, ..., 100% of all model-item pairs, and reported numbers average over budgets and data seeds.
+Each scenario is generated with 5 data seeds, each method is run with budgets of 10%, 20%, ..., 100% of all item+model pairs, and reported numbers average over budgets and data seeds.
 
 #box[#figure(
   table(
@@ -153,7 +153,7 @@ Each scenario is generated with 5 data seeds, each method is run with budgets of
     [Metric by group], [Items split at random into two halves with metric noise 0.02 and 0.40; the half is exposed as the item's domain.],
     [Annot. strict 1, 2, 3], [Annotators get stricter over time, $delta_"strict"$ = 0.25, 0.5, 1.],
     [Annot. incons. 1, 2, 3], [Annotators get less consistent over time, $delta_"incons"$ = 0.5, 1, 2.],
-    [Annot. repl. 1, 2, 3], [Pool of 5 initially calibrated annotators; at each item an annotator is replaced with probability 0.005, 0.02, 0.10 by an uncalibrated annotator with bias $b tilde cal(N)(0, 0.25^2)$ and noise $tau tilde U(0.10, 0.40)$, drawn per model-item pair.],
+    [Annot. repl. 1, 2, 3], [Pool of 5 initially calibrated annotators; at each item an annotator is replaced with probability 0.005, 0.02, 0.10 by an uncalibrated annotator with bias $b tilde cal(N)(0, 0.25^2)$ and noise $tau tilde U(0.10, 0.40)$, drawn per item+model pair.],
     [Binary, Likert], [Scores rounded to $\{0, 1\}$ or $\{0, 0.25, 0.5, 0.75, 1\}$.],
     bottomrule(),
   ),

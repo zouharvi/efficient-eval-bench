@@ -10,7 +10,7 @@ methods = [ "SparseEval", "mRMR", "100 Instances", "Tailored Benchmarks", "Optim
 count = 6
 methods = [ "Metric Variance", "Metric Average (difficulty)", "Metric Consistency", "SMART Filtering", "DiffUse", "Efficient Benchmarking (Greedy)",]
 
-[families."Reweighted & Debiased"]
+[families."Reweighted Coresets"]
 count = 13
 methods = [ "Scales++", "Tiny Benchmarks (IRT)", "Tiny Benchmarks (clustering)", "Anchor Points", "Bias Bounded (Submodular)", "Neyman Allocation (proxy)", "Neyman Allocation (oracle)", "Neyman Allocation (proportional)", "Active Testing (LURE)", "Select Label Evaluate", "Misses the Mark (AIPW)", "CollabEval", "FAQ",]
 
@@ -105,25 +105,25 @@ corr_wtau = 0.8604932249322493
 mae_model = 0.12206674347112427
 mae_item = 0.21810838400171476
 
-[calibration_41b_family."Reweighted & Debiased".4]
+[calibration_41b_family."Reweighted Coresets".4]
 corr_tau = 0.8897435897435899
 corr_wtau = 0.8971557223264541
 mae_model = 0.02152946614447267
 mae_item = 0.1984529093916769
 
-[calibration_41b_family."Reweighted & Debiased".16]
+[calibration_41b_family."Reweighted Coresets".16]
 corr_tau = 0.9092307692307693
 corr_wtau = 0.9139862414008756
 mae_model = 0.016414938273396858
 mae_item = 0.18521137594177223
 
-[calibration_41b_family."Reweighted & Debiased".64]
+[calibration_41b_family."Reweighted Coresets".64]
 corr_tau = 0.8687179487179488
 corr_wtau = 0.8749643527204504
 mae_model = 0.016033568011796843
 mae_item = 0.18323072876017588
 
-[calibration_41b_family."Reweighted & Debiased".256]
+[calibration_41b_family."Reweighted Coresets".256]
 corr_tau = 0.8528205128205127
 corr_wtau = 0.8631494684177612
 mae_model = 0.017440502177300386
@@ -1653,109 +1653,109 @@ corr_wtau = 0.8726890762195086
 mae_model = 0.10327834330977766
 mae_item = 0.27314192134354637
 
-[family_scenarios."Reweighted & Debiased".base]
+[family_scenarios."Reweighted Coresets".base]
 corr_tau = 0.8807692307692309
 corr_wtau = 0.8838755893675655
 mae_model = 0.017335711912492953
 mae_item = 0.18199492294446798
 
-[family_scenarios."Reweighted & Debiased"."4 models"]
+[family_scenarios."Reweighted Coresets"."4 models"]
 corr_tau = 0.8646153846153848
 corr_wtau = 0.8685743589743586
 mae_model = 0.01921500969056029
 mae_item = 0.19739428586114663
 
-[family_scenarios."Reweighted & Debiased"."16 models"]
+[family_scenarios."Reweighted Coresets"."16 models"]
 corr_tau = 0.8807692307692309
 corr_wtau = 0.8838755893675655
 mae_model = 0.017335711912492953
 mae_item = 0.18199492294446798
 
-[family_scenarios."Reweighted & Debiased"."64 models"]
+[family_scenarios."Reweighted Coresets"."64 models"]
 corr_tau = 0.8811752136752136
 corr_wtau = 0.8977889956827416
 mae_model = 0.017085110610465363
 mae_item = 0.17852225678824102
 
-[family_scenarios."Reweighted & Debiased"."256 models"]
+[family_scenarios."Reweighted Coresets"."256 models"]
 corr_tau = 0.8617931749622927
 corr_wtau = 0.8900755751749141
 mae_model = 0.019216130485763747
 mae_item = 0.17797833392865708
 
-[family_scenarios."Reweighted & Debiased"."Item heteroscedasticity 1"]
+[family_scenarios."Reweighted Coresets"."Item heteroscedasticity 1"]
 corr_tau = 0.8942307692307693
 corr_wtau = 0.8928737541502018
 mae_model = 0.0173346353208119
 mae_item = 0.16473097991492597
 
-[family_scenarios."Reweighted & Debiased"."Item heteroscedasticity 2"]
+[family_scenarios."Reweighted Coresets"."Item heteroscedasticity 2"]
 corr_tau = 0.9267948717948719
 corr_wtau = 0.9239675027627497
 mae_model = 0.01724329139359785
 mae_item = 0.15739883679328887
 
-[family_scenarios."Reweighted & Debiased"."Item heteroscedasticity 3"]
+[family_scenarios."Reweighted Coresets"."Item heteroscedasticity 3"]
 corr_tau = 0.9585897435897436
 corr_wtau = 0.9527304582889019
 mae_model = 0.015439729077327572
 mae_item = 0.1753710483757946
 
-[family_scenarios."Reweighted & Debiased"."Model heteroscedasticity 1"]
+[family_scenarios."Reweighted Coresets"."Model heteroscedasticity 1"]
 corr_tau = 0.867897435897436
 corr_wtau = 0.8579772459060881
 mae_model = 0.016368312840792685
 mae_item = 0.18449064784449914
 
-[family_scenarios."Reweighted & Debiased"."Model heteroscedasticity 2"]
+[family_scenarios."Reweighted Coresets"."Model heteroscedasticity 2"]
 corr_tau = 0.8848461538461537
 corr_wtau = 0.8646887856067635
 mae_model = 0.01531593432605536
 mae_item = 0.18628307308951067
 
-[family_scenarios."Reweighted & Debiased"."Model heteroscedasticity 3"]
+[family_scenarios."Reweighted Coresets"."Model heteroscedasticity 3"]
 corr_tau = 0.915897435897436
 corr_wtau = 0.9058373745463087
 mae_model = 0.015259879457792737
 mae_item = 0.18645192553300102
 
-[family_scenarios."Reweighted & Debiased"."Metric noise 0.5"]
+[family_scenarios."Reweighted Coresets"."Metric noise 0.5"]
 corr_tau = 0.8580769230769231
 corr_wtau = 0.8588302195526875
 mae_model = 0.015598266806094488
 mae_item = 0.1784041927472678
 
-[family_scenarios."Reweighted & Debiased"."Metric noise 1.0"]
+[family_scenarios."Reweighted Coresets"."Metric noise 1.0"]
 corr_tau = 0.8515128205128205
 corr_wtau = 0.856063693817219
 mae_model = 0.016739259120639113
 mae_item = 0.17763532794747883
 
-[family_scenarios."Reweighted & Debiased"."Metric noise 2.0"]
+[family_scenarios."Reweighted Coresets"."Metric noise 2.0"]
 corr_tau = 0.8535384615384616
 corr_wtau = 0.857391324236246
 mae_model = 0.01700107358804098
 mae_item = 0.17766219953453533
 
-[family_scenarios."Reweighted & Debiased"."Metric by group"]
+[family_scenarios."Reweighted Coresets"."Metric by group"]
 corr_tau = 0.8716923076923078
 corr_wtau = 0.8746490796957344
 mae_model = 0.016558539203730877
 mae_item = 0.18022699561553793
 
-[family_scenarios."Reweighted & Debiased"."Annotator strict 2"]
+[family_scenarios."Reweighted Coresets"."Annotator strict 2"]
 corr_tau = 0.8584102564102565
 corr_wtau = 0.8670660616106646
 mae_model = 0.16495677946865703
 mae_item = 0.2867548319044344
 
-[family_scenarios."Reweighted & Debiased"."Annotator inconsistency 2"]
+[family_scenarios."Reweighted Coresets"."Annotator inconsistency 2"]
 corr_tau = 0.6136153846153845
 corr_wtau = 0.7021930730966861
 mae_model = 0.0447039292560435
 mae_item = 0.30697103408242865
 
-[family_scenarios."Reweighted & Debiased"."Annotator replacement 2"]
+[family_scenarios."Reweighted Coresets"."Annotator replacement 2"]
 corr_tau = 0.7802051282051282
 corr_wtau = 0.8065350891787827
 mae_model = 0.044345774557009394

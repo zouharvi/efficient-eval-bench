@@ -46,7 +46,7 @@ METHOD_FAMILIES: dict[str, list[str]] = {
         "DiffUse",
         "Efficient Benchmarking (Greedy)",
     ],
-    "Reweighted & Debiased": [
+    "Reweighted Coresets": [
         "Scales++",
         "Tiny Benchmarks (IRT)",
         "Tiny Benchmarks (clustering)",

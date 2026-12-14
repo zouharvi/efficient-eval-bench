@@ -55,7 +55,7 @@
     We find that most methods outperform random sampling by only a slim margin.
     Worse, they break predictably under realistic evaluation scenarios, such as evaluating only a few models, presence of heteroscedastic noise, noisy automated metrics, or annotator drift.
     By connecting these failure modes to the assumptions of each method, we provide guidelines for when to use efficient evaluation in practice and which method to choose.
-    We release this reproducible envionment as EfficientEvalBench with public leadeboard.
+    We release this reproducible environment as EfficientEvalBench with public leaderboard.
     #if not ANONYMOUS {
       footnote[
         Code: https://github.com/zouharvi/efficient-eval-bench \
@@ -113,7 +113,7 @@ Luckily, the failure modes are predictable, which informs our recommendations:
 // #TODO[outdated: Use uniform random sampling (or a simple bandit such as _UCB_) as a safe default across objectives.
 // For model ranking with a reliable automated metric, use _Metric Consistency_; for score estimation, use matrix completion (_CollabEval_) or linear score prediction (_100 Instances_).
 // ]
-Default to uniform random sampling or debiased coresets (_Misses the Mark_, _Scales++_), which remain safe when evaluating just a few models, heteroscedastic noise, and noisy metrics.
+Default to uniform random sampling or reweighted coresets (_Misses the Mark_, _Scales++_), which remain safe when evaluating just a few models, heteroscedastic noise, and noisy metrics.
 Switch to proxy regression (_mRMR_, _SparseEval_) only with a pilot-validated metric and to adaptive testing (_Cost-Efficient Estimation_) only with a large model pool, while randomizing human annotation order to prevent drift.
 Refer to @tab:susceptibility for choosing the right method.
 ]
@@ -156,7 +156,7 @@ Refer to @tab:susceptibility for choosing the right method.
       table.cell(fill: green.lighten(75%))[Safe],
       table.cell(fill: red.lighten(75%))[Breaks],
 
-      [Reweighted & Debiased],
+      [Reweighted Coresets],
       table.cell(fill: green.lighten(75%))[Safe],
       table.cell(fill: green.lighten(75%))[Safe],
       table.cell(fill: green.lighten(75%))[Safe],
@@ -180,6 +180,7 @@ Refer to @tab:susceptibility for choosing the right method.
 
 
 = Related Work
+<sec:related_work>
 
 // Vilém: the related work is about meta-evaluation
 // Most efficient evaluation methods optimize the evaluation process of models by selecting a subset of items (sometimes called a _coreset_) from the full test set or benchmark @kossen2021activetestingsampleefficientmodel @hofmann2025fluidlanguagemodelbenchmarking.
@@ -205,16 +206,19 @@ Further, our meta-evaluation spans a broad range of methods across adjacent lite
 <fig:efficient_eval_intro>
 
 
-= Problem Statement: Efficient Evaluation
+= Efficient Evaluation
 
-An efficient evaluation method has two parts: (1) a policy $pi$ that picks which model+item pairs to evaluate; and (2) an estimator $delta$ that uses these evaluations to predict per-item model scores (@fig:efficient_eval_intro).
+== Formalization
+<sec:problem>
 
-#block(inset: 4pt, fill: rgb("#efe").darken(10%), width: 100%)[
-Formally, let $cal(X)$ define a set of evaluation items and $m in cal(M)$ for evaluated models, where each model is a function from inputs to outputs $m: cal(X) arrow cal(Y)$
+An efficient evaluation method has two parts: (1) a policy $pi$ that picks which item+model pairs to evaluate; and (2) an estimator $delta$ that uses these evaluations to predict item+model scores (@fig:efficient_eval_intro).
+
+// #block(inset: 4pt, fill: rgb("#efe").darken(10%), width: 100%)[
+Formally, let $cal(X)$ define a set of evaluation items and $m in cal(M)$ for evaluated models, where each model is a function from inputs to outputs $m: cal(X) arrow cal(Y)$.
 An evaluation function $"eval": cal(X) times cal(Y) arrow RR$ scores the quality of the model's output response.
 Both model and evaluation functions can be stochastic due to sampling, annotator noise, or numerical non-determinism.
 
-At each step $i$ we use  our policy $pi$ to select an item $x_i in cal(X)$ and model $m_i in cal(M)$ to evaluate next:
+At each step $i$ we use our policy $pi$ to select an item $x_i in cal(X)$ and model $m_i in cal(M)$ to evaluate next:
 
 $
 x_i, m_i = pi(chevron.l x_i, y_i, m_i, v_i chevron.r_(<i), cal(X), cal(M))
@@ -228,15 +232,15 @@ $
 $
 denote the evaluation dataset picked by $pi$ under $B$.
 An estimator $delta$ uses $D_B^pi$ to predict quantities
-of interest (scores, ranks), whose quality we measure via a objective
+of interest (scores, ranks), whose quality we measure via an objective
 function $"Objective"$.
 Efficient evaluation aims to jointly optimize
-the policy $pi$ and estimator $sigma$ under budget $B$:
+the policy $pi$ and estimator $delta$ under budget $B$:
 $
   pi^star, delta^star =
   limits(arg max)_(pi, delta) #h(4pt) bb(E)["Objective"(delta(D_B^pi))].
 $
-]
+// ]
 
 == Metrics for Objectives
 
@@ -249,7 +253,7 @@ However, such methods are designed to shift evaluation into a specific capabilit
 // To study each use case, we vary the definition of $"Objective"$, described below.
 
 #paragraph[Item-level Score Estimation]:
-Evaluates score estimation error across all model-item pairs using Item MAE:
+Evaluates score estimation error across all item+model pairs using Item MAE:
 $
 limits("MAE")_"item" = 1 / (|cal(M)| |cal(X)|) sum_(m in cal(M)) sum_(x in cal(X)) |hat(v)_(m, x) -v_(m, x)|
 #h(10pt)
@@ -281,36 +285,32 @@ This variant favors methods that preserve the rankings of top-performing models,
 // - Metric and annotation design: We treat $"eval"$ as given questions of which metric to use, inter-annotator agreement, or human vs.\ automatic evaluation quality are orthogonal to the efficiency of the sampling policy $pi$.
 // - Fixed-split benchmark design: Works that curate a single representative subset of $cal(X)$ once, before evaluation, are a degenerate case: the budget $B$ is fixed and $pi$ is non-adaptive. Representative coverage can be expressed as a specific instantiation of $"Objective"$, but the policy is not learned or optimized online.
 
-== A Survey of Efficient Evaluation Methods
+== Categorization of Methods
 
 // across leading venues (ICML, ACL, NeurIPS, ICLR).]
-We run a systematic mapping study to identify #data_results.len() efficient evaluation methods from #data_papers.filter(x => x.Implemented).len() published paper.
+We run a systematic mapping study to identify #data_results.len() efficient evaluation methods from #data_papers.filter(x => x.Implemented).len() published papers.
+We sort methods into five families based on how they instantiate $pi$ and $delta$ from @sec:problem.
+- _IRT & Adaptive Testing_, where $delta$ fits latent parameters for both models and items (e.g. ability, difficulty, and discrimination) to predict unobserved item+model scores, and $pi$ selects item+model pairs with high uncertainty or information gain under $delta$.
+- _Proxy Regression_, where $pi$ selects a small anchor subset of items upfront using automated proxy scores or item features, and $delta$ fits regression weights to predict benchmark scores directly from those anchor and proxy scores.
+- _Heuristic Filtering_, where $pi$ selects a fixed subset of hard, diverse, or high-variance items upfront, and $delta$ estimates each model's score as the unweighted average on that subset.
+- _Reweighted Coresets_, where $pi$ samples items via clustering, stratification, or importance probabilities, and $delta$ corrects for non-uniform selection using cluster weights, inverse inclusion probabilities, or human-minus-proxy residuals.
+- _Bandits & Arenas_, where $pi$ allocates budget sequentially across models or model pairs to focus on top contenders while sampling items at random, and $delta$ estimates model scores or rankings from per-model averages or pairwise win rates without fitting item parameters.
 
-We sort methods into five families based on how their policy $pi$ selects evaluations and how their estimator $delta$ aggregates scores:
-+ _IRT & Adaptive Testing_, where $delta$ is trained with latent parameters for items and models and predict the probability of a model succeeding on a particular item. The $pi$ then selects items e.g. with maximal uncertainty for $delta$.
-#changed[
-+ _Proxy Regression_, which fit regression or calibration weights directly on automated proxy scores
-+ _Heuristic Filtering_, which select hard, diverse, or high-variance items and take an unweighted mean;
-+ _Reweighted & Debiased Coresets_, which correct non-uniform selection via cluster weights, inverse inclusion probabilities, or human-score residuals; and
-+ _Bandits & Arenas_, which allocate evaluation budget sequentially across models or model pairs without fitting an item model.
-]
-
-While some efficient evaluation methods adaptively select model–item pairs via ongoing evaluation results, others select them upfront.
+While some efficient evaluation methods adaptively select item+model pairs via ongoing evaluation results, others select them upfront.
 Both are compatible with our formulation, as $pi$ can ignore new evaluation results for the latter.
+See @sec:methods_description for full descriptions of all methods.
 
 
-See @sec:methods_description for full descriptions of all methods and a description of our survey procedure.
+= Experiments
 
+// Vilém: I think this subsection shouldn't be mixed up with the section above
 == _EfficientEvalBench_: A controlled benchmark for efficient evaluation
-#changed[Most meta-evaluations for efficient evaluation rely on data from existing evaluation runs #citep(<zhang2026benchmark>), but their lack of control makes it difficult to stress-test diverse evaluation scenarios and attribute why specific methods fail. Prior work addresses this by designing synthetic evaluations with controllable difficulty knobs, such as varying context length in Needle-in-a-Haystack tasks #citep(<hsieh2024ruler>).]
-
+#changed[Most meta-evaluations for efficient evaluation rely on data from existing evaluation runs (@sec:related_work), but their lack of control makes it difficult to stress-test diverse evaluation scenarios and attribute why specific methods fail. Similarly in other works this is addressed by synthetic evaluations with controllable difficulty knobs, such as varying context length in Needle-in-a-Haystack tasks #citep(<hsieh2024ruler>).]
 Extending this idea, we release a large dataset with synthetic evaluation runs, which we call EfficientEvalBench.
 It consists of #data_results.at("Metric Variance").len() "scenarios" designed to stress-test common assumptions of efficient evaluation methods, such as noisy annotations, low model count, or reliable proxy metrics.
 See @sec:scenarios_all for full descriptions of all EfficientEvalBench scenarios.
 
 #TODO[Nishant -> I think we should add the math here on how the sample works. Even if it's not how it's implemented, we can make it way simpler]
-
-= Results
 
 @fig:dist_global summarizes all methods, each averaged over the _EfficientEvalBench_ scenarios.
 Most methods improve over uniform random sampling on model ranking and item-level score prediction, especially when weighting the top of the leaderboard.
@@ -323,7 +323,7 @@ Indeed, there is a general tradeoff between methods good for item-level predicti
   ("corr_tau", [Ranking Global], [Ranking\ Global]),
   ("corr_wtau", [Ranking Weighted], [Ranking\ Weighted]),
   ("mae_model", [MAE Model], [MAE \ Model]),
-  ("mae_item", [MAE MAE], [MAE\ Item]),
+  ("mae_item", [MAE Item], [MAE\ Item]),
 )
 #let cell_colored_spearman = x => {
   let s = round(x)
@@ -398,7 +398,7 @@ Non-parametric reweighted coresets and model bandits do not rely on high-varianc
       ..(
         "IRT & Adaptive Testing",
         "Proxy Regression",
-        "Reweighted & Debiased",
+        "Reweighted Coresets",
         "Bandits & Arenas",
         "Heuristic Filtering",
         "Random (uniform)",
@@ -465,7 +465,7 @@ Methods assuming a single shared noise scale across models (IRT/CAT and pairwise
       midrule(),
       ..(
         "Heuristic Filtering",
-        "Reweighted & Debiased",
+        "Reweighted Coresets",
         "IRT & Adaptive Testing",
         "Bandits & Arenas",
         "Proxy Regression",
@@ -484,7 +484,7 @@ Methods assuming a single shared noise scale across models (IRT/CAT and pairwise
     )
   },
   placement: top,
-  caption: [Heteroscedasticity breaks different families depending on the objective. Item heteroscedasticity (_ItemH._) biases unweighted _Heuristic Filtering_ on Model MAE while _Reweighted & Debiased_ coresets remain unbiased. Model heteroscedasticity (_ModelH._) degrades top-weighted ranking for _IRT & Adaptive Testing_ and _Bandits & Arenas_.],
+  caption: [Heteroscedasticity breaks different families depending on the objective. Item heteroscedasticity (_ItemH._) biases unweighted _Heuristic Filtering_ on Model MAE while _Reweighted Coresets_ remain unbiased. Model heteroscedasticity (_ModelH._) degrades top-weighted ranking for _IRT & Adaptive Testing_ and _Bandits & Arenas_.],
 )
 <tab:hetero_families>
 ]
@@ -577,9 +577,9 @@ Practitioners can therefore choose a method by checking their setting against th
 - *Item-level score prediction:* With a large model pool or a historical calibration bank, use calibrated adaptive testing (_Cost-Efficient Estimation_, _Fluid Benchmarking_).
   With only a few models, avoid uncalibrated item-parametric fits (_IRT Chatbots_, _ATLAS_) and use matrix completion (_CollabEval_) or feature-based prediction (_100 Instances_ when a clean proxy is available).
 - *Model-level benchmark score:* When an automated proxy correlates reliably with human scores across subdomains on a small pilot sample, use proxy regression (_SparseEval_, _mRMR_, _Optimal Eval Efficiency_).
-  Otherwise, avoid unweighted filtering and use debiased or reweighted coresets (_Misses the Mark_, _Scales++_) or uniform random sampling.
+  Otherwise, avoid unweighted filtering and use reweighted coresets (_Misses the Mark_, _Scales++_) or uniform random sampling.
 - *Model ranking:* When candidate models have comparable output variance, use proxy-guided selectors (_mRMR_, _Metric Consistency_) or multi-armed bandits (_UCB_) when no proxy is available.
-  When top models have higher score variance, avoid pairwise arenas and single-noise CAT models in favor of weighted coresets (_Anchor Points_, _Scales++_) or uniform random sampling.
+  When top models have higher score variance, avoid pairwise arenas and single-noise CAT models in favor of reweighted coresets (_Anchor Points_, _Scales++_) or uniform random sampling.
 ]
 
 
@@ -631,7 +631,7 @@ which we feel must be specifically highlighted here.
 //       [*Policy $pi$*], [Unweighted\ mean], [Reweighted or\ corrected], [Predicted from\ a fitted model],
 //       [Fixed\ subset],
 //       fam_box([Heuristic\ Filtering], orange, [DiffUse, SMART Filtering, Metric Average]),
-//       grid.cell(rowspan: 2, fam_box([Reweighted &\ Debiased\ Coresets], green, [Scales++, Anchor Points, Misses the Mark, Active Testing])),
+//       grid.cell(rowspan: 2, fam_box([Reweighted\ Coresets], green, [Scales++, Anchor Points, Misses the Mark, Active Testing])),
 //       fam_box([Proxy\ Regression], purple, [100 Instances, SparseEval, mRMR]),
 //       [Sequential],
 //       fam_box([Bandits &\ Arenas], red, [UCB, Arena-Lite, Adaptive-Arena]),

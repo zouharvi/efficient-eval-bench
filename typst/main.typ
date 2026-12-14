@@ -423,11 +423,15 @@ But in practice, NLP benchmarks often assess only a handful of models, muddying 
 With only a few models, item-parametric methods incur substantially higher estimation error than random sampling.
 The gap narrows with more models, while random sampling (which does not model items) stays flat.
 
-#changed[
-An item-parametric estimator predicts unobserved responses via $hat(v)_(m,x) = g(hat(theta)_m, hat(psi)_x)$, where each item parameter vector $hat(psi)_x$ (such as difficulty and discrimination) is fitted across $|cal(M)_"train"|$ models with estimation variance scaling as $cal(O)(1 / (|cal(M)_"train"|))$.
-When $|cal(M)_"train"|$ is tiny, $hat(psi)_x$ mostly reflects noise, corrupting both adaptive item routing and unobserved score predictions.
+This failure comes from an imbalance of benchmarks containing many items, but only a handful of models ($|cal(X)| >> |cal(M)|$).
+With budget $B$, each model is observed $B / (|cal(M)|)$ times on average, whereas each item is observed only $B / (|cal(X)|)$ times (and never more than $|cal(M)|$ times).
+Each model is therefore evaluated on many items even at small budgets.
+This keeps the variance of per-model averages or abilities $hat(theta)_m$ low regardless of how many models are compared.
+By contrast, an item estimator learns latents $hat(psi)_x$ (such as difficulty or discrimination) across at most $|cal(M)|$ models, with variance scaling as $cal(O)(1 / (|cal(M)|))$.
+With few models, each item is observed at most a handful of times, so noisy $hat(psi)_x$ estimates misguide adaptive item routing even when $hat(theta)_m$ is well estimated.
 
-To isolate this mechanism without changing the evaluation task, we hold four target models fixed and vary the size of the historical calibration pool $|cal(M)_"train"|$ available to pre-fit item parameters, clusters, or regressors (@tab:abl_model_count).
+Calibrating the item predictor on more models $cal(M)_"train"$ breaks this bottleneck by raising the observations per item up to $|cal(M)_"train"|$ without extra evaluations on the target models.
+To isolate this effect without changing the evaluation task, we hold four target models fixed and vary the size of the historical calibration pool $|cal(M)_"train"|$ available to pre-fit item parameters, clusters, or regressors (@tab:abl_model_count).
 IRT and adaptive testing methods fail badly when calibrated only on the four evaluated models, but recover on both score estimation and ranking once calibrated on a larger pool of historical models.
 Non-parametric reweighted coresets and model bandits do not rely on high-variance item parameters and remain stable even without historical models.
 
@@ -465,7 +469,6 @@ Non-parametric reweighted coresets and model bandits do not rely on high-varianc
   caption: [Model MAE #sym.arrow.b on four fixed target models as the historical calibration pool $|cal(M)_"train"|$ grows. IRT and adaptive testing methods fail when fitted only on the four target models, but recover once item parameters are pre-calibrated on historical models.],
 )
 <tab:abl_model_count>
-]
 
 
 

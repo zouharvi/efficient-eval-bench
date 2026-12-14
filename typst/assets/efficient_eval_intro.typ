@@ -138,11 +138,11 @@
 }
 
 #{
-  let cw = 18pt
-  let ch = 14.5pt
+  let cw = 19.3pt
+  let ch = 15.5pt
   let cg = 2.2pt
   let rg = 2.2pt
-  let n-cols = 8
+  let n-cols = 9
   let n-rows = 4
 
   let ylabel-w = 10pt
@@ -160,7 +160,7 @@
   let grid-bottom = grid-y0 + grid-h // 82.6pt
   let total-h = 111.5pt
 
-  align(center, box(width: total-w, height: total-h, {
+  align(left, box(width: total-w, height: total-h, {
     set text(size: 8pt, fill: black)
     set par(justify: false, leading: 0.32em)
 
@@ -196,10 +196,10 @@
 
     // Four model rows: m_1 .. m_4 (x_1 evaluated for all 4 models; x_2 for 3 models)
     let rows = (
-      ($m_1$, "antenna", (70, 58, 24, none, none, 54, none, none), none),
-      ($m_2$, "dome", (84, 99, none, none, 88, none, 14, none), none),
-      ($m_3$, "visor", (38, none, 62, none, none, none, none, 32), none),
-      ($m_4$, "twin", (95, 21, none, 42, none, none, none, none), 5),
+      ($m_1$, "antenna", (70, 58, 24, none, none, 54, none, none, none), none),
+      ($m_2$, "dome", (84, 99, none, none, 88, none, 14, none, none), none),
+      ($m_3$, "visor", (38, none, 62, none, none, none, none, 32, none), none),
+      ($m_4$, "twin", (95, 21, none, 42, none, none, none, none, none), 5),
     )
 
     for (r-idx, (m-lbl, r-kind, vals, next-col)) in rows.enumerate() {

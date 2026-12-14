@@ -11,6 +11,10 @@
   script: 7pt,
 )
 
+#let toprule = table.hline(stroke: (thickness: 0.08em))
+#let bottomrule = toprule
+#let midrule = table.hline(stroke: (thickness: 0.05em))
+
 #let itoa(val) = {
   if val > 999 { str(val) }
   else if val > 99 { str(val) }
@@ -47,7 +51,7 @@
 }
 
 #let make_figure(caption_above: false, it) = {
-  place(center + top, float: true,
+  place(center + top, float: true, scope: it.scope,
     block(breakable: false, width: 100%, {
       if caption_above {
         it.caption
@@ -167,6 +171,8 @@
 
   if accepted != none and not accepted {
     authors = ((anonymous-author,), (anonymous-affl: anonymous-affl))
+  } else if authors == () {
+    authors = ((), (:))
   }
   let (authors, affls) = authors
 

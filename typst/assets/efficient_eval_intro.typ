@@ -179,13 +179,12 @@
   rect(
     width: w,
     height: h,
-    radius: 3.6pt,
     fill: bg,
     stroke: st,
     align(center + horizon, text(
       size: 8.8pt,
       weight: if val != none { "medium" } else { "regular" },
-      fill: fg,
+      fill: black,
       if val == none [–] else [#val],
     )),
   )

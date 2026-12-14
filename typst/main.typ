@@ -618,23 +618,21 @@ Drift must instead be mitigated during data collection: randomizing the order of
 = Which Efficient Evaluation Method?
 <sec:which_to_use>
 
-#changed[
 @tab:susceptibility (page 2) summarizes which method families break under each evaluation constraint.
-Every failure traces back to a checkable modeling assumption: cross-model item parameters fail with few models, unweighted informative selection biases scores under item heteroscedasticity, single-noise latent scales misrank noisy top models, uncorrected proxy predictors fail when metrics degrade, and no estimator fixes temporal annotator drift.
+Every failure traces back to a specific assumption:
+learning latern item parameters fails with having too few models, unweighted informative selection biases scores under item heteroscedasticity, uncorrected proxy predictors fail when metrics get noisier, and no estimator fixes temporal annotator drift.
 Practitioners can therefore choose a method by checking their setting against three evaluation objectives before committing their budget:
 
-- *Item-level score prediction:* With a large model pool or a historical calibration bank, use calibrated adaptive testing (_Cost-Efficient Estimation_, _Fluid Benchmarking_).
-  With only a few models, avoid uncalibrated item-parametric fits (_IRT Chatbots_, _ATLAS_) and use matrix completion (_CollabEval_) or feature-based prediction (_100 Instances_ when a clean proxy is available).
-- *Model-level benchmark score:* When an automated proxy correlates reliably with human scores across subdomains on a small pilot sample, use proxy regression (_SparseEval_, _mRMR_, _Optimal Eval Efficiency_).
+- *Item-level score prediction:* With a large model pool or a historical calibration set, use calibrated adaptive testing (_Cost-Efficient Estimation_, _Fluid Benchmarking_).
+  With only a few models, avoid uncalibrated item-parametric fits (_IRT Chatbots_, _ATLAS_) and use matrix completion (_CollabEval_) or feature-based prediction (_100 Instances_ when an accurate proxy metric is available).
+- *Model-level benchmark score:* When a proxy metric correlates reliably with human scores across subdomains on a small pilot sample, use proxy regression (_SparseEval_, _mRMR_, _Optimal Eval Efficiency_).
   Otherwise, avoid unweighted filtering and use reweighted coresets (_Misses the Mark_, _Scales++_) or uniform random sampling.
 - *Model ranking:* When candidate models have comparable output variance, use proxy-guided selectors (_mRMR_, _Metric Consistency_) or multi-armed bandits (_UCB_) when no proxy is available.
   When top models have higher score variance, avoid pairwise arenas and single-noise CAT models in favor of reweighted coresets (_Anchor Points_, _Scales++_) or uniform random sampling.
-]
-
 
 = Conclusion
 
-
+#TODO[Vilém: here we're just reiterating the causes from the section before. ]
 Efficient evaluation methods promise accurate scores and rankings at a fraction of the cost.
 We showed that few of them beat uniform random sampling across objectives, and that their failures are predictable.
 Item-parametric methods break with few models because their item parameters cannot be estimated from a handful of responses.
@@ -643,8 +641,8 @@ Metric-based prediction is only as good as the metric unless it is corrected wit
 No method handles annotator drift.
 Since each failure traces back to an assumption that can be checked before the evaluation, practitioners can choose a method based on their setting, and method developers can test their methods against the scenarios that break them.
 
-Future work can move beyond our synthetic scenarios, which trade some ecological validity for experimental control, and study the same failure modes on real benchmarks and leaderboards.
-It can also test drivers that we do not cover, such as item diversity, model-item correlations, and benchmark saturation.
+Future work can move beyond our synthetic scenarios, which trade some ecological validity for experimental control, and study the same failure modes on real benchmarks and leaderboards with causal methods.
+// It can also test causes that we do not cover, such as item diversity, model-item correlations, and benchmark saturation.
 
 #heading(numbering: none)[AI Disclosure Statement]
 

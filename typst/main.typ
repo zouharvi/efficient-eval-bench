@@ -620,7 +620,7 @@ Drift must instead be mitigated during data collection: randomizing the order of
 
 @tab:susceptibility (page 2) summarizes which method families break under each evaluation constraint.
 Every failure traces back to a specific assumption:
-learning latern item parameters fails with having too few models, unweighted informative selection biases scores under item heteroscedasticity, uncorrected proxy predictors fail when metrics get noisier, and no estimator fixes temporal annotator drift.
+learning latent item parameters fails with having too few models, unweighted informative selection biases scores under item heteroscedasticity, uncorrected proxy predictors fail when metrics get noisier, and no estimator fixes temporal annotator drift.
 Practitioners can therefore choose a method by checking their setting against three evaluation objectives before committing their budget:
 
 - *Item-level score prediction:* With a large model pool or a historical calibration set, use calibrated adaptive testing (_Cost-Efficient Estimation_, _Fluid Benchmarking_).
@@ -632,17 +632,13 @@ Practitioners can therefore choose a method by checking their setting against th
 
 = Conclusion
 
-#TODO[Vilém: here we're just reiterating the causes from the section before. ]
-Efficient evaluation methods promise accurate scores and rankings at a fraction of the cost.
-We showed that few of them beat uniform random sampling across objectives, and that their failures are predictable.
-Item-parametric methods break with few models because their item parameters cannot be estimated from a handful of responses.
-Difficulty-skewed subsets bias scores under item-dependent noise and reorder models under model-dependent noise.
-Metric-based prediction is only as good as the metric unless it is corrected with human scores.
-No method handles annotator drift.
-Since each failure traces back to an assumption that can be checked before the evaluation, practitioners can choose a method based on their setting, and method developers can test their methods against the scenarios that break them.
+Practitioners have been slow to adopt efficient evaluation methods over exhaustive evaluation or random sampling, and our results across four objectives show that this caution is warranted.
+Most methods beat random sampling by only a slim margin in favorable settings and fall behind it once an implicit assumption about the model pool, noise structure, proxy metric, or annotation process no longer holds.
+Methods of efficient evaluation are therefore not yet a drop-in replacement for full benchmarks.
+Practitioners must match the policy and estimator to assumptions they can check upfront, and method developers should stress-test new methods.
 
 Future work can move beyond our synthetic scenarios, which trade some ecological validity for experimental control, and study the same failure modes on real benchmarks and leaderboards with causal methods.
-// It can also test causes that we do not cover, such as item diversity, model-item correlations, and benchmark saturation.
+Another direction is designing estimators that check their assumptions on a pilot sample and fall back to uniform or debiased sampling, or that take annotator behavior into account.
 
 #heading(numbering: none)[AI Disclosure Statement]
 

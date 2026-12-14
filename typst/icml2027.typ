@@ -62,7 +62,7 @@
       if not caption_above {
         it.caption
       }
-    }),
+    })
   )
 }
 

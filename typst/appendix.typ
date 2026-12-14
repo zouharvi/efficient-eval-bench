@@ -135,12 +135,11 @@
 = The "_EfficientEvalBench_" Scenarios
 <sec:scenarios_all>
 
-#changed[
 The base scenario has 16 models, 500 items, continuous scores in $[0, 1]$, homoscedastic noise, an automated metric with noise $sigma$ = 0.05, and no annotator effects.
 Each other scenario changes one factor of the base scenario (@tab:scenarios); the _16 models_ scenario is identical to the base scenario.
 Each scenario is generated with 5 data seeds, each method is run with budgets of 10%, 20%, ..., 100% of all model-item pairs, and reported numbers average over budgets and data seeds.
 
-#figure(
+#box[#figure(
   table(
     columns: (auto, 1fr),
     align: left,
@@ -161,14 +160,14 @@ Each scenario is generated with 5 data seeds, each method is run with budgets of
   placement: auto,
   caption: [All _EfficientEvalBench_ scenarios. In the annotator scenarios, 5 annotators with noise $tau$ = 0.05 and no bias annotate items in dataset order unless stated otherwise.],
 )
-<tab:scenarios>
-]
+<tab:scenarios>]
 
 = Method Description
 <sec:methods_description>
 
 #changed[
 @tab:papers_overview summarizes the properties of all methods, and we briefly describe each below.
+#TODO[merge table into this list]
 
 #list(
   ..data_papers
@@ -181,6 +180,7 @@ Each scenario is generated with 5 data seeds, each method is run with budgets of
 = Data Generation
 
 #changed[
+#TODO[I think we talked about moving this up to the main paper]
 @fig:synth_data_gen shows the generative process.
 Model abilities are drawn as $theta_m tilde "clip"(cal(N)(0.7, 0.25^2), 0, 1)$ and item easiness as $d_x tilde cal(N)(0, 1)$.
 The noise has standard deviation equal to the average ability, multiplied by the heteroscedasticity factors, which are normalized to an average of 1 so that heteroscedasticity changes how the noise is distributed but not its average level.
@@ -236,4 +236,6 @@ In the annotator scenarios, items are annotated in dataset order by a pool of 5 
 #changed[
 For each method with public code, we check whether the original code reproduces the numbers of its paper, and whether our re-implementation matches the original code on the same data.
 Most methods reproduce fully or partially; the remaining differences are mostly in fitted parameters rather than in the selection or the estimator.
+
+#TODO[\@Antonio]
 ]

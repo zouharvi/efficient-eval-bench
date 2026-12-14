@@ -1,4 +1,4 @@
-#import "icml2027.typ": icml2027
+  #import "icml2027.typ": icml2027
 #import "@preview/booktabs:0.0.4": *
 #show: booktabs-default-table-style
 #import "macros.typ": *
@@ -51,10 +51,18 @@
   authors: (authors, affls),
   abstract: [
     Efficient evaluation methods promise accurate model score predictions and rankings at a fraction of the full cost, yet practitioners still largely rely on exhaustive evaluation or uniform random sampling from large benchmarks.
-    To test whether this skepticism is warranted, we unify diverse efficient evaluation approaches under a common scenario-based framework and benchmark them across four objectives: item-level score estimation, model-level score estimation, global model ranking, and top-weighted model ranking.
-    We find that most methods outperform random sampling by only a slim margin and at times, can even increase estimation variance.
-    Worse, they break predictably under realistic evaluation scenarios, such as evaluating only a few models, presence of heteroscedastic noise, use of flawed automated metrics, or annotator drift.
-    By connecting these failure modes to the implicit assumptions of each method, we provide guidelines for when to use efficient evaluation in practice and which method to choose.
+    To test whether this skepticism is warranted, we unify published efficient evaluation approaches under a common scenario-based framework and benchmark them across four objectives: item-level score estimation, model-level score estimation, global model ranking, and top-weighted model ranking.
+    We find that most methods outperform random sampling by only a slim margin.
+    Worse, they break predictably under realistic evaluation scenarios, such as evaluating only a few models, presence of heteroscedastic noise, noisy automated metrics, or annotator drift.
+    By connecting these failure modes to the assumptions of each method, we provide guidelines for when to use efficient evaluation in practice and which method to choose.
+    We release this reproducible envionment as EfficientEvalBench with public leadeboard.
+    #if not ANONYMOUS {
+      footnote[
+        Code: https://github.com/zouharvi/efficient-eval-bench \
+        Public benchmark: https://efficient-eval-bench.vilda.net \
+        Dataset: https://hf.co/datasets/zouhar/efficient-eval-bench
+      ]
+    }
   ],
   bibliography: bibliography(("bibliography.bib", "assets/papers.bib")),
   accepted: if ANONYMOUS { false } else { none },
@@ -69,16 +77,12 @@
 
 = Introduction
 
-Evaluating frontier generative models at scale is expensive, whether the bottleneck is inference compute across massive benchmarks @bommasani2023holistic @mcfadyen2026inference or the cost of human evaluation @snow2008cheap.#if not ANONYMOUS {
-  footnote[
-    Code: https://github.com/zouharvi/efficient-eval-bench \
-    Public benchmark: https://efficient-eval-bench.vilda.net \
-    Dataset: https://hf.co/datasets/zouhar/efficient-eval-bench
-  ]
-}
-To manage costs, methods for _efficient evaluation_ have been developed that work by estimating model scores and rankings from only a small fraction of overall possible evaluations.
-However, despite promising budget reductions, these methods seem to have seen little adoption in practice, where evaluators still overwhelmingly rely on exhaustive evaluation or random subsampling.
-This adoption gap likely stems from two concerns: 1) the engineering overhead of deploying complex efficient evaluation pipelines, and 2) a suspicion that the resulting estimates cannot be trusted.
+Evaluating frontier generative models at scale is expensive, whether the bottleneck is inference compute across massive benchmarks @bommasani2023holistic @mcfadyen2026inference or the cost of human evaluation @snow2008cheap.
+To manage costs, methods for _efficient evaluation_ have been developed that work by estimating model scores and rankings from only a small fraction of all possible evaluations.
+However, despite promising budget reductions, these methods seem to have seen little adoption in practice, where evaluators still overwhelmingly rely on exhaustive evaluation or random subsampling to fit the evaluation budget.
+This adoption gap likely stems from two concerns:
+(1) the engineering overhead of deploying complex efficient evaluation pipelines, and
+(2) a suspicion that the resulting estimates cannot be trusted.
 
 #figure(
   caption: [Performance of efficient evaluation methods on four objectives: item-level score MAE #sym.arrow.b, model-level score MAE #sym.arrow.b, model ranking (Kendall's $tau$ #sym.arrow.t), and top-weighted model ranking (weighted $tau$ #sym.arrow.t), each averaged over all _EfficientEvalBench_ scenarios. Green: methods better than uniform random sampling, red: worse. Over half of the methods estimate model-level scores worse than random sampling, whereas most improve model ranking and item-level score estimation.],
@@ -91,52 +95,119 @@ This adoption gap likely stems from two concerns: 1) the engineering overhead of
 
 //In this work, we show that practitioners' skepticism is well-founded.
 Despite the wealth of efficient evaluation methods, they are rarely compared together against strong baselines from adjacent literature or tested outside favorable setups.
-We present *EfficientEvalBench*, a unified benchmark for efficient evaluation methods across four efficiency objectives: _item-level score estimation_, _model-level score estimation_, _global model ranking_, and _top-weighted model ranking_.
-Through controlled synthetic scenarios that emulate real-world evaluation constraints, we analyze diverse efficient evaluation methods, identify causal drivers of performance drops, and predict when each method fails.
+We present *EfficientEvalBench*, a unified benchmark for efficient evaluation methods across four objectives: _item-level score estimation_, _model-level score estimation_, _global model ranking_, and _top-weighted model ranking_.
+Through controlled synthetic scenarios that simulate real-world evaluation constraints, we analyze the efficient evaluation methods, identify why each method fails.
 
-Our findings indicate that while the computational overhead of these methods is modest, very few surpass random sampling across all tested efficiency objectives.
-Worse, our controlled perturbations reveal that these methods overlook important real-world evaluation constraints that challenge their underlying modeling assumptions: evaluating only a handful of models, facing uneven item or model noise (heteroscedasticity), relying on flawed automated metrics, or encountering annotator drift.
-Luckily, the failure modes are predictable, and these practical assumptions can be made explicit into recommendations for when to use efficient evaluation and which method to choose.
+Our findings (@fig:dist_global) indicate that while the computational overhead of these methods is modest, very few surpass random sampling across all tested efficiency objectives.
+Worse, our setup reveals that these methods overlook important real-world evaluation scenarios that challenge their underlying modeling assumptions: evaluating only a handful of models, facing uneven item or model noise (heteroscedasticity), relying on noisy automated metrics, or annotator drift.
+Luckily, the failure modes are predictable, which informs our recommendations:
 #block(inset: 4pt, fill: rgb("#def").darken(5%), width: 100%)[
 *Recommendation for developers of efficient evaluation methods:*
-Evaluate your methods broadly across many varying scenarios, rather than on a handful of existing benchmarks. #TODO[Nishant: Assuming this will become more specific anyway. This could be a good time to advocate for our synthetic/simulated scenarios since you can bake in priors, generate data at scale, etc.]
-]
-#block(inset: 4pt, fill: rgb("#def").darken(5%), width: 100%)[
+(1) Complement real leaderboards with controlled synthetic stress tests (EfficientEvalBench) that isolate common points of failure.
+(2) Report multiple meta-evaluation objectives.
+(3) State which assumptions your efficient evaluation method requires to work.
+// ]
+
+// #block(inset: 4pt, fill: rgb("#def").darken(5%), width: 100%)[
 *Recommendation for users of efficient evaluation methods:*
-Use uniform random sampling (or a simple bandit such as _UCB_) as a safe default across objectives.
-For model ranking with a reliable automated metric, use _Metric Consistency_; for score estimation, use matrix completion (_CollabEval_) or linear score prediction (_100 Instances_).
+// #TODO[outdated: Use uniform random sampling (or a simple bandit such as _UCB_) as a safe default across objectives.
+// For model ranking with a reliable automated metric, use _Metric Consistency_; for score estimation, use matrix completion (_CollabEval_) or linear score prediction (_100 Instances_).
+// ]
+Default to uniform random sampling or debiased coresets (_Misses the Mark_, _Scales++_), which remain safe when evaluating just a few models, heteroscedastic noise, and noisy metrics.
+Switch to proxy regression (_mRMR_, _SparseEval_) only with a pilot-validated metric and to adaptive testing (_Cost-Efficient Estimation_) only with a large model pool, while randomizing human annotation order to prevent drift.
+Refer to @tab:susceptibility for choosing the right method.
 ]
 
+#box[#figure(
+  {
+    show table.cell: set text(size: 8.2pt)
+    set par(leading: 0.25em)
+    table(
+      columns: (auto,) + (1fr,) * 5,
+      rows: (21pt,) + (15pt,) * 5,
+      inset: (x: 1.5pt, y: 0pt),
+      align: (left + horizon,) + (center + horizon,) * 5,
+      toprule(),
+      strong[Method family],
+      strong[Few\ models],
+      strong[Item\ hetero.],
+      strong[Model\ hetero.],
+      strong[Faulty\ metric],
+      strong[Annot.\ drift],
+      midrule(),
+      [IRT & Adaptive Testing],
+      table.cell(fill: red.lighten(75%))[Breaks],
+      table.cell(fill: yellow.lighten(70%))[Mild],
+      table.cell(fill: red.lighten(75%))[Breaks],
+      table.cell(fill: yellow.lighten(70%))[Mild],
+      table.cell(fill: red.lighten(75%))[Breaks],
 
+      [Proxy Regression],
+      table.cell(fill: green.lighten(75%))[Safe],
+      table.cell(fill: green.lighten(75%))[Safe],
+      table.cell(fill: green.lighten(75%))[Safe],
+      table.cell(fill: red.lighten(75%))[Breaks],
+      table.cell(fill: yellow.lighten(70%))[Mild],
 
-#figure(
-  caption: [Sketch of in-progress evaluation where some models have been evaluated on some items with item-level evaluation scores between 0% and 100%. An efficient evaluation method is a policy $pi$ that answers _which model to evaluate next and on which item?_],
-  placement: top,
-  include "assets/efficient_eval_intro.typ",
+      [Heuristic Filtering],
+      table.cell(fill: green.lighten(75%))[Safe],
+      table.cell(fill: red.lighten(75%))[Breaks],
+      table.cell(fill: yellow.lighten(70%))[Mild],
+      table.cell(fill: green.lighten(75%))[Safe],
+      table.cell(fill: red.lighten(75%))[Breaks],
+
+      [Reweighted & Debiased],
+      table.cell(fill: green.lighten(75%))[Safe],
+      table.cell(fill: green.lighten(75%))[Safe],
+      table.cell(fill: green.lighten(75%))[Safe],
+      table.cell(fill: green.lighten(75%))[Safe],
+      table.cell(fill: red.lighten(75%))[Breaks],
+
+      [Bandits & Arenas],
+      table.cell(fill: green.lighten(75%))[Safe],
+      table.cell(fill: green.lighten(75%))[Safe],
+      table.cell(fill: red.lighten(75%))[Breaks],
+      table.cell(fill: green.lighten(75%))[Safe],
+      table.cell(fill: red.lighten(75%))[Breaks],
+      bottomrule(),
+    )
+  },
+  // placement: bottom,
+  caption: [Susceptibility summary across the five efficient evaluation families. _Safe_ indicates no degradation relative to random sampling, _Mild_ indicates partial sensitivity, and _Breaks_ indicates a violated assumption on at least one objective.],
 )
-<fig:efficient_eval_intro>
+<tab:susceptibility>
+]
 
 
 = Related Work
 
-Most efficient evaluation methods optimize the evaluation process of models by selecting a subset of items (sometimes called a _coreset_) from the full test set or benchmark @kossen2021activetestingsampleefficientmodel @hofmann2025fluidlanguagemodelbenchmarking @purificato2026selectlabelevaluateactive.
-The general goal is to cut evaluation costs while keeping model scores and rankings close to those on the full benchmark.
+// Vilém: the related work is about meta-evaluation
+// Most efficient evaluation methods optimize the evaluation process of models by selecting a subset of items (sometimes called a _coreset_) from the full test set or benchmark @kossen2021activetestingsampleefficientmodel @hofmann2025fluidlanguagemodelbenchmarking.
+// The general goal is to cut evaluation costs while keeping model scores and rankings close to those on the full benchmark.
 
 //(as shown in #ref(<fig:efficient_eval_intro>)).
 
-Several studies empirically compare some efficient evaluation methods.
+Several studies empirically compare a selection of efficient evaluation methods.
 #citet(<Ruan_Pu_Gao_Wan_Zhu_2024>) show that micro-benchmarks often fail to preserve model rankings and that random sampling is often competitive.
 #citet(<Gusev_2026>) compare dataset selection strategies and find that their advantages over random sampling depend on the domain.
 Similarly, #citet(<she2026efficientbenchmarkingproductionstudy>) compare fixed and adaptive evaluation strategies in a production setting.
 #citet(<zhang2026benchmarkpredictionfewerdata>) evaluate benchmark prediction methods across diverse benchmarks and show that random sampling with regression outperforms most selectors and that all methods degrade when extrapolating to stronger models.
 Closest to our goal, #citet(<krumdick2026costefficientestimationgeneralabilities>) introduce the WILD dataset, which is a collection of many existing datasets where efficient evaluation methods can be tested.
 
-Different from these works, EfficientEvalBench relies on controlled evaluations to identify drivers of poor performance, such as model sample size, heteroscedasticity, and annotator drift.
+Different from these works, EfficientEvalBench relies on targeted synthetic scenarios to identify the causes of poor performance, such as model sample size, heteroscedasticity, and annotator drift.
 Further, our meta-evaluation spans a broad range of methods across adjacent literatures, whereas existing comparisons consider only a handful.
+
+#figure(
+  caption: [Sketch of in-progress evaluation where models have been evaluated on some items with item-level evaluation scores between 0% and 100%. An efficient evaluation method is a policy $pi$ that answers _which model to evaluate next and on which item?_],
+  placement: top,
+  include "assets/efficient_eval_intro.typ",
+)
+<fig:efficient_eval_intro>
+
 
 = Problem Statement: Efficient Evaluation
 
-An efficient evaluation method has two parts: (1) a policy $pi$ that picks which model–item pairs to evaluate; and (2) an estimator $delta$ that uses these evaluations to predict quantities of interest, like model scores or rankings (@fig:efficient_eval_intro).
+An efficient evaluation method has two parts: (1) a policy $pi$ that picks which model+item pairs to evaluate; and (2) an estimator $delta$ that uses these evaluations to predict per-item model scores (@fig:efficient_eval_intro).
 
 #block(inset: 4pt, fill: rgb("#efe").darken(10%), width: 100%)[
 Formally, let $cal(X)$ define a set of evaluation items and $m in cal(M)$ for evaluated models, where each model is a function from inputs to outputs $m: cal(X) arrow cal(Y)$
@@ -157,71 +228,50 @@ $
 $
 denote the evaluation dataset picked by $pi$ under $B$.
 An estimator $delta$ uses $D_B^pi$ to predict quantities
-of interest (scores, ranks), whose quality we measure via a utility
-function $"Utility"$.
+of interest (scores, ranks), whose quality we measure via a objective
+function $"Objective"$.
 Efficient evaluation aims to jointly optimize
 the policy $pi$ and estimator $sigma$ under budget $B$:
 $
   pi^star, delta^star =
-  limits(arg max)_(pi, delta) #h(4pt) bb(E)["Utility"(delta(D_B^pi))].
+  limits(arg max)_(pi, delta) #h(4pt) bb(E)["Objective"(delta(D_B^pi))].
 $
+]
 
-// We wish to find an optimal policy $pi^*$ and estimator $delta^*$ that either satisfies some properties or optimizes some objective $"Utility"$ with budget $B$:
-// $
-// pi^star, delta^star = limits(arg max)_(pi, delta) #h(8pt)"Utility"(delta(D_B^pi))
-// $
+== Metrics for Objectives
 
-// where the $D_B$ is the collected data by $pi^*$:
-// $
-// D_B=chevron.l x_i, y_i, m_i, v_i chevron.r_(i <= B)
-// $
-// ]
-// #block(inset: 4pt, fill: rgb("#efe").darken(10%), width: 100%)[
-// Let $v_(m, x) = "eval"(x, m(x))$ and let $mu_m = 1 / (|cal(X)|) sum_(x in cal(X)) v_(m, x)$ be the true benchmark score of model $m$.
-// The estimator $delta(D_B)$ yields item-level predictions $hat(v)_(m, x)$ and aggregate scores $hat(mu)_m$.
-// We instantiate $"Utility"$ through four complementary criteria:
-
-To instantiate our evaluation, we now discuss the different choices of $"Utility"$, our efficient evaluation methods, and how we design evaluation scenarios.
-
-
-
-// #TODO[Nishant: Would be great to give an example of why we want to do this. Item-level score estimation for identifying benchmark splits, score/rank efficiency, etc.]
-
-== Metrics for Utility
-
-Our paper studies diverse use cases of efficient evaluation: predicting item-level scores, model-level scores, and model rankings.#footnote[Some works search for evaluation items that maximally challenge models @proietti-etal-2025-estimating @xu2026searchinginternetchallengingbenchmarks.
+There is no single goal of evaluation.
+Sometimes we care about ranking models, sometimes we care about how a specific model fares on specific items.
+We cover those with four distinct goals, which instantiate the above $"Objective"$ function.
+// : predicting item-level scores, model-level scores, and model rankings.
+#footnote[Some works search for evaluation items that maximally challenge models @proietti-etal-2025-estimating @xu2026searchinginternetchallengingbenchmarks.
 However, such methods are designed to shift evaluation into a specific capability territory, not minimize costs, leaving them outside of our scope.]
-To study each use case, we vary the definition of $"Utility"$, described below.
+// To study each use case, we vary the definition of $"Objective"$, described below.
 
-#noindent
-*Item-level Score Estimation*: Evaluates score estimation error across all model-item pairs using Item MAE:
+#paragraph[Item-level Score Estimation]:
+Evaluates score estimation error across all model-item pairs using Item MAE:
 $
 limits("MAE")_"item" = 1 / (|cal(M)| |cal(X)|) sum_(m in cal(M)) sum_(x in cal(X)) |hat(v)_(m, x) -v_(m, x)|
 #h(10pt)
 $
 
-#changed[Methods that excel here can separate evaluation items that models often fail or succeed on, which is useful for locating model failures and challenging data splits.]
+Methods that excel here can separate evaluation items that models often fail or succeed on, which is useful for locating model failures and challenging data subsets.
 
 
-#noindent
-*Model-level Score Estimation*:
+#paragraph[Model-level Score Estimation]:
 Evaluates point-estimation error on overall model capability across the whole benchmark using Model MAE:
 $
 limits("MAE")_"model" = 1 / (|cal(M)|) sum_(m in cal(M)) |hat(mu)_m - mu_m|
 $
-#changed[Methods that excel here can estimate the aggregate performance of new models without exhaustive evaluation. Such aggregate scores enable baseline comparisons and decision rules for whether models pass quality thresholds.]
+Methods that excel here can estimate the aggregate performance of new models without exhaustive evaluation, which enables cheaply deciding e.g. whether models pass quality thresholds.
 
-#noindent
-*Global Model Ranking*:
+#paragraph[Global Model Ranking]:
 Evaluates global pairwise ordering agreement between estimated and true model ranking using Kendall's $tau$ (akin to Spearman correlation).
-#changed[Methods that excel here can more cheaply predict model rankings, forming efficient leaderboards #citep(<zheng2023judging>).]
+Methods that excel here can more cheaply predict model rankings, forming efficient leaderboards.
 
-#v(5pt)
-#noindent
-*Top-Weighted Model Ranking*:
+#paragraph[Top-Weighted Model Ranking]:
 A variation of Global Model Ranking, we assess ranking quality via Weighted Kendall's $tau_w$, which gives greater weight to agreement near the top of the leaderboard with weight $1/"rank"^2$.
-#changed[This variant favors methods that preserve the rankings of top-performing models, reflecting how practitioners consult leaderboards to select models to use.]
-]
+This variant favors methods that preserve the rankings of top-performing models, reflecting how practitioners consult leaderboards to select models to use.
 
 
 // #TODO[process this]
@@ -229,14 +279,16 @@ A variation of Global Model Ranking, we assess ranking quality via Weighted Kend
 
 
 // - Metric and annotation design: We treat $"eval"$ as given questions of which metric to use, inter-annotator agreement, or human vs.\ automatic evaluation quality are orthogonal to the efficiency of the sampling policy $pi$.
-// - Fixed-split benchmark design: Works that curate a single representative subset of $cal(X)$ once, before evaluation, are a degenerate case: the budget $B$ is fixed and $pi$ is non-adaptive. Representative coverage can be expressed as a specific instantiation of $"Utility"$, but the policy is not learned or optimized online.
+// - Fixed-split benchmark design: Works that curate a single representative subset of $cal(X)$ once, before evaluation, are a degenerate case: the budget $B$ is fixed and $pi$ is non-adaptive. Representative coverage can be expressed as a specific instantiation of $"Objective"$, but the policy is not learned or optimized online.
 
 == A Survey of Efficient Evaluation Methods
 
-#changed[We run a systematic mapping study to identify #data_results.len() efficient evaluation methods from #data_papers.filter(x => x.Implemented).len() published papers across leading venues (ICML, ACL, NeurIPS, ICLR).]
-#changed[
+// across leading venues (ICML, ACL, NeurIPS, ICLR).]
+We run a systematic mapping study to identify #data_results.len() efficient evaluation methods from #data_papers.filter(x => x.Implemented).len() published paper.
+
 We sort methods into five families based on how their policy $pi$ selects evaluations and how their estimator $delta$ aggregates scores:
-+ _IRT & Adaptive Testing_, which fit latent item parameters across models and predict scores from latent model ability
++ _IRT & Adaptive Testing_, where $delta$ is trained with latent parameters for items and models and predict the probability of a model succeeding on a particular item. The $pi$ then selects items e.g. with maximal uncertainty for $delta$.
+#changed[
 + _Proxy Regression_, which fit regression or calibration weights directly on automated proxy scores
 + _Heuristic Filtering_, which select hard, diverse, or high-variance items and take an unweighted mean;
 + _Reweighted & Debiased Coresets_, which correct non-uniform selection via cluster weights, inverse inclusion probabilities, or human-score residuals; and
@@ -518,68 +570,9 @@ Drift must instead be mitigated during data collection: randomizing the order of
 <sec:which_to_use>
 
 #changed[
-@tab:susceptibility summarizes which method families break under each evaluation constraint.
+@tab:susceptibility (page 2) summarizes which method families break under each evaluation constraint.
 Every failure traces back to a checkable modeling assumption: cross-model item parameters fail with few models, unweighted informative selection biases scores under item heteroscedasticity, single-noise latent scales misrank noisy top models, uncorrected proxy predictors fail when metrics degrade, and no estimator fixes temporal annotator drift.
 Practitioners can therefore choose a method by checking their setting against three evaluation objectives before committing their budget:
-
-#figure(
-  {
-    show table.cell: set text(size: 8.2pt)
-    set par(leading: 0.25em)
-    table(
-      columns: (auto,) + (1fr,) * 5,
-      rows: (21pt,) + (15pt,) * 5,
-      inset: (x: 1.5pt, y: 0pt),
-      align: (left + horizon,) + (center + horizon,) * 5,
-      toprule(),
-      strong[Method family],
-      strong[Few\ models],
-      strong[Item\ hetero.],
-      strong[Model\ hetero.],
-      strong[Faulty\ metric],
-      strong[Annot.\ drift],
-      midrule(),
-      [IRT & Adaptive Testing],
-      table.cell(fill: red.lighten(75%))[Breaks],
-      table.cell(fill: yellow.lighten(70%))[Mild],
-      table.cell(fill: red.lighten(75%))[Breaks],
-      table.cell(fill: yellow.lighten(70%))[Mild],
-      table.cell(fill: red.lighten(75%))[Breaks],
-
-      [Proxy Regression],
-      table.cell(fill: green.lighten(75%))[Safe],
-      table.cell(fill: green.lighten(75%))[Safe],
-      table.cell(fill: green.lighten(75%))[Safe],
-      table.cell(fill: red.lighten(75%))[Breaks],
-      table.cell(fill: yellow.lighten(70%))[Mild],
-
-      [Heuristic Filtering],
-      table.cell(fill: green.lighten(75%))[Safe],
-      table.cell(fill: red.lighten(75%))[Breaks],
-      table.cell(fill: yellow.lighten(70%))[Mild],
-      table.cell(fill: green.lighten(75%))[Safe],
-      table.cell(fill: red.lighten(75%))[Breaks],
-
-      [Reweighted & Debiased],
-      table.cell(fill: green.lighten(75%))[Safe],
-      table.cell(fill: green.lighten(75%))[Safe],
-      table.cell(fill: green.lighten(75%))[Safe],
-      table.cell(fill: green.lighten(75%))[Safe],
-      table.cell(fill: red.lighten(75%))[Breaks],
-
-      [Bandits & Arenas],
-      table.cell(fill: green.lighten(75%))[Safe],
-      table.cell(fill: green.lighten(75%))[Safe],
-      table.cell(fill: red.lighten(75%))[Breaks],
-      table.cell(fill: green.lighten(75%))[Safe],
-      table.cell(fill: red.lighten(75%))[Breaks],
-      bottomrule(),
-    )
-  },
-  placement: top,
-  caption: changed[Susceptibility summary across the five efficient evaluation families. _Safe_ indicates no degradation relative to random sampling, _Mild_ indicates partial sensitivity, and _Breaks_ indicates a violated modeling assumption on at least one objective.],
-)
-<tab:susceptibility>
 
 - *Item-level score prediction:* With a large model pool or a historical calibration bank, use calibrated adaptive testing (_Cost-Efficient Estimation_, _Fluid Benchmarking_).
   With only a few models, avoid uncalibrated item-parametric fits (_IRT Chatbots_, _ATLAS_) and use matrix completion (_CollabEval_) or feature-based prediction (_100 Instances_ when a clean proxy is available).
@@ -649,6 +642,3 @@ which we feel must be specifically highlighted here.
 //   caption: changed[The five method families, placed by how the policy $pi$ selects evaluations and how the estimator $delta$ turns them into scores. Placement is approximate, e.g. some IRT methods select a fixed subset.],
 // )
 // <fig:families>
-
-
-#TODO[consolidate icml style. make sure Nimbus Roman exists]

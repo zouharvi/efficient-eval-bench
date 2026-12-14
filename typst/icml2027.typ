@@ -146,6 +146,14 @@
   info
 }
 
+#let appendix(body) = {
+  set page(columns: 1)
+  counter(heading).update(0)
+  counter("appendices").update(1)
+  set heading(numbering: "A.1.")
+  body
+}
+
 // accepted: false for review, none for a preprint, true for proceedings.
 #let icml2027(
   title: [],
@@ -153,9 +161,7 @@
   keywords: (),
   date: auto,
   abstract: none,
-  bibliography: none,
   header: none,
-  appendix: none,
   accepted: false,
   aux: (:),
   body,
@@ -287,11 +293,14 @@
   show figure.where(kind: image): it => make_figure(it)
   show figure.where(kind: table): it => make_figure(it, caption_above: true)
 
-  set enum(indent: 1.4em, spacing: 0.9em)
+  set enum(indent: 0pt, spacing: 0.9em)
   show enum: set block(above: 1.63em)
 
-  set list(indent: 1.4em, spacing: 0.9em, marker: ([•], [‣], [⁃]))
+  set list(indent: 0pt, spacing: 0.9em, marker: ([•], [‣], [⁃]))
   show list: set block(above: 1.63em)
+
+  show std.bibliography: set text(size: font.normal)
+  set std.bibliography(title: "References", style: "icml.csl")
 
   set math.equation(numbering: "(1)")
   show ref: it => {
@@ -367,38 +376,14 @@
 
   v(0.2in)
 
-  {
-    set text(size: font.normal)
-    set par(spacing: 11pt)
-    align(center, {
-      text(size: 11pt, weight: "bold")[Abstract]
-      make-contribs()
-    })
-    pad(left: 2em, right: 2em, abstract)
-    v(0.12in)
+  set text(size: font.normal)
+  set par(spacing: 11pt)
+  align(center, {
+    text(size: 11pt, weight: "bold")[Abstract]
+    make-contribs()
+  })
+  pad(left: 2em, right: 2em, abstract)
+  v(0.12in)
 
-    set text(size: font.normal)
-    body
-
-    if bibliography != none {
-      show std.bibliography: set text(size: font.normal)
-      set std.bibliography(title: "References", style: "icml.csl")
-      bibliography
-    }
-  }
-
-  if appendix != none {
-    set page(columns: 1)
-    pagebreak(weak: true)
-    counter(heading).update(0)
-    counter("appendices").update(1)
-    set heading(
-      numbering: (..nums) => {
-        let vals = nums.pos()
-        let value = "ABCDEFGHIJ".at(vals.at(0) - 1)
-        value + "." + vals.slice(1).map(str).join(".")
-      },
-    )
-    appendix
-  }
+  body
 }

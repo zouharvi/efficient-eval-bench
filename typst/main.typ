@@ -1,4 +1,4 @@
-  #import "icml2027.typ": icml2027
+#import "icml2027.typ": icml2027, appendix
 #import "@preview/booktabs:0.0.4": *
 #show: booktabs-default-table-style
 #import "macros.typ": *
@@ -64,14 +64,10 @@
       ]
     }
   ],
-  bibliography: bibliography(("bibliography.bib", "assets/papers.bib")),
   accepted: if ANONYMOUS { false } else { none },
-  appendix: include "appendix.typ",
 )
 
 #show figure: set text(size: 8pt)
-#set enum(indent: 0pt)
-#set list(indent: 0pt)
 #set figure(gap: 0pt)
 #show heading.where(level: 5): x => paragraph(x.body)
 
@@ -351,7 +347,7 @@ Indeed, there is a general tradeoff between methods good for item-level predicti
     )
   },
   placement: top,
-  caption: changed[Similarity of efficient evaluation method rankings across the four objectives (Spearman correlation). Methods that excel at item-level prediction rank poorly on model ranking and vice versa.],
+  caption: [Similarity of efficient evaluation method rankings across the four objectives (Spearman correlation). Methods that excel at item-level prediction rank poorly on model ranking and vice versa.],
 )
 <tab:results_meta_meta>
 
@@ -375,7 +371,7 @@ With only a few models, item-parametric methods incur substantially higher estim
 The gap narrows with more models, while random sampling (which does not model items) stays flat.
 
 #changed[
-An item-parametric estimator predicts unobserved responses via $hat(v)_(m,x) = g(hat(theta)_m, hat(psi)_x)$, where each item parameter vector $hat(psi)_x$ (such as difficulty and discrimination) is fitted across $|cal(M)_"train"|$ models with estimation variance scaling as $cal(O)(1 / |cal(M)_"train"|)$.
+An item-parametric estimator predicts unobserved responses via $hat(v)_(m,x) = g(hat(theta)_m, hat(psi)_x)$, where each item parameter vector $hat(psi)_x$ (such as difficulty and discrimination) is fitted across $|cal(M)_"train"|$ models with estimation variance scaling as $cal(O)(1 / (|cal(M)_"train"|))$.
 When $|cal(M)_"train"|$ is tiny, $hat(psi)_x$ mostly reflects noise, corrupting both adaptive item routing and unobserved score predictions.
 
 To isolate this mechanism without changing the evaluation task, we hold four target models fixed and vary the size of the historical calibration pool $|cal(M)_"train"|$ available to pre-fit item parameters, clusters, or regressors (@tab:abl_model_count).
@@ -505,7 +501,7 @@ We test both global metric degradation (increasing Gaussian proxy noise $sigma$)
 
 How a method responds follows directly from how its estimator uses the proxy prediction $f_x$.
 Uncorrected proxy regression predicts benchmark scores directly from $f_x$, passing proxy error straight into $hat(mu)_m$ so that estimation error grows as $cal(O)(sigma_"metric")$ and falls behind random sampling once the metric becomes noisy or fails on a subdomain (@tab:metric_noise).
-By contrast, debiased estimators subtract the proxy residual on the human-evaluated subset $S$, $hat(mu)_m = overline(f)_(cal(X)) + 1 / (|S|) sum_(x in S) (v_(m,x) - f_x)$, yielding zero bias and variance $approx (1 - r^2) sigma_v^2 / |S|$ for metric-human correlation $r$: as $r arrow 0$, error smoothly approaches random sampling from below without breaking.
+By contrast, debiased estimators subtract the proxy residual on the human-evaluated subset $S$, $hat(mu)_m = overline(f)_(cal(X)) + 1 / (|S|) sum_(x in S) (v_(m,x) - f_x)$, yielding zero bias and variance $approx (1 - r^2) sigma_v^2 / (|S|)$ for metric-human correlation $r$: as $r arrow 0$, error smoothly approaches random sampling from below without breaking.
 Finally, unweighted methods that use the proxy only to select items actually _improve_ in Model MAE as metric noise increases, because noise washes out their selection skew and pushes selection closer to uniform random sampling.
 
 #figure(
@@ -642,3 +638,221 @@ which we feel must be specifically highlighted here.
 //   caption: changed[The five method families, placed by how the policy $pi$ selects evaluations and how the estimator $delta$ turns them into scores. Placement is approximate, e.g. some IRT methods select a fixed subset.],
 // )
 // <fig:families>
+
+#bibliography(("bibliography.bib", "assets/papers.bib"))
+
+#show: appendix
+
+// stress-test scenarios, with the unperturbed Homosc. setup as baseline
+#let columns = (
+  ([Base], "base"),
+  ([4\ models], "4 models"),
+  // ([64\ models], "64 models"),
+  ([256\ models], "256 models"),
+  ([Item\ hetero.], "Item heteroscedasticity 2"),
+  ([Model\ hetero.], "Model heteroscedasticity 2"),
+  ([Metric\ noise], "Metric noise 1.0"),
+  ([Annot.\ strict], "Annotator strict 2"),
+  ([Annot.\ incons.], "Annotator inconsistency 2"),
+  ([Annot.\ repl.], "Annotator replacement 2"),
+  ([Metric\ group], "Metric by group"),
+)
+
+#let results-table(cell_fn, key) = {
+  let get = (v, c) => v.at(c.at(1), default: none)
+  // average only over the scenarios the method has results for
+  let avg = v => {
+    let xs = columns.map(c => get(v, c)).filter(x => x != none).map(x => x.at(key))
+    if xs.len() == 0 { none } else { xs.sum() / xs.len() }
+  }
+  // sort by average across scenarios
+  let flip = if key.contains("mae_") { 1 } else { -1 }
+  let methods = data_results.pairs().sorted(key: x => {
+    let a = avg(x.at(1))
+    if a == none { 0 } else { a * flip }
+  })
+  show "Random": strong[Random]
+
+  table(
+    columns: (1fr,) + (30pt,) + (30pt,) * columns.len(),
+    column-gutter: (0pt, 2pt) + (-5pt,),
+    row-gutter: -3.85pt,
+    align: (left,) + (center + horizon,) * (columns.len() + 1),
+    toprule(),
+    strong[Method],
+    strong[Avg.],
+    ..columns.map(x => rotate(reflow: true, -90deg, par(leading: 0.15em, strong(x.at(0))))),
+    midrule(),
+    ..methods.map(x => {
+      let v = x.at(1)
+      (
+        x.at(0)+h(-100pt),
+        { let a = avg(v); if a == none [] else { cell_fn(a) } },
+        ..columns.map(c => {
+          let r = get(v, c)
+          if r == none [] else { cell_fn(r.at(key)) }
+        }),
+      )
+    }).flatten(),
+    bottomrule(),
+  )
+}
+
+#figure(
+  results-table(cell_colored_tau, "corr_tau"),
+  scope: "parent",
+  placement: auto,
+  caption: [Efficient evaluation for *model ranking* (Kendall $tau$ #sym.arrow.t).]
+)
+<tab:res_tau>
+
+#figure(
+  results-table(cell_colored_wtau, "corr_wtau"),
+  scope: "parent",
+  placement: top,
+  caption: [Efficient evaluation for *top-model ranking* (weighted Kendall $tau$ #sym.arrow.t with weights $1/"rank"^2$).]
+)
+<tab:res_wtau>
+
+#figure(
+  results-table(cell_colored_item_mae, "mae_item"),
+  scope: "parent",
+  placement: auto,
+  caption: [Efficient evaluation for *item-level model score* prediction (mean absolute error #sym.arrow.b).]
+)
+<tab:res_item_mae>
+
+#figure(
+  results-table(cell_colored_model_mae, "mae_model"),
+  scope: "parent",
+  placement: auto,
+  caption: [Efficient evaluation for *model-level model score* prediction (mean absolute error #sym.arrow.b).]
+)
+<tab:res_bench_mae>
+
+= The "_EfficientEvalBench_" Scenarios
+<sec:scenarios_all>
+
+The base scenario has 16 models, 500 items, continuous scores in $[0, 1]$, homoscedastic noise, an automated metric with noise $sigma$ = 0.05, and no annotator effects.
+Each other scenario changes one factor of the base scenario (@tab:scenarios); the _16 models_ scenario is identical to the base scenario.
+Each scenario is generated with 5 data seeds, each method is run with budgets of 10%, 20%, ..., 100% of all item+model pairs, and reported numbers average over budgets and data seeds.
+
+#box[#figure(
+  table(
+    columns: (auto, 1fr),
+    align: left,
+    toprule(),
+    strong[Scenarios], strong[Change from the base scenario],
+    midrule(),
+    [4, 16, 64, 256 models], [Number of models.],
+    [Item hetero. 1, 2, 3], [Noise standard deviation multiplied by $e^(-gamma_"item" d_x)$ with $gamma_"item"$ = 1, 2, 4, so harder items are noisier.],
+    [Model hetero. 1, 2, 3], [Noise standard deviation multiplied by $e^(gamma_"model" z_m)$ with $gamma_"model"$ = 1, 2, 4, where $z_m$ is the standardized ability, so better models are noisier.],
+    [Metric noise 0.5, 1.0, 2.0], [Noise of the automated metric $sigma$ = 0.5, 1, 2.],
+    [Metric by group], [Items split at random into two halves with metric noise 0.02 and 0.40; the half is exposed as the item's domain.],
+    [Annot. strict 1, 2, 3], [Annotators get stricter over time, $delta_"strict"$ = 0.25, 0.5, 1.],
+    [Annot. incons. 1, 2, 3], [Annotators get less consistent over time, $delta_"incons"$ = 0.5, 1, 2.],
+    [Annot. repl. 1, 2, 3], [Pool of 5 initially calibrated annotators; at each item an annotator is replaced with probability 0.005, 0.02, 0.10 by an uncalibrated annotator with bias $b tilde cal(N)(0, 0.25^2)$ and noise $tau tilde U(0.10, 0.40)$, drawn per item+model pair.],
+    [Binary, Likert], [Scores rounded to $\{0, 1\}$ or $\{0, 0.25, 0.5, 0.75, 1\}$.],
+    bottomrule(),
+  ),
+  placement: auto,
+  caption: [All _EfficientEvalBench_ scenarios. In the annotator scenarios, 5 annotators with noise $tau$ = 0.05 and no bias annotate items in dataset order unless stated otherwise.],
+)
+<tab:scenarios>]
+
+= Methods Description
+<sec:methods_description>
+
+Below we summarize each implemented method together with its family, what its policy selects (_item_, _model_, _model pair_, or _item+model_), whether selection is _sequential_, whether it is _source-only_ (needs no model outputs), and whether it uses structured _item features_ (e.g. embeddings).
+
+#let family_order = (
+  "IRT & Adaptive Testing",
+  "Proxy Regression",
+  "Heuristic Filtering",
+  "Reweighted Coresets",
+  "Bandits & Arenas",
+)
+
+#list(
+  ..data_papers
+    .filter(x => x.at("Implemented", default: false))
+    .sorted(key: x => (family_order.position(f => f == x.Family), lower(x.Methodname)))
+    .map(x => {
+      let meta = (
+        [family: x.Family],
+        [selects: #x.Problem.replace(" selection", "")],
+        [sequential: #x.Sequential],
+        [source-only: #x.Source-only],
+        [item features: #x.Structured-items],
+      ).join([;#h(0.5em)])
+      block(breakable: false)[
+        *#x.Methodname* by #cite(label(x.bibtex), form: "prose") \
+        #meta \
+        #x.Method
+      ]
+    })
+)
+
+
+= Data Generation
+
+#changed[
+#TODO[I think we talked about moving this up to the main paper]
+@fig:synth_data_gen shows the generative process.
+Model abilities are drawn as $theta_m tilde "clip"(cal(N)(0.7, 0.25^2), 0, 1)$ and item easiness as $d_x tilde cal(N)(0, 1)$.
+The noise has standard deviation equal to the average ability, multiplied by the heteroscedasticity factors, which are normalized to an average of 1 so that heteroscedasticity changes how the noise is distributed but not its average level.
+Scores and metric scores are clipped to $[0, 1]$.
+Item embeddings are a fixed random projection of the vector of clean scores of all models plus small Gaussian noise.
+In the annotator scenarios, items are annotated in dataset order by a pool of 5 annotators, while item presentation order is randomized during evaluation; methods only see the observed scores, whereas meta-evaluation uses the clean scores.
+]
+
+#{
+  let cmodel = rgb("#1b5e20")
+  let citem = rgb("#0d47a1")
+  let cmetric = rgb("#e65100")
+  let cannot = rgb("#b71c1c")
+  let clr(c, body) = text(fill: c, body)
+  let lbl(s) = text(size: 8pt, s)
+
+  set math.equation(numbering: none)
+  [
+    #figure(
+      placement: auto,
+      caption: [
+        Generative process for synthetic _EfficientEvalBench_ scores of model $m$ on item $x$ at annotation time $t_x in [0, 1]$, where $z_m$ is standardized model ability.
+        Setting $gamma_"model" = gamma_"item" = 0$ recovers homoscedastic noise, and setting the annotator terms to $0$ yields the clean score $v_(m,x)^*$.
+      ],
+      block(width: 100%, inset: (y: 8pt))[
+        #set text(size: 10.5pt)
+        $
+          tilde(v)_(m,x)
+          &= clr(cmodel, overbrace(theta_m, lbl("model ability")))
+          + clr(citem, underbrace(d_x, lbl("item easiness")))
+          + cal(N)(
+            0,
+            clr(cmodel, overbrace(e^(gamma_"model" z_m), lbl("model hetero.")))
+            dot clr(citem, underbrace(e^(-gamma_"item" d_x), lbl("item hetero.")))
+          )
+          + clr(cannot, overbrace(b_(a_x) - delta_"strict" t_x, lbl("annotator bias & strictness")))
+          + clr(cannot, underbrace(cal(N)(0, (tau + delta_"incons" t_x)^2), lbl("annotator inconsistency")))
+          \
+          #v(6pt)
+          hat(v)_(m,x)^"metric"
+          &= v_(m,x)^*
+          + clr(cmetric, overbrace(cal(N)(0, sigma_"metric"^2), lbl("automated metric noise")))
+        $
+      ],
+    ) <fig:synth_data_gen>
+  ]
+}
+
+
+= Replication Validity
+<sec:reimplementation>
+
+#changed[
+For each method with public code, we check whether the original code reproduces the numbers of its paper, and whether our re-implementation matches the original code on the same data.
+Most methods reproduce fully or partially; the remaining differences are mostly in fitted parameters rather than in the selection or the estimator.
+
+#TODO[\@Antonio]
+]

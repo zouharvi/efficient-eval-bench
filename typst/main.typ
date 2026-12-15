@@ -14,6 +14,7 @@
 #let data_results = toml("assets/01-results_all.toml")
 #let data_meta = toml("assets/04-results_meta.toml")
 #let data_fam = toml("assets/06-family_analyses.toml")
+#let data_repro = toml("assets/07-repro.toml").row
 
 // Hofmann et al., (2025)
 #let citet = cite.with(form: "prose")
@@ -938,9 +939,15 @@ Below we summarize each implemented method together with its family, what its po
 = Replication Validity
 <sec:reimplementation>
 
-#TODO[
-  Replace the bullet list below with a quantitative table (@tab:repro) populated from `typst/assets/07-repro.toml`.
-  Should look something like this:
+
+For each method with public code, we check whether the original code reproduces the numbers of its paper, and whether our re-implementation matches the original code on the same data.
+Most methods reproduce fully or partially; the remaining differences are mostly in fitted parameters rather than in the selection or the estimator.
+
+The first check tells us whether the original code is a trustworthy reference; since the paper numbers were obtained with other hardware and library versions, we accept small differences there.
+The second check then compares item selections, estimates, and final scores against the original code rather than the paper.
+When the two implementations disagree, we find the responsible component by swapping it between them, for example by running our selection loop with the original's item parameters.
+
+@tab:repro groups the outcomes into matches; close matches, where the selection and the estimator behave like the original when given the same inputs and the small remaining gap traces back to a single simplified component, such as how item parameters are fitted; and variants, which follow the same idea as the original in a form that fits our unified setup, so their results describe a closely related variant of the method.
 
 #figure(
   placement: none,
@@ -950,36 +957,23 @@ Below we summarize each implemented method together with its family, what its po
   ],
   {
     show table.cell: set text(size: 8pt)
-    let tbd = text(fill: red)[?]
+    let groups = (("match", [Match]), ("close", [Close match]), ("variant", [Variant]))
     table(
-      columns: (auto, auto, 34pt, 34pt, 34pt, 120pt),
-      align: (left, left, right, right, right, left),
+      columns: (auto, auto, 34pt, 34pt, 34pt),
+      align: (left, left, right, right, right),
       row-gutter: -3pt,
       toprule(),
-      strong[Method], strong[Original benchmark & metric], strong[Paper], strong[Orig.], strong[Ours], strong[Note],
-      midrule(),
-      [_Scaling Law IRT Recovery_], [Synthetic grid (150 cells), min $rho arrow.t$], [0.993], [0.993], [0.989], [1PL vs. 2PL MAP (done)],
-      [_Tiny Benchmarks_], [OpenLLM (6 tasks), MAE $arrow.b$], [0.022], [#tbd], [#tbd], [Cluster-weighted anchors],
-      [_Misses the Mark (AIPW)_], [19 benchmarks, MAE gap $arrow.b$], [0.950], [#tbd], [#tbd], [Exact AIPW match],
-      [_Arena-Lite_], [Arena-Hard (20 models), $rho arrow.t$], [--], [#tbd], [#tbd], [Private cache; public diff.],
-      table.cell(colspan: 6, text(fill: red)[`[TODO: populate remaining 17 rows from repro/*/result.json]`]),
+      strong[Method], strong[Original benchmark & metric], strong[Paper], strong[Orig.], strong[Ours],
+      ..groups.map(((key, title)) => (
+        midrule(),
+        table.cell(colspan: 5, strong(title)),
+        ..data_repro.filter(r => r.group == key).map(r => (
+          emph(r.method), eval(r.bench, mode: "markup"), r.paper, r.orig, r.ours,
+        )).flatten(),
+      )).flatten(),
       bottomrule(),
     )
   }
 ) <tab:repro>
 
-#strike[
-For each method with public code, we check whether the original code reproduces the numbers of its paper, and whether our re-implementation matches the original code on the same data.
-Most methods reproduce fully or partially; the remaining differences are mostly in fitted parameters rather than in the selection or the estimator.
-
-The first check tells us whether the original code is a trustworthy reference; since the paper numbers were obtained with other hardware and library versions, we accept small differences there.
-The second check then compares item selections, estimates, and final scores against the original code rather than the paper.
-
-The outcomes fall into three groups:
-- *Match:* our re-implementation matches the original code for _Metric Variance, Average, Consistency_, _Misses the Mark_, _Scaling Law IRT Recovery_, _Lost in Benchmarks_, and _UCB, Weighted Sampling_.
-- *Close match:* for _mRMR_, _SparseEval_, _Tiny Benchmarks_, _Active Testing_, _Confident Rankings_, _Arena-Lite_, _Adaptive-Arena_, _Valid Best Model_, _Fluid Benchmarking_, _ATLAS_, and _SySRs Bandit_, the selection and the estimator behave like the original when given the same inputs, and the small remaining gap traces back to a single simplified component, such as how item parameters are fitted.
-- *Variant:* for _LLM-Selector_ and _Active Evaluation_, our implementation follows the same idea as the original in a form that fits our unified setup, so their results describe a closely related variant of the method.
-
 The failure modes in @sec:which_to_use therefore reflect the method families rather than our implementation.
-]
-]

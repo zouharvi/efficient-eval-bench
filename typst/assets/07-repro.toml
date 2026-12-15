@@ -1,0 +1,165 @@
+# Differential verification, transcribed from repro/logs/*.log and repro/scaling_law_eval_failure/result.json (see repro/REPORT.md).
+# paper: authors' reported value; orig: authors' code rerun; ours: our re-implementation on the same inputs. "--" = not available.
+# bench and note are Typst markup.
+
+[[row]]
+group = "match"
+method = "Metric Variance, Average, Consistency"
+bench = "WMT23 (9 sets), Spearman $arrow.t$"
+paper = "0.938"
+orig = "0.937"
+ours = "0.937"
+note = "Metric Variance; identical item sets"
+
+[[row]]
+group = "match"
+method = "Misses the Mark"
+bench = "19 benchmarks, AIPW gap (pp) $arrow.b$"
+paper = "3.2"
+orig = "3.24"
+ours = "3.23"
+note = "Interpolation, $n = 50$"
+
+[[row]]
+group = "match"
+method = "Scaling Law IRT Recovery"
+bench = "Synthetic grid, min $rho$ $arrow.t$"
+paper = "0.993"
+orig = "0.993"
+ours = "0.989"
+note = "Ours 1PL vs. orig. 2PL, same mask"
+
+[[row]]
+group = "match"
+method = "Lost in Benchmarks"
+bench = "12 models, Fisher top-1000, $tau$ $arrow.t$"
+paper = "--"
+orig = "0.805"
+ours = "0.801"
+note = "Item parameters within orig. seed spread"
+
+[[row]]
+group = "match"
+method = "UCB, Weighted Sampling"
+bench = "Synthetic (100 models), $tau_w$ $arrow.t$"
+paper = "0.977"
+orig = "0.976"
+ours = "0.976"
+note = "Weighted Sampling; batched UCB slightly lower"
+
+[[row]]
+group = "close"
+method = "mRMR"
+bench = "7 benchmarks, MAE (pp) $arrow.b$"
+paper = "1.79"
+orig = "1.66"
+ours = "1.69"
+note = "mRMR+; continuous MI estimator differs"
+
+[[row]]
+group = "close"
+method = "SparseEval"
+bench = "6 benchmarks, MAE (pp) $arrow.b$"
+paper = "1.08"
+orig = "1.08"
+ours = "1.26"
+note = "Ridge instead of MLP aggregator"
+
+[[row]]
+group = "close"
+method = "Tiny Benchmarks"
+bench = "Open LLM (6 tasks), MAE $arrow.b$"
+paper = "0.022"
+orig = "0.020"
+ours = "0.022"
+note = "Paper: released notebook; gap on GSM8K"
+
+[[row]]
+group = "close"
+method = "Active Testing"
+bench = "Synthetic GP, sd ratio $arrow.b$"
+paper = "≈1"
+orig = "1.24"
+ours = "1.82"
+note = "sd($M$=5) / sd(iid, $M$=40); surrogate not retrained"
+
+[[row]]
+group = "close"
+method = "Confident Rankings"
+bench = "9 datasets, $tau$ $arrow.t$"
+paper = "0.73"
+orig = "0.744"
+ours = "0.715"
+note = "Calibration differs"
+
+[[row]]
+group = "close"
+method = "Arena-Lite"
+bench = "Arena-Hard (20 models), $rho$ $arrow.t$"
+paper = "--"
+orig = "0.894"
+ours = "0.960"
+note = "$X = 50$; judge cache unreleased; no tournament"
+
+[[row]]
+group = "close"
+method = "Adaptive-Arena"
+bench = "Chatbot Arena, AUC $arrow.t$"
+paper = "--"
+orig = "0.821"
+ours = "0.903"
+note = "Diagonal A-optimality; orig. matches README"
+
+[[row]]
+group = "close"
+method = "Valid Best Model"
+bench = "MMLU, BBH (4 settings), calls (k) $arrow.b$"
+paper = "86"
+orig = "92"
+ours = "110"
+note = "Until 95% top-1; high run-to-run variance"
+
+[[row]]
+group = "close"
+method = "Fluid Benchmarking"
+bench = "36 LM-benchmark pairs, MAE $arrow.b$"
+paper = "0.021"
+orig = "0.021"
+ours = "0.064"
+note = "$n = 100$; loop exact, heuristic IRT parameters"
+
+[[row]]
+group = "close"
+method = "ATLAS"
+bench = "4 benchmarks, MAE $arrow.b$"
+paper = "0.038"
+orig = "0.038"
+ours = "0.036"
+note = "30 items; own 3PL fit; paper: released results"
+
+[[row]]
+group = "close"
+method = "SySRs Bandit"
+bench = "15 datasets, top-1 acc. (%) $arrow.t$"
+paper = "83.5"
+orig = "83.5"
+ours = "78.7"
+note = "8% budget; argmax of estimates, not survivor"
+
+[[row]]
+group = "variant"
+method = "LLM-Selector"
+bench = "6 datasets, identification AUC $arrow.t$"
+paper = "--"
+orig = "0.948"
+ours = "0.794"
+note = "Returns subset means, not posterior"
+
+[[row]]
+group = "variant"
+method = "Active Evaluation"
+bench = "7 WMT sets, annotations $arrow.b$"
+paper = "2471"
+orig = "2955"
+ours = "--"
+note = "RMED; item scores vs. duels, not comparable"

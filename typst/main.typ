@@ -323,7 +323,7 @@ We start with a base scenario grounded in common modeling assumptions, then syst
 limited model pools, and imperfect metrics.
 We describe them now, with detailed descriptions in @sec:scenarios_all.
 
-*Base Scenario.* Inspired by common modeling assumptions in Item Response
+*Base scenario.* Inspired by common modeling assumptions in Item Response
 Theory #citep(<lord1968statistical>), we start with a simple generative process where model $m$'s score on item $x$ depends on model ability $theta_m$, item difficulty $d_x$ and homogeneous
 residual variance $epsilon_(m,x)$:
 
@@ -334,12 +334,12 @@ $<eq:base_scenario>
 
 Below, we progressively relax these assumptions to stress-test efficient evaluation methods under more realistic evaluation conditions.
 
-*Model Pool Size.* While efficient evaluation methods often draw from measurement theory approaches with hundreds of test-takers @lord2012applications, model pools in AI evaluation are often much sparser.
+*Number of models.* While efficient evaluation methods often draw from measurement theory approaches with hundreds of test-takers @lord2012applications, model pools in AI evaluation are often much sparser.
 To capture this, we vary the number of models $|cal(M)|$ sampled from Equation @eq:base_scenario and assess how
 sensitive methods are to model pool size.
 We later show that small model pools challenge methods that estimate inter-model relationships from historical data.
 
-*Model and Item Heterogeneity.* Model capabilities are notoriously jagged #citep(<dell2026navigating>), so models may differ in their consistency across items (e.g., models may be more reliable in coding), while items may differ in their ability to distinguish models (e.g., writing benchmarks may struggle to separate model ranks).
+*Model and item heteroscedasticity.* Model capabilities are notoriously jagged #citep(<dell2026navigating>), so models may differ in their consistency across items (e.g., models may be more reliable in coding), while items may differ in their ability to distinguish models (e.g., writing benchmarks may struggle to separate model ranks).
 To represent this, we relax the assumption of homogeneous variance $epsilon_(m,x)$:
 
 $
@@ -347,20 +347,21 @@ $
     0,
     underbrace(
       e^(gamma_"model" z_m),
-      "model heterogeneity"
+      "model heteroscedasticity"
     )
     dot
     underbrace(
       e^(-gamma_"item" d_x),
-      "item heterogeneity"
+      "item heteroscedasticity"
     )
-  ),
+  )
+  #h(10pt)
 $
 
 where $z_m$ is standardized model ability.
 We later show that these conditions challenge methods that assume items are equally informative for estimating model performance.
 
-*Annotator Bias and Drift.* Many evaluations (e.g., LLMArena) use human annotations #citep(<zheng2023judging>) as a metric, but this incurs variability over time:
+*Annotator bias and drift.* Many evaluations (e.g., LLMArena) use human annotations #citep(<zheng2023judging>) as a metric, but this incurs variability over time:
 annotators can become more or less strict @wolfe1999detecting, or drop out and get replaced by less consistent annotators @mccaffrey2022best.
 To model these settings, we perturb the true score $v^*(m,x)$ with annotator-specific bias $b_(a_x)$, time-dependent strictness $delta_"strict" t_x$, and time-dependent inconsistency noise $tau + delta_"incons" t_x$ to compute an observed score $tilde(v)(m,x)$:
 
@@ -383,7 +384,7 @@ where $a_x$ denotes the annotator and $t_x in [0,1]$
 denotes time.
 We later show these settings escape methods that over-rely on historical evaluation data to estimate future scores.
 
-*Automated Metric Noise.* Automated evaluation metrics are often used as inexpensive but noisy proxies for stronger signals like human judgments @rei2020comet.
+*Noisy automated metrics.* Automated evaluation metrics are often used as inexpensive but noisy proxies for stronger signals like human judgments @rei2020comet.
 To simulate this noise, we further perturb our latent metric score $hat(v)$ with an adjustable error rate:
 
 $

@@ -15,6 +15,7 @@
 #let data_meta = toml("assets/04-results_meta.toml")
 #let data_fam = toml("assets/06-family_analyses.toml")
 #let data_repro = toml("assets/07-repro.toml").row
+#let data_stoch = toml("assets/08-stochasticity.toml")
 
 // Hofmann et al., (2025)
 #let citet = cite.with(form: "prose")
@@ -708,6 +709,13 @@ Because no efficient evaluation method models temporal annotator state or annota
 Drift must instead be mitigated during data collection: randomizing the order of models and items across time, routing shared anchor items across annotators for calibration, and avoiding sequential evaluation of one model after another.
 ]
 
+== Stochasticity and statistical significance
+
+To separate reliable gains from randomness (pun not intended), we evaluate all methods across repeated random seeds on the base scenario and run paired significance tests against single-run uniform random sampling (@sec:stochasticity, @tab:stochasticity).
+Even in this favorable base setting, several methods remain statistically indistinguishable from random sampling, especially on top-weighted ranking where single-run variance is widest.
+Only a small handful of methods significantly outperform uniform random sampling across all four objectives simultaneously, while over half remain significantly worse on model-level score estimation.
+Across families, reweighted coresets keep run-to-run spread tight, whereas sequential bandits, arenas, and uncalibrated adaptive methods vary widely across seeds and frequently lose to a single random draw.
+
 = Which Efficient Evaluation Method?
 <sec:which_to_use>
 
@@ -977,3 +985,137 @@ When the two implementations disagree, we find the responsible component by swap
 ) <tab:repro>
 
 The failure modes in @sec:which_to_use therefore reflect the method families rather than our implementation.
+
+= Stochasticity and Statistical Testing
+<sec:stochasticity>
+
+To assess run-to-run variability and statistical significance on the _Base_ scenario, we run every method across #data_stoch.n_seeds independent random seeds (each generating a fresh 16-model, 500-item benchmark, item ordering, and internal policy seed, averaged over the 10%--50% budgets).
+Unlike the multi-seed baseline average in @tab:res_tau to @tab:res_bench_mae, _Random (uniform)_ is also evaluated as a single run per seed here so that its point cloud reflects the true single-run variance of uniform random sampling.
+For each method and objective, we test the paired per-seed differences against _Random (uniform)_ with a two-sided Wilcoxon signed-rank test and apply Benjamini--Hochberg false-discovery-rate correction ($q < 0.05$) across all #data_stoch.summary.n_methods_tested non-random methods.
+Across the four objectives, #data_stoch.summary.corr_tau.n_better/#data_stoch.summary.n_methods_tested methods significantly beat uniform random sampling on global ranking (#data_stoch.summary.corr_tau.n_tie #if data_stoch.summary.corr_tau.n_tie == 1 [tie] else [ties], #data_stoch.summary.corr_tau.n_worse worse), #data_stoch.summary.corr_wtau.n_better/#data_stoch.summary.n_methods_tested on top-weighted ranking (#data_stoch.summary.corr_wtau.n_tie #if data_stoch.summary.corr_wtau.n_tie == 1 [tie] else [ties], #data_stoch.summary.corr_wtau.n_worse worse), #data_stoch.summary.mae_model.n_better/#data_stoch.summary.n_methods_tested on model-level MAE (#data_stoch.summary.mae_model.n_tie #if data_stoch.summary.mae_model.n_tie == 1 [tie] else [ties], #data_stoch.summary.mae_model.n_worse worse), and #data_stoch.summary.mae_item.n_better/#data_stoch.summary.n_methods_tested on item-level MAE (#data_stoch.summary.mae_item.n_tie #if data_stoch.summary.mae_item.n_tie == 1 [tie] else [ties], #data_stoch.summary.mae_item.n_worse worse).
+Only #data_stoch.summary.n_better_all4/#data_stoch.summary.n_methods_tested methods significantly outperform uniform random sampling across all four objectives simultaneously, and only #data_stoch.summary.n_never_worse/#data_stoch.summary.n_methods_tested avoid being significantly worse on at least one objective (@tab:stochasticity).
+
+#{
+  let stoch_cols = (
+    (key: "corr_tau", title: [Ranking Global], lo: 0.45, hi: 1.00, higher: true, l_lbl: [0.45 (bad)], r_lbl: [1.00 (good)]),
+    (key: "corr_wtau", title: [Ranking Weighted], lo: 0.45, hi: 1.00, higher: true, l_lbl: [0.45 (bad)], r_lbl: [1.00 (good)]),
+    (key: "mae_model", title: [MAE Model], lo: 0.10, hi: 0.00, higher: false, l_lbl: [0.10 (bad)], r_lbl: [0.00 (good)]),
+    (key: "mae_item", title: [MAE Item], lo: 0.45, hi: 0.00, higher: false, l_lbl: [0.45 (bad)], r_lbl: [0.00 (good)]),
+  )
+
+  let plot_w = 62pt
+  let plot_h = 9pt
+  let badge_s = 7.8pt
+  let badge_gap = 0.2pt
+
+  let map_t = (v, col) => if col.higher {
+    (v - col.lo) / (col.hi - col.lo)
+  } else {
+    (col.lo - v) / (col.lo - col.hi)
+  }
+
+  let status_badge = status => {
+    if status == "better" {
+      box(width: badge_s, height: badge_s, radius: 1.4pt, fill: COL_GOOD_CELL, {
+        place(top + left, line(start: (1.6pt, 4.1pt), end: (3.3pt, 5.8pt), stroke: 1.0pt + black))
+        place(top + left, line(start: (3.1pt, 5.8pt), end: (6.3pt, 2.0pt), stroke: 1.0pt + black))
+      })
+    } else if status == "worse" {
+      box(width: badge_s, height: badge_s, radius: 1.4pt, fill: COL_BAD_CELL, {
+        place(top + left, line(start: (2.1pt, 2.1pt), end: (5.7pt, 5.7pt), stroke: 1.0pt + black))
+        place(top + left, line(start: (5.7pt, 2.1pt), end: (2.1pt, 5.7pt), stroke: 1.0pt + black))
+      })
+    } else if status == "ref" {
+      box(width: badge_s, height: badge_s)
+    } else {
+      box(width: badge_s, height: badge_s, radius: 1.4pt, fill: COL_NEUTRAL_CELL, {
+        place(top + left, line(start: (2.0pt, 3.9pt), end: (5.8pt, 3.9pt), stroke: 1.0pt + luma(95)))
+      })
+    }
+  }
+
+  let strip_cell = (entry, col) => {
+    let st = entry.status
+    let dot_col = if st == "better" {
+      COL_GOOD.darken(12%).transparentize(45%)
+    } else if st == "worse" {
+      COL_BAD.darken(8%).transparentize(45%)
+    } else {
+      luma(85).transparentize(45%)
+    }
+    let mean_col = if st == "better" {
+      COL_GOOD.darken(35%)
+    } else if st == "worse" {
+      COL_BAD.darken(30%)
+    } else {
+      luma(40)
+    }
+
+    let rand_mean = data_stoch.summary.at(col.key).rand_mean
+    let rx = calc.clamp(map_t(rand_mean, col), 0.0, 1.0) * plot_w
+    let mx = calc.clamp(map_t(entry.mean, col), 0.0, 1.0) * plot_w
+    let has_left_outlier = entry.points.any(v => map_t(v, col) < 0.0)
+
+    let strip = box(width: plot_w, height: plot_h, {
+      // Continuous dashed reference line for Random (uniform) mean
+      place(top + left, dx: rx, line(start: (0pt, 0pt), end: (0pt, plot_h), stroke: (paint: luma(85), thickness: 0.6pt, dash: (1.4pt, 1.0pt))))
+      // Individual seed points with deterministic vertical jitter
+      for (i, v) in entry.points.enumerate() {
+        let t = map_t(v, col)
+        if t >= 0.0 {
+          let x = calc.clamp(t, 0.0, 1.0) * (plot_w - 2.0pt) + 1.0pt
+          let jy = ((calc.rem(i * 37 + 11, 53) / 52.0) - 0.5) * 4.2pt
+          place(top + left, dx: x - 0.85pt, dy: plot_h / 2 + jy - 0.85pt, circle(radius: 0.85pt, fill: dot_col, stroke: none))
+        }
+      }
+      // Left-edge triangle marker when one or more seeds fall past the worst display bound
+      if has_left_outlier {
+        place(top + left, polygon(fill: mean_col, (0.4pt, plot_h / 2), (2.8pt, plot_h / 2 - 1.7pt), (2.8pt, plot_h / 2 + 1.7pt)))
+      }
+      // Vertical tick at the multi-seed mean
+      if map_t(entry.mean, col) >= 0.0 {
+        place(top + left, dx: mx, line(start: (0pt, 1.0pt), end: (0pt, plot_h - 1.0pt), stroke: 1.1pt + mean_col))
+      }
+    })
+
+    box(baseline: 0pt)[#strip#h(badge_gap)#status_badge(st)]
+  }
+
+  let axis_header = col => {
+    box(width: plot_w + badge_gap + badge_s, height: 9pt, {
+      place(top + left, text(size: 5.8pt, fill: luma(90), col.l_lbl))
+      place(top + left, dx: plot_w - 32pt, box(width: 32pt, align(right, text(size: 5.8pt, fill: luma(90), col.r_lbl))))
+    })
+  }
+
+  figure(
+    scope: "parent",
+    placement: top,
+    caption: [
+      Per-seed distributions and paired statistical significance against _Random (uniform)_ on the _Base_ scenario across #data_stoch.n_seeds independent seeds (right is always better; dashed line marks the _Random (uniform)_ mean; vertical tick marks each method's mean; left triangle flags seeds worse than the left display bound).
+      Badges indicate two-sided paired Wilcoxon signed-rank tests with Benjamini--Hochberg FDR correction ($q < 0.05$): green checkmark = significantly better, gray dash = statistically indistinguishable, red cross = significantly worse.
+      Methods are sorted by net significant wins minus losses across the four objectives.
+    ],
+    {
+      set text(size: 7.6pt)
+      set par(leading: 0.45em)
+      show "Random (uniform)": strong[Random (uniform)]
+      table(
+        columns: (auto,) + (84pt,) * 4,
+        rows: (20pt,) + (11.6pt,) * data_stoch.method_order.len(),
+        column-gutter: 1fr,
+        inset: (x: 3pt, y: 0pt),
+        align: (left + horizon,) + (center + horizon,) * 4,
+        toprule(),
+        strong[Method],
+        ..stoch_cols.map(c => strong(c.title)+ linebreak()+axis_header(c)+v(-5pt)),
+        midrule(),
+        ..data_stoch.method_order.map(m => (
+          m+h(-20pt),
+          ..stoch_cols.map(c => strip_cell(data_stoch.methods.at(m).at(c.key), c)),
+        )).flatten(),
+        bottomrule(),
+      )
+    },
+  )
+} <tab:stochasticity>

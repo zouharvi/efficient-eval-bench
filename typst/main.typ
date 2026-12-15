@@ -17,6 +17,13 @@
 #let data_repro = toml("assets/07-repro.toml").row
 #let data_stoch = toml("assets/08-stochasticity.toml")
 
+#let cmodel = rgb("#1b5e20")
+#let citem = rgb("#0d47a1")
+#let cmetric = rgb("#e65100")
+#let cannot = rgb("#b71c1c")
+#let clr(c, body) = text(fill: c, body)
+#let lbl(s) = text(size: 8pt, s)
+
 // Hofmann et al., (2025)
 #let citet = cite.with(form: "prose")
 // (Hofmann et al., 2025)
@@ -315,6 +322,8 @@ While some efficient evaluation methods adaptively select item+model pairs via o
 Both are compatible with our formulation, as $pi$ can ignore new evaluation results for the latter.
 See @sec:methods_description for full descriptions of all methods.
 
+
+
 = EfficientEvalBench: A controlled benchmark for efficient evaluation
 
 Most meta-evaluations for efficient evaluation rely on data from existing evaluation runs (@sec:related_work), which is ecologically valid but the lack of control impedes stress-testing specific evaluation settings and isolating why methods fail.
@@ -326,11 +335,13 @@ We start with a base scenario grounded in common modeling assumptions, then syst
 We describe them now, with full parameter values in @sec:scenarios_all.
 
 *Base scenario.*
-Inspired by common modeling assumptions in Item Response Theory #citep(<lord1968statistical>), we start with an additive generative process where model $m$'s clean score on item $x$ depends on model ability $theta_m$, item easiness $d_x$, and homoscedastic residual noise $epsilon_(m,x)$, clipped to $[0, 1]$:
-
+Inspired by common modeling assumptions in Item Response Theory #citep(<lord1968statistical>), we start with an additive generative process where model $m$'s clean score on item $x$ depends on model ability $theta_m$, item easiness $d_x$, and homoscedastic residual noise $epsilon_(m,x)$.
 $
-  v^*_(m,x) &= "clip"(theta_m + d_x + epsilon_(m,x), 0, 1), \
-  epsilon_(m,x) &~ cal(N)(0, sigma_0^2),
+  v^*_(m,x) &=
+    clr(cmodel, theta_m)
+    + clr(citem, d_x)
+    + epsilon_(m,x) \
+  epsilon_(m,x) &~ cal(N)(0, sigma_0^2)
 $<eq:base_scenario>
 
 where $sigma_0 = overline(theta)$ scales base noise to the mean model ability.
@@ -338,7 +349,8 @@ Below, we progressively relax these assumptions to stress-test efficient evaluat
 
 *Number of models.*
 While efficient evaluation methods often draw from measurement theory approaches with hundreds of test-takers @lord2012applications, model pools in AI evaluation are often much sparser.
-To capture this, we vary the number of models $|cal(M)|$ sampled from Equation @eq:base_scenario and assess how sensitive methods are to model pool size.
+To capture this, we vary the number of models
+$clr(cmodel, |cal(M)|)$ sampled from Equation @eq:base_scenario and assess how sensitive methods are to model pool size.
 We later show that small model pools challenge methods that estimate item parameters from evaluation data.
 
 *Model and item heteroscedasticity.*
@@ -346,21 +358,19 @@ Model capabilities are notoriously jagged #citep(<dell2026navigating>), so model
 To represent this, we relax the assumption of homogeneous variance $epsilon_(m,x)$:
 
 $
-  epsilon_(m,x) ~ cal(N)(
+  epsilon_(m,x) ~ cal(N)\(
     0,
     sigma_0^2
-    dot
-    underbrace(
+    dot clr(cmodel, underbrace(
       c_m e^(gamma_"model" z_m),
       "model hetero."
-    )
-    dot
-    underbrace(
+    ))
+    dot clr(citem, underbrace(
       c_x e^(-gamma_"item" d_x),
       "item hetero."
-    )
-  ),
-$
+    ))
+  )
+$<eq:hetero>
 
 where $z_m$ is standardized model ability and $c_m, c_x$ normalize each multiplier to unit mean so overall noise remains comparable to the base scenario.
 We later show that these conditions challenge methods that assume items or models share a uniform noise scale.
@@ -371,17 +381,26 @@ To model these settings, we perturb the raw score before clipping with annotator
 
 $
   tilde(v)_(m,x) &=
-    "clip"\(theta_m + d_x + epsilon_(m,x) + eta_(m,x) \
-    &#h(2.1em) + underbrace(b_(a_(m,x)), "annotator bias")
-    - underbrace(delta_"strict" t_x, "strictness drift"), 0, 1\), \
-  eta_(m,x) &~ cal(N)(
-    0,
-    underbrace(
-      (tau + delta_"incons" t_x)^2,
-      "annotator inconsistency"
-    )
-  ),
-$
+    clr(cmodel, theta_m)#h(0pt)
+    + clr(citem, d_x)#h(0pt)
+    + epsilon_(m,x)#h(0pt)
+    + clr(cannot, eta_(m,x))
+    +#h(-10pt) clr(cannot, underbrace(
+      b_(a_(m,x)), "annotator bias"
+    ))#h(-1pt)
+    - clr(cannot, underbrace(
+      delta_"strict" t_x,
+      #move(dy: 3pt, "strictness drift")
+    ))#h(10pt) \
+  clr(cannot, eta_(m,x)) &~
+    clr(cannot, cal(N)(
+      0,
+      underbrace(
+        (tau + delta_"incons" t_x)^2,
+        "annotator inconsistency"
+      )
+    ))
+$<eq:annotator>
 
 where $a_(m,x)$ denotes the assigned annotator and $t_x in [0,1]$ denotes normalized annotation time in dataset order.
 Meta-evaluation always compares predictions against the clean ground-truth scores $v^*_(m,x)$.
@@ -391,12 +410,13 @@ Automated evaluation metrics are often used as inexpensive but noisy proxies for
 To simulate this noise, we perturb the clean score $v^*_(m,x)$ with an adjustable error rate (global or domain-dependent) and clip to $[0, 1]$:
 
 $
-  limits(v)^"metric" #h(-8pt)_(m,x) = "clip"(v^*_(m,x)
-  + underbrace(
+  limits(v)^"metric" #h(-8pt)_(m,x)
+  = v^*_(m,x)
+  + clr(cmetric, underbrace(
     cal(N)(0, sigma_"metric"^2),
     "metric noise"
-  ), 0, 1).
-$
+  )).
+$<eq:metric>
 
 This condition allows us to assess the robustness of methods that rely on inexpensive proxy scores to select items or predict benchmark scores.
 
@@ -405,47 +425,7 @@ We vary one factor of our sampler at a time (number of models, item and model he
 The combined generative process is summarized in #ref(<fig:synth_data_gen>), with exact scenario parameters and budget protocol in @tab:scenarios (@sec:scenarios_all).
 
 
-#{
-  let cmodel = rgb("#1b5e20")
-  let citem = rgb("#0d47a1")
-  let cmetric = rgb("#e65100")
-  let cannot = rgb("#b71c1c")
-  let clr(c, body) = text(fill: c, body)
-  let lbl(s) = text(size: 8pt, s)
 
-  set math.equation(numbering: none)
-  [
-    #figure(
-      kind: math.equation,
-      scope: "parent",
-      placement: top,
-      caption: [
-        Generative process for synthetic _EfficientEvalBench_ scores of model $m$ on item $x$ (all observed and clean scores are clipped to $[0, 1]$, and heteroscedasticity multipliers are normalized to unit mean).
-      ]+v(10pt),
-      block(width: 100%, inset: (y: 8pt))[
-        #set text(size: 10.5pt)
-        $
-          tilde(v)_(m,x)
-          &= clr(cmodel, overbrace(theta_m, lbl("model ability")))
-          + clr(citem, underbrace(d_x, lbl("item easiness")))
-          + cal(N)(
-            0,
-            sigma_0^2
-            dot clr(cmodel, overbrace(c_m e^(gamma_"model" z_m), lbl("model hetero.")))
-            dot clr(citem, underbrace(c_x e^(-gamma_"item" d_x), lbl("item hetero.")))
-          )
-          + clr(cannot, overbrace(b_(a_(m,x)) - delta_"strict" t_x, lbl("annotator bias & strictness")))
-          + clr(cannot, underbrace(cal(N)(0, (tau + delta_"incons" t_x)^2), lbl("annotator inconsistency")))
-          \
-          #v(6pt)
-          limits(v)^"metric" #h(-8pt)_(m,x)
-          &= v_(m,x)^*
-          + clr(cmetric, overbrace(cal(N)(0, sigma_"metric"^2), lbl("automated metric noise")))
-        $
-      ],
-    ) <fig:synth_data_gen>
-  ]
-}
 
 = Experiments
 
@@ -508,11 +488,8 @@ Gains in ranking therefore do not imply gains in scoring, and the following subs
 )
 <fig:model_count>
 
-Item-parametric methods draw from techniques in educational testing, estimating item properties such as difficulty and discrimination using hundreds or thousands of students @lord2012applications.
-But in practice, NLP benchmarks often assess only a handful of models, limiting how reliably these methods can estimate item parameters and scores.
-
-@fig:model_count directly shows the consequence.
-With only a few models, item-parametric methods incur substantially higher estimation error than random sampling.
+While item-parametric methods in educational assessment assess scores using hundreds or thousands of students @lord2012applications, in practice, NLP benchmarks often assess only a handful of models.
+@fig:model_count shows the consequence: with only a few models, item-parametric methods incur substantially higher estimation error than random sampling.
 The gap narrows with more models, while random sampling (which does not model items) stays flat.
 
 This failure comes from an imbalance of benchmarks containing many items, but only a handful of models ($|cal(X)| >> |cal(M)|$).
@@ -548,7 +525,7 @@ Non-parametric reweighted coresets and model bandits do not rely on high-varianc
         "Heuristic Filtering",
         "Random (uniform)",
       ).map(fam => (
-        if fam == "Random (uniform)" { emph[Random sampling] } else { fam },
+        fam,
         ..("4", "16", "64", "256").map(n => {
           let r = data_fam.calibration_41b_family.at(fam).at(n)
           cell_colored_model_mae(r.mae_model)
@@ -576,7 +553,7 @@ Non-parametric reweighted coresets and model bandits do not rely on high-varianc
 
 A common heuristic for item selection methods is _separability_: items with high variance or discrimination.
 However, this heuristic buckles when separability reflects item-specific (e.g. ambiguous questions) or model-specific (e.g. LLMs sampled at high temperatures) noise, rather than variance in model ability.
-To isolate these effects, we systematically vary noise across items (_Item hetero._) and across models (_Model hetero._), while models and items stay the same as in the base scenario.
+To stress-test this, we systematically vary noise across items (_Item hetero._) and models (_Model hetero._), following Equation @eq:hetero.
 
 #changed[
 #paragraph[Item heteroscedasticity] breaks unweighted score estimation.
@@ -617,7 +594,7 @@ Methods assuming a single shared noise scale across models (IRT/CAT and pairwise
       ).map(fam => {
         let d = data_fam.family_scenarios.at(fam)
         (
-          if fam == "Random (uniform)" { emph[Random sampling] } else { fam },
+          fam,
           cell_colored_model_mae(d.at("base").mae_model),
           cell_colored_model_mae(d.at("Item heteroscedasticity 2").mae_model),
           cell_colored_wtau(d.at("base").corr_wtau),
@@ -642,10 +619,10 @@ Methods assuming a single shared noise scale across models (IRT/CAT and pairwise
 )
 <fig:metric_noise>
 
-Many methods use an automated metric as a cheap proxy for human scores, either to select items or to predict final benchmark scores.
-While methods assume that the metric is reliable across the benchmark, in practice, NLP evaluations rely on imperfect proxies like COMET @rei2020comet or LLM-as-a-judge @zheng2023judging whose accuracy can degrade globally or on specific subdomains.
+Many methods use an automated metric as a cheap proxy in their policy or estimator.
+But in practice, such proxies, like COMET @rei2020comet or LLM-as-a-judge @zheng2023judging, are imperfect, whose accuracy can degrade globally or on specific subdomains.
 #changed[
-We test both global metric degradation (increasing Gaussian proxy noise $sigma$) and domain-skewed failure (_Metric by group_, where the proxy is reliable on half of the items and noisy on the other half).
+We test both global metric degradation (increasing Gaussian proxy noise $sigma$) and domain-skewed failure (_Metric by group_, where the proxy is reliable on half of the items and noisy on the other half) by adjusting the parameters of Equation @eq:metric.
 
 How a method responds follows directly from how its estimator uses the proxy prediction $f_x$.
 Uncorrected proxy regression predicts benchmark scores directly from $f_x$, passing proxy error straight into $hat(mu)_m$ so that estimation error grows as $cal(O)(sigma_"metric")$, degrading on a noisy subdomain and falling behind random sampling under global metric noise (@tab:metric_noise).
@@ -671,7 +648,7 @@ Finally, unweighted methods that use the proxy only to select items actually _im
         ("Debiased / reweighted proxy", [Debiased / reweighted]),
         ("Proxy selection only (unweighted)", [Selection only]),
         ("No proxy metric", [No proxy used]),
-        ("Random (uniform)", emph[Random sampling]),
+        ("Random (uniform)", [Random (uniform)]),
       ).map(role => (
         role.at(1),
         ..("base", "Metric noise 0.5", "Metric noise 2.0", "Metric by group").map(sc =>
@@ -698,8 +675,8 @@ Finally, unweighted methods that use the proxy only to select items actually _im
 )
 <fig:annot_drift>
 
-Many efficient evaluation methods assume that human annotations come from a stationary distribution, yet annotator behavior shifts over long sessions @kiritchenko-mohammad-2017-best @abercrombie-etal-2023-temporal.#footnote[For example, due to priming effects @vriezen1995priming]
-We simulate three realistic forms of drift: annotators becoming stricter over time, becoming less consistent over time, or dropping out and being replaced by uncalibrated annotators.
+Many efficient evaluation methods assume that human annotations come from a stationary distribution, yet annotator behavior shifts over long sessions @kiritchenko-mohammad-2017-best @abercrombie-etal-2023-temporal (for example, due to priming effects @vriezen1995priming).
+We simulate three realistic forms of drift via Equation @eq:annotator: annotators becoming stricter over time, becoming less consistent over time, or dropping out and being replaced by uncalibrated annotators.
 
 #changed[
 As @fig:annot_drift shows, all three forms of drift hurt every method family that relies on human labels.
@@ -791,6 +768,38 @@ which we feel must be specifically highlighted here.
 #bibliography(("bibliography.bib", "assets/papers.bib"))
 
 #show: appendix
+
+
+#figure(
+  kind: math.equation,
+  scope: "parent",
+  placement: top,
+  caption: [
+    Generative process for synthetic _EfficientEvalBench_ scores of model $m$ on item $x$ (all observed and clean scores are clipped to $[0, 1]$, and heteroscedasticity multipliers are normalized to unit mean).
+  ]+v(10pt),
+  block(width: 100%, inset: (y: 8pt))[
+    #set math.equation(numbering: none)
+    #set text(size: 10.5pt)
+    $
+      tilde(v)_(m,x)
+      &= clr(cmodel, overbrace(theta_m, lbl("model ability")))
+      + clr(citem, underbrace(d_x, lbl("item easiness")))
+      + cal(N)(
+        0,
+        sigma_0^2
+        dot clr(cmodel, overbrace(c_m e^(gamma_"model" z_m), lbl("model hetero.")))
+        dot clr(citem, underbrace(c_x e^(-gamma_"item" d_x), lbl("item hetero.")))
+      )
+      + clr(cannot, overbrace(b_(a_(m,x)) - delta_"strict" t_x, lbl("annotator bias & strictness")))
+      + clr(cannot, underbrace(cal(N)(0, (tau + delta_"incons" t_x)^2), lbl("annotator inconsistency")))
+      \
+      #v(6pt)
+      limits(v)^"metric" #h(-8pt)_(m,x)
+      &= v_(m,x)^*
+      + clr(cmetric, overbrace(cal(N)(0, sigma_"metric"^2), lbl("automated metric noise")))
+    $
+  ],
+) <fig:synth_data_gen>
 
 // stress-test scenarios, with the unperturbed Homosc. setup as baseline
 #let columns = (
@@ -955,42 +964,40 @@ Most methods reproduce fully or partially; the remaining differences are mostly 
 
 The first check tells us whether the original code is a trustworthy reference; since the paper numbers were obtained with other hardware and library versions, we accept small differences there.
 The second check then compares item selections, estimates, and final scores against the original code rather than the paper.
-When the two implementations disagree, we find the responsible component by swapping it between them, for example by running our selection loop with the original's item parameters.
 
-@tab:repro groups the outcomes into matches; close matches, where the selection and the estimator behave like the original when given the same inputs and the small remaining gap traces back to a single simplified component, such as how item parameters are fitted; and variants, which follow the same idea as the original in a form that fits our unified setup, so their results describe a closely related variant of the method.
-The failure modes in @sec:which_to_use therefore reflect the method families rather than our implementation.
-
-// Vilém: Why is Metric Variance, Average, Consistency grouped together? Those are different methods and they'll have different results.
+For methods without public code we compare our re-implementation directly with the numbers reported in the paper.
+@tab:repro lists all methods and marks the results that differ from their reference.
 
 #figure(
   placement: none,
   caption: [
-    Results of re-implemented methods with public code against the authors' original repositories on their target benchmarks.
-    *Paper*: value reported by the authors; *Orig.*: authors' code rerun; *Ours*: our re-implementation on identical inputs and seeds.
-  ],
+    Verification of re-implemented methods on the original papers' target benchmarks.
+    *Paper*: value reported by the authors; *Orig.*: authors' code rerun (-- if not run); *Ours*: our re-implementation on identical inputs and seeds.
+    ],
   {
     show table.cell: set text(size: 8pt)
-    let groups = (("match", [Match]), ("close", [Close match]), ("variant", [Variant]))
+    let flag(v, d) = if d [#v] else [#v]
     table(
-      columns: 5,
+      columns: (auto, auto, 34pt, 34pt, 34pt),
       align: (left, left, right, right, right),
       row-gutter: -3pt,
       toprule(),
-      strong[Method], strong[Original benchmark & metric], strong[Paper], strong[Original], strong[Reimplementation],
-      ..groups.map(((key, title)) => (
-        midrule(),
-        table.cell(colspan: 5, strong(title)),
-        ..data_repro.filter(r => r.group == key).map(r => (
-          r.method, eval(r.bench, mode: "markup"), r.paper, r.orig, r.ours,
-        )).flatten(),
+      strong[Method], strong[Original benchmark & metric], strong[Paper], strong[Orig.], strong[Ours],
+      midrule(),
+      ..data_repro.map(r => (
+        emph(r.method), eval(r.bench, mode: "markup"), r.paper, flag(r.orig, r.orig_differs), flag(r.ours, r.ours_differs),
       )).flatten(),
       bottomrule(),
     )
   }
 ) <tab:repro>
 
+The failure modes in @sec:which_to_use therefore reflect the method families rather than our implementation.
 
-#v(1fr)
+// Vilém: Why is Metric Variance, Average, Consistency grouped together? Those are different methods and they'll have different results.
+
+
+
 
 = Stochasticity and Statistical Testing
 <sec:stochasticity>
@@ -1124,3 +1131,4 @@ Most methods significantly beat random sampling on item-level score estimation a
     },
   )
 } <tab:stochasticity>
+

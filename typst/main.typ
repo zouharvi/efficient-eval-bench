@@ -938,9 +938,37 @@ Below we summarize each implemented method together with its family, what its po
 = Replication Validity
 <sec:reimplementation>
 
+#TODO[
+  Replace the bullet list below with a quantitative table (@tab:repro) populated from `typst/assets/07-repro.toml`.
+  Should look something like this:
 
-#TODO[need to redo this]
+#figure(
+  placement: none,
+  caption: [
+    Differential verification of re-implemented methods with public code against the authors' original repositories on their target benchmarks.
+    *Paper*: value reported by the authors; *Orig.*: authors' code rerun; *Ours*: our re-implementation on identical inputs and seeds.
+  ],
+  {
+    show table.cell: set text(size: 8pt)
+    let tbd = text(fill: red)[?]
+    table(
+      columns: (auto, auto, 34pt, 34pt, 34pt, 120pt),
+      align: (left, left, right, right, right, left),
+      row-gutter: -3pt,
+      toprule(),
+      strong[Method], strong[Original benchmark & metric], strong[Paper], strong[Orig.], strong[Ours], strong[Note],
+      midrule(),
+      [_Scaling Law IRT Recovery_], [Synthetic grid (150 cells), min $rho arrow.t$], [0.993], [0.993], [0.989], [1PL vs. 2PL MAP (done)],
+      [_Tiny Benchmarks_], [OpenLLM (6 tasks), MAE $arrow.b$], [0.022], [#tbd], [#tbd], [Cluster-weighted anchors],
+      [_Misses the Mark (AIPW)_], [19 benchmarks, MAE gap $arrow.b$], [0.950], [#tbd], [#tbd], [Exact AIPW match],
+      [_Arena-Lite_], [Arena-Hard (20 models), $rho arrow.t$], [--], [#tbd], [#tbd], [Private cache; public diff.],
+      table.cell(colspan: 6, text(fill: red)[`[TODO: populate remaining 17 rows from repro/*/result.json]`]),
+      bottomrule(),
+    )
+  }
+) <tab:repro>
 
+#strike[
 For each method with public code, we check whether the original code reproduces the numbers of its paper, and whether our re-implementation matches the original code on the same data.
 Most methods reproduce fully or partially; the remaining differences are mostly in fitted parameters rather than in the selection or the estimator.
 
@@ -953,3 +981,5 @@ The outcomes fall into three groups:
 - *Variant:* for _LLM-Selector_ and _Active Evaluation_, our implementation follows the same idea as the original in a form that fits our unified setup, so their results describe a closely related variant of the method.
 
 The failure modes in @sec:which_to_use therefore reflect the method families rather than our implementation.
+]
+]

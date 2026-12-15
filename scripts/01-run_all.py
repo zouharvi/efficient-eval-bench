@@ -29,7 +29,7 @@ if os.path.exists("computed/01-results_all.toml") and not args.no_reuse:
 else:
     results_out = {}
 
-BUDGETS_FRAC = np.linspace(0.1, 1.0, 10)
+BUDGETS_FRAC = np.linspace(0.1, 0.5, 5)
 
 # prepare the parallelization queue lazily (do not materialize or pickle all datasets up front)
 parallelization_queue = []

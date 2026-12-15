@@ -132,6 +132,7 @@ def generate_calibration_bank_data(seed: int, n_train: int, n_target: int = 4, i
     """
     rng_base = np.random.RandomState(seed)
     rng_hist = np.random.RandomState(seed + 10_000)
+    rng_emb = np.random.RandomState(seed + 3_000)
 
     target_latent = np.clip(rng_base.normal(loc=0.70, scale=0.25, size=n_target), 0, 1)
     items_latent = rng_base.normal(loc=0, scale=1, size=items)
@@ -141,7 +142,12 @@ def generate_calibration_bank_data(seed: int, n_train: int, n_target: int = 4, i
     hist_latent = np.clip(rng_hist.normal(loc=0.70, scale=0.25, size=extra), 0, 1) if extra > 0 else np.array([])
     all_latent = np.concatenate([target_latent, hist_latent])
 
-    W = rng_base.normal(size=(n_target, 64))
+    latent_emb_dim = 8
+    item_features = rng_emb.normal(size=(items, latent_emb_dim))
+    item_features[:, 0] = items_latent
+    W_emb = rng_emb.normal(size=(latent_emb_dim, 64))
+    item_embs = item_features @ W_emb + rng_emb.normal(scale=0.05, size=(items, 64))
+    item_embs /= np.maximum(np.linalg.norm(item_embs, axis=1, keepdims=True), 1e-12)
 
     data_out: Data = []
     for item_i, d_x in enumerate(items_latent):
@@ -166,10 +172,7 @@ def generate_calibration_bank_data(seed: int, n_train: int, n_target: int = 4, i
             scores_dict[name] = s
             scores_metric_dict[name] = {"metric": sm}
 
-        t_vec = np.array([scores_dict[f"model_{m_i + 1}"] for m_i in range(n_target)], dtype=float)
-        emb = t_vec @ W + rng_base.normal(scale=0.05, size=64)
-        norm = float(np.linalg.norm(emb))
-        emb = (emb / (norm if norm > 0 else 1.0)).tolist()
+        emb = item_embs[item_i].tolist()
 
         data_out.append(
             {
@@ -187,7 +190,7 @@ def _eval_41b_task(args):
     method_name, is_bandit, n_train, data_seed = args
     method_fn = efficient_eval_bench.methods.METHODS_BUDGETS[method_name]
     target_models = [f"model_{i + 1}" for i in range(4)]
-    budgets_frac = np.linspace(0.1, 1.0, 10)
+    budgets_frac = np.linspace(0.1, 0.5, 5)
 
     # Bandits & arenas allocate evaluation queries directly among the 4 competing candidate models;
     # item-calibrating methods fit item parameters/clusters/regressors across all n_train models.

@@ -111,8 +111,8 @@ def main() -> None:
                 w_max = float(np.max(w))
                 w = 0.5 * w / w_max if w_max > 0 else np.zeros_like(w)
 
-                ax.fill_betweenx(y, pos - w - 0.01, pos, where=y <= rand, interpolate=True, color="#273", lw=0, zorder=2) # type: ignore
-                ax.fill_betweenx(y, pos - w - 0.01, pos, where=y >= rand, interpolate=True, color="#f76", lw=0, zorder=2) # type: ignore
+                ax.fill_betweenx(y, pos - w - 0.01, pos, where=y <= rand, interpolate=True, color="#16a34a", lw=0, zorder=2) # type: ignore
+                ax.fill_betweenx(y, pos - w - 0.01, pos, where=y >= rand, interpolate=True, color="#ef4444", lw=0, zorder=2) # type: ignore
 
                 pct = 100.0 * float(np.mean(scores > rand))
                 y_text = rand

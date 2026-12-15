@@ -72,8 +72,8 @@ def main() -> None:
 
             green_mask = x <= rand if lower_is_better else x >= rand
             red_mask = x >= rand if lower_is_better else x <= rand
-            ax.fill_between(x, 0, h + 0.04, where=green_mask, interpolate=True, color="#273", lw=0, zorder=2)
-            ax.fill_between(x, 0, h + 0.04, where=red_mask, interpolate=True, color="#f76", lw=0, zorder=2)
+            ax.fill_between(x, 0, h + 0.04, where=green_mask, interpolate=True, color="#16a34a", lw=0, zorder=2)
+            ax.fill_between(x, 0, h + 0.04, where=red_mask, interpolate=True, color="#ef4444", lw=0, zorder=2)
 
             pct = 100.0 * float(np.mean(scores > rand if lower_is_better else scores < rand))
             if metric == "mae_item":

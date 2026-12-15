@@ -37,7 +37,7 @@
 
 #let affls = (
   ethz: ("ETH Zurich", ),
-  sapienza: ("Sapienza Universityin Rome",),
+  sapienza: ("Sapienza University Rome",),
   umd: ("University of Maryland", ),
   copenhagen: ("University of Copenhagen", )
 )
@@ -82,7 +82,6 @@
   accepted: if ANONYMOUS { false } else { none },
 )
 
-#show figure: set text(size: 8pt)
 #set figure(gap: 0pt)
 #show heading.where(level: 5): x => paragraph(x.body)
 
@@ -112,7 +111,7 @@ Through controlled synthetic scenarios that simulate real-world evaluation const
 Our findings (@fig:dist_global) indicate that while the computational overhead of these methods is modest, very few surpass random sampling across all tested efficiency objectives.
 Worse, our setup reveals that these methods overlook important real-world evaluation scenarios that challenge their underlying modeling assumptions: evaluating only a handful of models, facing uneven item or model noise (heteroscedasticity), relying on noisy automated metrics, or annotator drift.
 Luckily, the failure modes are predictable, which informs our recommendations:
-#block(inset: 4pt, fill: green.lighten(80%), width: 100%)[
+#block(inset: 4pt, fill: COL_GOOD_CELL.lighten(20%), width: 100%)[
 *Recommendation for developers of efficient evaluation methods:*
 (1) Complement real leaderboards with controlled synthetic stress tests (EfficientEvalBench) that isolate common points of failure.
 (2) Report multiple meta-evaluation objectives.
@@ -147,39 +146,39 @@ Refer to @tab:susceptibility for choosing the right method.
       strong[Annot.\ drift],
       midrule(),
       [IRT & Adaptive Testing],
-      table.cell(fill: red.lighten(75%))[Breaks],
-      table.cell(fill: yellow.lighten(70%))[Mild],
-      table.cell(fill: red.lighten(75%))[Breaks],
-      table.cell(fill: yellow.lighten(70%))[Mild],
-      table.cell(fill: red.lighten(75%))[Breaks],
+      table.cell(fill: COL_BAD_CELL)[Breaks],
+      table.cell(fill: COL_WARN_CELL)[Mild],
+      table.cell(fill: COL_BAD_CELL)[Breaks],
+      table.cell(fill: COL_WARN_CELL)[Mild],
+      table.cell(fill: COL_BAD_CELL)[Breaks],
 
       [Proxy Regression],
-      table.cell(fill: green.lighten(75%))[Safe],
-      table.cell(fill: green.lighten(75%))[Safe],
-      table.cell(fill: green.lighten(75%))[Safe],
-      table.cell(fill: red.lighten(75%))[Breaks],
-      table.cell(fill: yellow.lighten(70%))[Mild],
+      table.cell(fill: COL_GOOD_CELL)[Safe],
+      table.cell(fill: COL_GOOD_CELL)[Safe],
+      table.cell(fill: COL_GOOD_CELL)[Safe],
+      table.cell(fill: COL_BAD_CELL)[Breaks],
+      table.cell(fill: COL_WARN_CELL)[Mild],
 
       [Heuristic Filtering],
-      table.cell(fill: green.lighten(75%))[Safe],
-      table.cell(fill: red.lighten(75%))[Breaks],
-      table.cell(fill: yellow.lighten(70%))[Mild],
-      table.cell(fill: green.lighten(75%))[Safe],
-      table.cell(fill: red.lighten(75%))[Breaks],
+      table.cell(fill: COL_GOOD_CELL)[Safe],
+      table.cell(fill: COL_BAD_CELL)[Breaks],
+      table.cell(fill: COL_WARN_CELL)[Mild],
+      table.cell(fill: COL_GOOD_CELL)[Safe],
+      table.cell(fill: COL_BAD_CELL)[Breaks],
 
       [Reweighted Coresets],
-      table.cell(fill: green.lighten(75%))[Safe],
-      table.cell(fill: green.lighten(75%))[Safe],
-      table.cell(fill: green.lighten(75%))[Safe],
-      table.cell(fill: green.lighten(75%))[Safe],
-      table.cell(fill: red.lighten(75%))[Breaks],
+      table.cell(fill: COL_GOOD_CELL)[Safe],
+      table.cell(fill: COL_GOOD_CELL)[Safe],
+      table.cell(fill: COL_GOOD_CELL)[Safe],
+      table.cell(fill: COL_GOOD_CELL)[Safe],
+      table.cell(fill: COL_BAD_CELL)[Breaks],
 
       [Bandits & Arenas],
-      table.cell(fill: green.lighten(75%))[Safe],
-      table.cell(fill: green.lighten(75%))[Safe],
-      table.cell(fill: red.lighten(75%))[Breaks],
-      table.cell(fill: green.lighten(75%))[Safe],
-      table.cell(fill: red.lighten(75%))[Breaks],
+      table.cell(fill: COL_GOOD_CELL)[Safe],
+      table.cell(fill: COL_GOOD_CELL)[Safe],
+      table.cell(fill: COL_BAD_CELL)[Breaks],
+      table.cell(fill: COL_GOOD_CELL)[Safe],
+      table.cell(fill: COL_BAD_CELL)[Breaks],
       bottomrule(),
     )
   },
@@ -210,7 +209,10 @@ Different from these works, EfficientEvalBench relies on targeted synthetic scen
 Further, our meta-evaluation spans a broad range of methods across adjacent literatures, whereas existing comparisons consider only a handful.
 
 #figure(
-  caption: [Sketch of in-progress evaluation where models have been evaluated on some items with item-level evaluation scores between 0% and 100%. An efficient evaluation method is a policy $pi$ that answers _which model to evaluate next and on which item?_]+TODO[have second panel underneath that sort of predicts the ? values],
+  caption: [
+    Sketch of in-progress evaluation where models have been evaluated on some items with item-level evaluation scores between 0% and 100%.
+    An efficient evaluation method has a policy $pi$ that answers _which model to evaluate next and on which item?_ (top) and an estimator $delta$ that predicts the remaining scores (bottom).
+  ],
   placement: top,
   include "assets/efficient_eval_intro.typ",
 )
@@ -420,7 +422,7 @@ The combined sampling equation is in #ref(<fig:synth_data_gen>).
       caption: [
         Generative process for synthetic _EfficientEvalBench_ scores of model $m$ on item $x$ at annotation time $t_x in [0, 1]$, where $z_m$ is standardized model ability.
         Setting $gamma_"model" = gamma_"item" = 0$ recovers homoscedastic noise, and setting the annotator terms to $0$ yields the clean score $v_(m,x)^*$.
-      ],
+      ]+v(10pt),
       block(width: 100%, inset: (y: 8pt))[
         #set text(size: 10.5pt)
         $
@@ -467,7 +469,7 @@ Indeed, there is a general tradeoff between methods good for item-level predicti
 #let cell_colored_spearman = x => {
   let s = round(x)
   let body = if s.starts-with(sym.minus) or s.starts-with("-") { s } else { [#hide(sym.minus)#s] }
-  cell(s, -0.2, 1.1, body: body)
+  cell(calc.round(x, digits: 2), -0.25, 0.00, 0.80, body: body)
 }
 
 #figure(
@@ -646,7 +648,7 @@ While methods assume that the metric is reliable across the benchmark, in practi
 We test both global metric degradation (increasing Gaussian proxy noise $sigma$) and domain-skewed failure (_Metric by group_, where the proxy is reliable on half of the items and noisy on the other half).
 
 How a method responds follows directly from how its estimator uses the proxy prediction $f_x$.
-Uncorrected proxy regression predicts benchmark scores directly from $f_x$, passing proxy error straight into $hat(mu)_m$ so that estimation error grows as $cal(O)(sigma_"metric")$ and falls behind random sampling once the metric becomes noisy or fails on a subdomain (@tab:metric_noise).
+Uncorrected proxy regression predicts benchmark scores directly from $f_x$, passing proxy error straight into $hat(mu)_m$ so that estimation error grows as $cal(O)(sigma_"metric")$, degrading on a noisy subdomain and falling behind random sampling under global metric noise (@tab:metric_noise).
 By contrast, debiased estimators subtract the proxy residual on the human-evaluated subset $S$, $hat(mu)_m = overline(f)_(cal(X)) + 1 / (|S|) sum_(x in S) (v_(m,x) - f_x)$, yielding zero bias and variance $approx (1 - r^2) sigma_v^2 / (|S|)$ for metric-human correlation $r$: as $r arrow 0$, error smoothly approaches random sampling from below without breaking.
 Finally, unweighted methods that use the proxy only to select items actually _improve_ in Model MAE as metric noise increases, because noise washes out their selection skew and pushes selection closer to uniform random sampling.
 
@@ -680,7 +682,7 @@ Finally, unweighted methods that use the proxy only to select items actually _im
     )
   },
   placement: top,
-  caption: [Model MAE #sym.arrow.b across global metric noise ($sigma$) and subdomain metric failure (_Group_). Uncorrected proxy regression excels with a clean proxy ($r approx 1$) but degrades past random sampling under global or subgroup noise, whereas debiased/reweighted estimators never fall behind random sampling.],
+  caption: [Model MAE #sym.arrow.b across global metric noise ($sigma$) and subdomain metric failure (_Group_). Uncorrected proxy regression excels with a clean proxy ($r approx 1$) but degrades under subgroup noise and falls behind random sampling under global noise, whereas debiased/reweighted estimators never fall behind random sampling.],
 )
 <tab:metric_noise>
 ]
@@ -875,7 +877,7 @@ which we feel must be specifically highlighted here.
 
 The base scenario has 16 models, 500 items, continuous scores in $[0, 1]$, homoscedastic noise, an automated metric with noise $sigma$ = 0.05, and no annotator effects.
 Each other scenario changes one factor of the base scenario (@tab:scenarios); the _16 models_ scenario is identical to the base scenario.
-Each scenario is generated with 5 data seeds, each method is run with budgets of 10%, 20%, ..., 100% of all item+model pairs, and reported numbers average over budgets and data seeds.
+Each scenario is generated with 5 data seeds, each method is run with budgets of 10%, 20%, 30%, 40%, and 50% of all item+model pairs, and reported numbers average over budgets and data seeds.
 
 #box[#figure(
   table(

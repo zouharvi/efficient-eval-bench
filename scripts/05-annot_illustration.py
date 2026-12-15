@@ -29,7 +29,7 @@ for ax, (title, scenario) in zip(axs, PANELS.items()):
     roll_mean = np.array([resid[max(0, i - WINDOW) : i + WINDOW + 1].mean() for i in range(len(data))])
     roll_sd = np.array([resid[max(0, i - WINDOW) : i + WINDOW + 1].std() for i in range(len(data))])
 
-    ax.axhline(0, color="#991b1b", lw=0.8, ls="--", zorder=2)
+    ax.axhline(0, color="#ef4444", lw=0.8, ls="--", zorder=2)
     if title != "Replaced":
         ax.fill_between(t, roll_mean - roll_sd, roll_mean + roll_sd, color="#d4d4d4", lw=0, zorder=1)
         ax.scatter(t, item_mean, s=2, color="#737373", lw=0, zorder=2)

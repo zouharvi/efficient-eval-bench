@@ -1,19 +1,16 @@
 // Native Typst diagram for Figure 2 (in-progress efficient evaluation matrix).
-// Evaluated cells use the exact `white.mix((green, ...), (red, ...))` color scale
-// from `macros.typ`; robot icons, target dashed outline, and arrow use neutral grays.
+// Top panel: policy pi selects the next (model, item) pair to evaluate.
+// Bottom panel: estimator delta predicts the remaining unobserved scores.
+#import "../macros.typ": div_color
 
-#let COL_UNEVAL = luma(240)
-#let COL_UNEVAL_TEXT = luma(125)
+#let COL_UNEVAL = luma(242)
+#let COL_UNEVAL_TEXT = luma(130)
 #let COL_NEUTRAL_DARK = luma(45)
+#let COL_PRED_BORDER = luma(115)
+#let COL_PRED_TEXT = luma(60)
 
-// Exact continuous table cell colormap from `macros.typ` (`min = 0`, `max = 100`).
-#let _data-cell-fill(val, min: 0, max: 100) = {
-  let t = (float(val) - min) / (max - min)
-  white.mix(
-    (green, calc.max(0%, t * 100%)),
-    (red, 40% - calc.max(0%, t * 20%)),
-  )
-}
+// Exact continuous table cell colormap from `macros.typ` (reaches full endpoint saturation at <=22 and >=82).
+#let _data-cell-fill(val, worst: 22, mid: 50, best: 82) = div_color(val, worst, mid, best)
 
 #let _chevron-head(x, y, ux, uy, col, width, head: 3.1pt) = {
   let px = -uy
@@ -112,10 +109,25 @@
   }
 })
 
-#let _score-cell(val, next: false, w: 18pt, h: 14.5pt) = {
-  let bg = if val == none { COL_UNEVAL } else { _data-cell-fill(val) }
+#let _score-cell(
+  val,
+  next: false,
+  predicted: false,
+  w: 18pt,
+  h: 14.5pt,
+  font-size: 7.8pt,
+) = {
+  let bg = if val == none {
+    COL_UNEVAL
+  } else if predicted {
+    _data-cell-fill(val).mix((white, 72%))
+  } else {
+    _data-cell-fill(val)
+  }
   let st = if next {
     (paint: COL_NEUTRAL_DARK, thickness: 1.05pt, dash: (2.3pt, 1.6pt))
+  } else if predicted {
+    (paint: COL_PRED_BORDER, thickness: 0.65pt, dash: (1.8pt, 1.3pt))
   } else {
     none
   }
@@ -123,6 +135,7 @@
   rect(
     width: w,
     height: h,
+    inset: 0pt,
     fill: bg,
     stroke: st,
     align(center + horizon, if val == none {
@@ -131,8 +144,10 @@
         fill: if next { COL_NEUTRAL_DARK } else { COL_UNEVAL_TEXT },
         [?],
       )
+    } else if predicted {
+      text(size: font-size, fill: COL_PRED_TEXT, [#val])
     } else {
-      text(size: 7.8pt, fill: black, [#val])
+      text(size: font-size, fill: black, [#val])
     }),
   )
 }
@@ -150,29 +165,37 @@
   let icon-w = 13.5pt
   let x0 = ylabel-w + mlbl-w + icon-w + 4.5pt // 43pt
 
-  let grid-w = n-cols * cw + (n-cols - 1) * cg // 159.4pt
-  let grid-h = n-rows * ch + (n-rows - 1) * rg // 64.6pt
-  let total-w = x0 + grid-w // 202.4pt
+  let grid-w = n-cols * cw + (n-cols - 1) * cg // 191.3pt
+  let grid-h = n-rows * ch + (n-rows - 1) * rg // 68.6pt
+  let total-w = x0 + grid-w // 234.3pt
 
   let title-y = 0pt
-  let hdr-y = 8pt
-  let grid-y0 = 18pt
-  let grid-bottom = grid-y0 + grid-h // 82.6pt
-  let total-h = 111.5pt
+  let top-hdr-y = 8pt
+  let top-grid-y0 = 18pt
+  let top-grid-bottom = top-grid-y0 + grid-h // 86.6pt
 
-  align(left, box(width: total-w, height: total-h, {
-    set text(size: 8pt, fill: black)
-    set par(justify: false, leading: 0.32em)
+  let bot-hdr-y = 126.5pt
+  let bot-grid-y0 = 136.5pt
+  let bot-grid-bottom = bot-grid-y0 + grid-h // 205.1pt
+  let total-h = 243.5pt
 
-    // Top x-axis label: regular weight (not bold), close to column headers
-    place(
-      top + left,
-      dx: x0,
-      dy: title-y,
-      box(width: grid-w, align(center, text(size: 8pt)[Evaluation Items])),
-    )
+  // Four model rows: m_1 .. m_4 (x_1 evaluated for all 4 models; x_2 for 3 models)
+  let rows = (
+    ($m_1$, "antenna", (70, 58, 24, none, none, 54, none, none, none), none),
+    ($m_2$, "dome", (84, 99, none, none, 88, none, 14, none, none), none),
+    ($m_3$, "visor", (38, none, 62, none, none, none, none, 32, none), none),
+    ($m_4$, "twin", (95, 21, none, 42, none, none, none, none, none), 5),
+  )
 
-    // Item headers x_1 .. x_8
+  // Estimator delta predictions for unobserved cells (observed cells reuse `rows`)
+  let pred-rows = (
+    (70, 58, 24, 46, 67, 54, 19, 44, 61),
+    (84, 99, 68, 72, 88, 79, 14, 65, 81),
+    (38, 41, 62, 31, 57, 39, 12, 32, 43),
+    (95, 21, 36, 42, 64, 59, 16, 40, 58),
+  )
+
+  let _draw-panel(hdr-y, grid-y0, pred: none) = {
     for c in range(n-cols) {
       place(
         top + left,
@@ -182,7 +205,6 @@
       )
     }
 
-    // Rotated y-axis label: "Models"
     place(
       top + left,
       dx: 0pt,
@@ -192,14 +214,6 @@
         height: grid-h,
         align(center + horizon, rotate(-90deg, reflow: true, text(size: 8pt)[Models])),
       ),
-    )
-
-    // Four model rows: m_1 .. m_4 (x_1 evaluated for all 4 models; x_2 for 3 models)
-    let rows = (
-      ($m_1$, "antenna", (70, 58, 24, none, none, 54, none, none, none), none),
-      ($m_2$, "dome", (84, 99, none, none, 88, none, 14, none, none), none),
-      ($m_3$, "visor", (38, none, 62, none, none, none, none, 32, none), none),
-      ($m_4$, "twin", (95, 21, none, 42, none, none, none, none, none), 5),
     )
 
     for (r-idx, (m-lbl, r-kind, vals, next-col)) in rows.enumerate() {
@@ -218,35 +232,98 @@
       )
 
       for c in range(n-cols) {
+        let obs = vals.at(c)
+        let cell = if pred == none {
+          _score-cell(obs, next: next-col == c, w: cw, h: ch)
+        } else {
+          let is-pred = obs == none
+          let v = if is-pred { pred.at(r-idx).at(c) } else { obs }
+          _score-cell(v, predicted: is-pred, w: cw, h: ch)
+        }
         place(
           top + left,
           dx: x0 + c * (cw + cg),
           dy: ry,
-          _score-cell(vals.at(c), next: next-col == c, w: cw, h: ch),
+          cell,
         )
       }
     }
+  }
 
-    // Neutral upward arrow pointing to target dashed cell (m_4, item 6)
+  align(left, box(width: total-w, height: total-h, {
+    set text(size: 8pt, fill: black)
+    set par(justify: false, leading: 0.32em)
+
+    // Top x-axis label: regular weight (not bold), close to column headers
+    place(
+      top + left,
+      dx: x0,
+      dy: title-y,
+      box(width: grid-w, align(center, text(size: 8pt)[Evaluation Items])),
+    )
+
+    // Top panel: in-progress matrix + policy pi
+    _draw-panel(top-hdr-y, top-grid-y0)
+
     let target-cx = x0 + 5 * (cw + cg) + cw / 2
     _arrow-line(
       target-cx,
-      grid-bottom + 11pt,
+      top-grid-bottom + 11pt,
       target-cx,
-      grid-bottom + 2pt,
+      top-grid-bottom + 2pt,
       col: COL_NEUTRAL_DARK,
       width: 1.1pt,
       head: 3.1pt,
     )
 
-    // Policy callout centered under the 8-column matrix
     place(
       top + left,
       dx: x0,
-      dy: grid-bottom + 13pt,
+      dy: top-grid-bottom + 13pt,
       box(width: grid-w, align(center, text(size: 8pt)[
         An *efficient evaluation* policy $pi$ decides \
         which model + item to evaluate next
+      ])),
+    )
+
+    // Bottom panel: completed matrix predicted by estimator delta
+    _draw-panel(bot-hdr-y, bot-grid-y0, pred: pred-rows)
+
+    let bot-line1-pre = [An *efficient evaluation* estimator ]
+    let bot-line1-sym = [$delta$]
+    let bot-line1-post = [ predicts]
+    let bot-text-y = bot-grid-bottom + 19.5pt
+
+    // Fan of arrows from delta in the callout text to all predicted bottom-row cells
+    context {
+      let pre-w = measure(text(size: 8pt, bot-line1-pre)).width
+      let sym-w = measure(text(size: 8pt, bot-line1-sym)).width
+      let line-w = measure(text(size: 8pt, bot-line1-pre + bot-line1-sym + bot-line1-post)).width
+      let delta-cx = x0 + (grid-w - line-w) / 2 + pre-w + sym-w / 2
+      let last-obs = rows.last().at(2)
+      for c in range(n-cols) {
+        if last-obs.at(c) == none {
+          let cell-cx = x0 + c * (cw + cg) + cw / 2
+          _arrow-line(
+            delta-cx,
+            bot-text-y - 3pt,
+            cell-cx,
+            bot-grid-bottom + 2.2pt,
+            col: COL_NEUTRAL_DARK,
+            width: 0.8pt,
+            head: 2.5pt,
+          )
+        }
+      }
+    }
+
+    place(
+      top + left,
+      dx: x0,
+      dy: bot-text-y,
+      box(width: grid-w, align(center, text(size: 8pt)[
+        #bot-line1-pre#bot-line1-sym#bot-line1-post \
+        the remaining model + item scores
       ])),
     )
   }))

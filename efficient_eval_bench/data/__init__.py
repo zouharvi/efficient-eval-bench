@@ -64,6 +64,7 @@ def load_data_synth(
     # separate streams so that the new options do not change the base data
     random_groups = np.random.RandomState(seed + 1_000)
     random_annot = np.random.RandomState(seed + 2_000)
+    random_emb = np.random.RandomState(seed + 3_000)
     if bins is not None:
         bins = np.asarray(bins, dtype=float)
 
@@ -80,9 +81,6 @@ def load_data_synth(
     models_noise_mult = np.exp(model_heterosced * models_z)
     models_noise_mult /= np.mean(models_noise_mult)
 
-    # Fixed random projection matrix for generating synthetic item embeddings
-    W = random.normal(size=(models, embedding_dim))
-
     # item-dependent noise multiplier, harder items (lower latent) are noisier
     # E[exp(g*Z)] = exp(g^2/2) for Z~N(0,1), so normalize to keep the average noise level comparable
     items_noise_mult = np.exp(-item_heterosced * items_latent - item_heterosced**2 / 2)
@@ -91,6 +89,16 @@ def load_data_synth(
         items_group = random_groups.randint(0, len(metric_group_noise), size=items)
     else:
         items_group = None
+
+    # Item-intrinsic embeddings from item easiness d_x, optional domain, and semantic features u_x ~ N(0, I)
+    latent_emb_dim = 8
+    item_features = random_emb.normal(size=(items, latent_emb_dim))
+    item_features[:, 0] = items_latent
+    if items_group is not None and len(metric_group_noise) > 1:  # type: ignore
+        item_features[:, 1] = 2.0 * items_group / (len(metric_group_noise) - 1) - 1.0  # type: ignore
+    W_emb = random_emb.normal(size=(latent_emb_dim, embedding_dim))
+    item_embs = item_features @ W_emb + random_emb.normal(scale=0.05, size=(items, embedding_dim))
+    item_embs /= np.maximum(np.linalg.norm(item_embs, axis=1, keepdims=True), 1e-12)
 
     if annotator_drift is not None:
         n_annotators_total = [0]
@@ -141,10 +149,7 @@ def load_data_synth(
             else:
                 scores_dict[model_name] = float(score)
 
-        score_vec = np.array([scores_true_dict[f"model_{model_i + 1}"] for model_i in range(models)], dtype=float)
-        emb = score_vec @ W + random.normal(scale=0.05, size=embedding_dim)
-        emb_norm = float(np.linalg.norm(emb))
-        emb = (emb / (emb_norm if emb_norm > 0 else 1.0)).tolist()
+        emb = item_embs[item_i].tolist()
 
         item_out = {
             "scores": scores_dict,

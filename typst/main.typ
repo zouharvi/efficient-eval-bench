@@ -316,8 +316,9 @@ Both are compatible with our formulation, as $pi$ can ignore new evaluation resu
 See @sec:methods_description for full descriptions of all methods.
 
 = EfficientEvalBench: A controlled benchmark for efficient evaluation
-#changed[Most meta-evaluations for efficient evaluation rely on data from existing evaluation runs (@sec:related_work), but their lack of control impedes stress-testing diverse evaluation settings and isolating why methods fail.
-Other fields clear similar hurdles via synthetic evaluations with adjustable difficulty knobs, like Needle-in-a-Haystack tasks with varying corpora length for long-context reasoning #citep(<hsieh2024ruler>).]
+
+Most meta-evaluations for efficient evaluation rely on data from existing evaluation runs (@sec:related_work), which is ecologically valid but the lack of control impedes stress-testing specific evaluation settings and isolating why methods fail.
+In other fields, researchers cleared similar hurdles via synthetic evaluations with adjustable difficulty knobs, like Needle-in-a-Haystack tasks with varying corpora length for long-context reasoning #citep(<hsieh2024ruler>).
 
 Extending this idea, we release _EfficientEvalBench_: a large controlled evaluation dataset spanning #data_results.at("Metric Variance").len() realistic evaluation scenarios.
 Each scenario specifies our sampling procedure configuration to emulate diverse evaluation conditions.
@@ -991,6 +992,7 @@ The failure modes in @sec:which_to_use therefore reflect the method families rat
 = Stochasticity and Statistical Testing
 <sec:stochasticity>
 
+#TODO[simplify this paragraph. ]
 To assess run-to-run variability and statistical significance on the _Base_ scenario, we run every method across #data_stoch.n_seeds independent random seeds (each generating a fresh 16-model, 500-item benchmark, item ordering, and internal policy seed, averaged over the 10% to 50% budgets).
 Unlike the multi-seed baseline average in @tab:res_tau to @tab:res_bench_mae, _Random (uniform)_ is also evaluated as a single run per seed here so that its point cloud reflects the true single-run variance of uniform random sampling.
 For each method and objective, we test the paired per-seed differences against _Random (uniform)_ with a two-sided Wilcoxon signed-rank test and apply Benjamini-Hochberg false-discovery-rate correction ($q < 0.05$) across all #data_stoch.summary.n_methods_tested non-random methods.

@@ -8,7 +8,7 @@
 #show table: set par(justify: false)
 #set footnote.entry(clearance: 0.4em)
 
-#let ANONYMOUS = false
+#let ANONYMOUS = true
 
 #let data_papers = toml("assets/papers.toml").papers
 #let data_results = toml("assets/01-results_all.toml")
@@ -36,18 +36,33 @@
 
 
 #let affls = (
-  todo: ("TODO affl",),
+  ethz: ("ETH Zurich", ),
+  sapienza: ("Sapienza Universityin Rome",),
+  umd: ("University of Maryland", ),
+  copenhagen: ("University of Copenhagen", )
 )
 #let authors = (
   (
-    name: "TODO name",
-    affl: ("todo",),
+    name: "Vilém Zouhar",
+    affl: ("ethz",),
     email: "vzouhar@ethz.ch",
+  ),
+  (
+    name: "Antonio Purificato",
+    affl: ("sapienza",),
+  ),
+  (
+    name: "Nishant Balepur",
+    affl: ("umd",),
+  ),
+  (
+    name: "Ruchira Dhar",
+    affl: ("copenhagen",),
   ),
 )
 
 #show: icml2027.with(
-  title: [_EfficientEvalBench_: When and How Efficient Benchmarking Fails],
+  title: [When and How Efficient Benchmarking Fails],
   authors: (authors, affls),
   abstract: [
     Efficient evaluation methods promise accurate model score predictions and rankings at a fraction of the full cost, yet practitioners still largely rely on exhaustive evaluation or uniform random sampling from large benchmarks.
@@ -195,7 +210,7 @@ Different from these works, EfficientEvalBench relies on targeted synthetic scen
 Further, our meta-evaluation spans a broad range of methods across adjacent literatures, whereas existing comparisons consider only a handful.
 
 #figure(
-  caption: [Sketch of in-progress evaluation where models have been evaluated on some items with item-level evaluation scores between 0% and 100%. An efficient evaluation method is a policy $pi$ that answers _which model to evaluate next and on which item?_],
+  caption: [Sketch of in-progress evaluation where models have been evaluated on some items with item-level evaluation scores between 0% and 100%. An efficient evaluation method is a policy $pi$ that answers _which model to evaluate next and on which item?_]+TODO[have second panel underneath that sort of predicts the ? values],
   placement: top,
   include "assets/efficient_eval_intro.typ",
 )
@@ -296,28 +311,97 @@ While some efficient evaluation methods adaptively select item+model pairs via o
 Both are compatible with our formulation, as $pi$ can ignore new evaluation results for the latter.
 See @sec:methods_description for full descriptions of all methods.
 
+= EfficientEvalBench: A controlled benchmark for efficient evaluation
+#changed[Most meta-evaluations for efficient evaluation rely on data from existing evaluation runs (@sec:related_work), but their lack of control impedes stress-testing diverse evaluation settings and isolating why methods fail.
+Other fields clear similar hurdles via synthetic evaluations with adjustable difficulty knobs, like Needle-in-a-Haystack tasks with varying corpora length for long-context reasoning  #citep(<hsieh2024ruler>).]
 
-= Experiments
+Extending this idea, we release _EfficientEvalBench_: a large controlled evaluation dataset spanning #data_results.at("Metric Variance").len() realistic evaluation scenarios.
+Each scenario specifies our sampling procedure configuration to emulate diverse evaluation conditions.
+We start with a base scenario grounded in common modeling assumptions, then systematically vary our sampler to reflect real evaluation bottlenecks such as noisy annotations, 
+limited model pools, and imperfect metrics.
+We describe them now, with detailed descriptions in @sec:scenarios_all.
 
-// Vilém: I think this subsection shouldn't be mixed up with the section above
-== _EfficientEvalBench_: A controlled benchmark for efficient evaluation
-#changed[Most meta-evaluations for efficient evaluation rely on data from existing evaluation runs (@sec:related_work), but their lack of control makes it difficult to stress-test diverse evaluation scenarios and attribute why specific methods fail. Similarly in other works this is addressed by synthetic evaluations with controllable difficulty knobs, such as varying context length in Needle-in-a-Haystack tasks #citep(<hsieh2024ruler>).]
-Extending this idea, we release a large dataset with synthetic evaluation runs, which we call EfficientEvalBench.
-It consists of #data_results.at("Metric Variance").len() "scenarios" designed to stress-test common assumptions of efficient evaluation methods, such as noisy annotations, low model count, or reliable proxy metrics.
-See @sec:scenarios_all for full descriptions of all EfficientEvalBench scenarios.
+*Base Scenario.* Inspired by common modeling assumptions in Item Response
+Theory #citep(<lord1968statistical>), we start with a simple generative process where model $m$'s score on item $x$ depends on model ability $theta_m$, item difficulty $d_x$ and homogeneous
+residual variance $epsilon_(m,x)$:
 
-// #TODO[Nishant -> I think we should add the math here on how the sample works. Even if it's not how it's implemented, we can make it way simpler]
+$
+  v^*_(m,x) = theta_m + d_x + epsilon_(m,x),
+  quad epsilon_(m,x) ~ cal(N)(0, 1). 
+$<eq:base_scenario>
 
-#changed[
-\@Nishant: moved the equation up here. I agree that it should be dissected.
+Below, we progressively relax these assumptions to stress-test efficient evaluation methods under more realistic evaluation conditions.
 
-@fig:synth_data_gen shows the generative process.
-Model abilities are drawn as $theta_m tilde "clip"(cal(N)(0.7, 0.25^2), 0, 1)$ and item easiness as $d_x tilde cal(N)(0, 1)$.
-The noise has standard deviation equal to the average ability, multiplied by the heteroscedasticity factors, which are normalized to an average of 1 so that heteroscedasticity changes how the noise is distributed but not its average level.
-Scores and metric scores are clipped to $[0, 1]$.
-Item embeddings are a fixed random projection of the vector of clean scores of all models plus small Gaussian noise.
-In the annotator scenarios, items are annotated in dataset order by a pool of 5 annotators, while item presentation order is randomized during evaluation; methods only see the observed scores, whereas meta-evaluation uses the clean scores.
-]
+*Model Pool Size.* While efficient evaluation methods often draw from measurement theory approaches with hundreds of test-takers @lord2012applications, model pools in AI evaluation are often much sparser.
+To capture this, we vary the number of models $|cal(M)|$ sampled from Equation @eq:base_scenario and assess how
+sensitive methods are to model pool size.
+We later show that small model pools challenge methods that estimate inter-model relationships from historical data.
+
+*Model and Item Heterogeneity.* Model capabilities are notoriously jagged #citep(<dell2026navigating>), so models may differ in their consistency across items (e.g., models may be more reliable in coding), while items may differ in their ability to distinguish models (e.g., writing benchmarks may struggle to separate model ranks).
+To represent this, we relax the assumption of homogeneous variance $epsilon_(m,x)$:
+
+$
+  epsilon_(m,x) ~ cal(N)(
+    0,
+    underbrace(
+      e^(gamma_"model" z_m),
+      "model heterogeneity"
+    )
+    dot
+    underbrace(
+      e^(-gamma_"item" d_x),
+      "item heterogeneity"
+    )
+  ),
+$
+
+where $z_m$ is standardized model ability.
+We later show that these conditions challenge methods that assume items are equally informative for estimating model performance.
+
+*Annotator Bias and Drift.* Many evaluations (e.g., LLMArena) use human annotations #citep(<zheng2023judging>) as a metric, but this incurs variability over time:
+annotators can become more or less strict @wolfe1999detecting, or drop out and get replaced by less consistent annotators @mccaffrey2022best.
+To model these settings, we perturb the true score $v^*(m,x)$ with annotator-specific bias $b_(a_x)$, time-dependent strictness $delta_"strict" t_x$, and time-dependent inconsistency noise $tau + delta_"incons" t_x$ to compute an observed score $tilde(v)(m,x)$:
+
+$
+  tilde(v)_(m,x) &=
+    v^*_(m,x)
+    + underbrace(b_(a_x), "annotator bias")
+    - underbrace(delta_"strict" t_x, "strictness drift")
+    + eta_x, \
+  eta_x &~ cal(N)(
+    0,
+    underbrace(
+      (tau + delta_"incons" t_x)^2,
+      "annotator inconsistency"
+    )
+  ),
+$
+
+where $a_x$ denotes the annotator and $t_x in [0,1]$
+denotes time.
+We later show these settings escape methods that over-rely on historical evaluation data to estimate future scores.
+
+*Automated Metric Noise.* Automated evaluation metrics are often used as inexpensive but noisy proxies for stronger signals like human judgments @rei2020comet.
+To simulate this noise, we further perturb our latent metric score $hat(v)$ with an adjustable error rate:
+
+$
+  hat(v)^"metric"_(m,x) = v^*_(m,x)
+  + underbrace(
+    cal(N)(0, sigma_"metric"^2),
+    "metric noise"
+  ).
+$
+
+This condition allows us to assess the robustness of
+methods that leverage inexpensive proxy scores to guide
+evaluation.
+
+*A Suite of Evaluation Scenarios.* We vary the parameters of our sampler one at a time---model size, heterogeneity, annotator bias, and metric noise---to systematically understand when and why efficient evaluation methods succeed
+or fail.
+The combined sampling equation is in #ref(<fig:synth_data_gen>).
+
+#TODO[Nishant -> some more details here about the actual parameters etc. would be great!]
+
 
 #{
   let cmodel = rgb("#1b5e20")
@@ -360,6 +444,12 @@ In the annotator scenarios, items are annotated in dataset order by a pool of 5 
     ) <fig:synth_data_gen>
   ]
 }
+
+= Experiments
+
+// Vilém: I think this subsection shouldn't be mixed up with the section above
+
+== Aggregate results
 
 @fig:dist_global summarizes all methods, each averaged over the _EfficientEvalBench_ scenarios.
 Most methods improve over uniform random sampling on model ranking and item-level score prediction, especially when weighting the top of the leaderboard.
@@ -847,9 +937,18 @@ Below we summarize each implemented method together with its family, what its po
 = Replication Validity
 <sec:reimplementation>
 
-#changed[
+
+#TODO[need to redo this]
+
 For each method with public code, we check whether the original code reproduces the numbers of its paper, and whether our re-implementation matches the original code on the same data.
 Most methods reproduce fully or partially; the remaining differences are mostly in fitted parameters rather than in the selection or the estimator.
 
-#TODO[\@Antonio]
-]
+The first check tells us whether the original code is a trustworthy reference; since the paper numbers were obtained with other hardware and library versions, we accept small differences there.
+The second check then compares item selections, estimates, and final scores against the original code rather than the paper.
+
+The outcomes fall into three groups:
+- *Match:* our re-implementation matches the original code for _Metric Variance, Average, Consistency_, _Misses the Mark_, _Scaling Law IRT Recovery_, _Lost in Benchmarks_, and _UCB, Weighted Sampling_.
+- *Close match:* for _mRMR_, _SparseEval_, _Tiny Benchmarks_, _Active Testing_, _Confident Rankings_, _Arena-Lite_, _Adaptive-Arena_, _Valid Best Model_, _Fluid Benchmarking_, _ATLAS_, and _SySRs Bandit_, the selection and the estimator behave like the original when given the same inputs, and the small remaining gap traces back to a single simplified component, such as how item parameters are fitted.
+- *Variant:* for _LLM-Selector_ and _Active Evaluation_, our implementation follows the same idea as the original in a form that fits our unified setup, so their results describe a closely related variant of the method.
+
+The failure modes in @sec:which_to_use therefore reflect the method families rather than our implementation.

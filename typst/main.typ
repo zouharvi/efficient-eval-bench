@@ -106,7 +106,7 @@ This adoption gap likely stems from two concerns:
 //In this work, we show that practitioners' skepticism is well-founded.
 Despite the wealth of efficient evaluation methods, they are rarely compared together against strong baselines from adjacent literature or tested outside favorable setups.
 We present *EfficientEvalBench*, a unified benchmark for efficient evaluation methods across four objectives: _item-level score estimation_, _model-level score estimation_, _global model ranking_, and _top-weighted model ranking_.
-Through controlled synthetic scenarios that simulate real-world evaluation constraints, we analyze the efficient evaluation methods, identify why each method fails.
+Through controlled synthetic scenarios that simulate real-world evaluation constraints, we analyze efficient evaluation methods and identify why each method fails.
 
 Our findings (@fig:dist_global) indicate that while the computational overhead of these methods is modest, very few surpass random sampling across all tested efficiency objectives.
 Worse, our setup reveals that these methods overlook important real-world evaluation scenarios that challenge their underlying modeling assumptions: evaluating only a handful of models, facing uneven item or model noise (heteroscedasticity), relying on noisy automated metrics, or annotator drift.
@@ -123,7 +123,7 @@ Luckily, the failure modes are predictable, which informs our recommendations:
 // #TODO[outdated: Use uniform random sampling (or a simple bandit such as _UCB_) as a safe default across objectives.
 // For model ranking with a reliable automated metric, use _Metric Consistency_; for score estimation, use matrix completion (_CollabEval_) or linear score prediction (_100 Instances_).
 // ]
-Default to uniform random sampling or reweighted coresets (_Misses the Mark_, _Scales++_), which remain safe when evaluating just a few models, heteroscedastic noise, and noisy metrics.
+Default to uniform random sampling or reweighted coresets (_Misses the Mark_, _Anchor Points_), which remain safe under few models, heteroscedastic noise, and noisy metrics.
 Switch to proxy regression (_mRMR_, _SparseEval_) only with a pilot-validated metric and to adaptive testing (_Cost-Efficient Estimation_) only with a large model pool, while randomizing human annotation order to prevent drift.
 Refer to @tab:susceptibility for choosing the right method.
 ]
@@ -255,7 +255,7 @@ $
 $
 // ]
 
-== Metrics for Objectives
+== Evaluation Objectives
 
 There is no single goal of evaluation.
 Sometimes we care about ranking models, sometimes we care about how a specific model fares on specific items.
@@ -265,7 +265,7 @@ We cover those with four distinct goals, which instantiate the above $"Objective
 However, such methods are designed to shift evaluation into a specific capability territory, not minimize costs, leaving them outside of our scope.]
 // To study each use case, we vary the definition of $"Objective"$, described below.
 
-#paragraph[Item-level Score Estimation]:
+#paragraph[Item-level score estimation]:
 Evaluates score estimation error across all item+model pairs using Item MAE:
 $
 limits("MAE")_"item" = 1 / (|cal(M)| |cal(X)|) sum_(m in cal(M)) sum_(x in cal(X)) |hat(v)_(m, x) -v_(m, x)|
@@ -275,19 +275,19 @@ $
 Methods that excel here can separate evaluation items that models often fail or succeed on, which is useful for locating model failures and challenging data subsets.
 
 
-#paragraph[Model-level Score Estimation]:
+#paragraph[Model-level score estimation]:
 Evaluates point-estimation error on overall model capability across the whole benchmark using Model MAE:
 $
 limits("MAE")_"model" = 1 / (|cal(M)|) sum_(m in cal(M)) |hat(mu)_m - mu_m|
 $
 Methods that excel here can estimate the aggregate performance of new models without exhaustive evaluation, which enables cheaply deciding e.g. whether models pass quality thresholds.
 
-#paragraph[Global Model Ranking]:
+#paragraph[Global model ranking]:
 Evaluates global pairwise ordering agreement between estimated and true model ranking using Kendall's $tau$ (akin to Spearman correlation).
 Methods that excel here can more cheaply predict model rankings, forming efficient leaderboards.
 
-#paragraph[Top-Weighted Model Ranking]:
-A variation of Global Model Ranking, we assess ranking quality via Weighted Kendall's $tau_w$, which gives greater weight to agreement near the top of the leaderboard with weight $1/"rank"^2$.
+#paragraph[Top-weighted model ranking]:
+As a variation of global model ranking, we assess ranking quality via Weighted Kendall's $tau_w$, which gives greater weight to agreement near the top of the leaderboard with weight $1/"rank"^2$.
 This variant favors methods that preserve the rankings of top-performing models, reflecting how practitioners consult leaderboards to select models to use.
 
 
@@ -315,63 +315,63 @@ See @sec:methods_description for full descriptions of all methods.
 
 = EfficientEvalBench: A controlled benchmark for efficient evaluation
 #changed[Most meta-evaluations for efficient evaluation rely on data from existing evaluation runs (@sec:related_work), but their lack of control impedes stress-testing diverse evaluation settings and isolating why methods fail.
-Other fields clear similar hurdles via synthetic evaluations with adjustable difficulty knobs, like Needle-in-a-Haystack tasks with varying corpora length for long-context reasoning  #citep(<hsieh2024ruler>).]
+Other fields clear similar hurdles via synthetic evaluations with adjustable difficulty knobs, like Needle-in-a-Haystack tasks with varying corpora length for long-context reasoning #citep(<hsieh2024ruler>).]
 
 Extending this idea, we release _EfficientEvalBench_: a large controlled evaluation dataset spanning #data_results.at("Metric Variance").len() realistic evaluation scenarios.
 Each scenario specifies our sampling procedure configuration to emulate diverse evaluation conditions.
-We start with a base scenario grounded in common modeling assumptions, then systematically vary our sampler to reflect real evaluation bottlenecks such as noisy annotations, 
-limited model pools, and imperfect metrics.
-We describe them now, with detailed descriptions in @sec:scenarios_all.
+We start with a base scenario grounded in common modeling assumptions, then systematically vary our sampler to reflect real evaluation bottlenecks such as noisy annotations, limited model pools, and imperfect metrics.
+We describe them now, with full parameter values in @sec:scenarios_all.
 
-*Base scenario.* Inspired by common modeling assumptions in Item Response
-Theory #citep(<lord1968statistical>), we start with a simple generative process where model $m$'s score on item $x$ depends on model ability $theta_m$, item difficulty $d_x$ and homogeneous
-residual variance $epsilon_(m,x)$:
+*Base scenario.*
+Inspired by common modeling assumptions in Item Response Theory #citep(<lord1968statistical>), we start with an additive generative process where model $m$'s clean score on item $x$ depends on model ability $theta_m$, item easiness $d_x$, and homoscedastic residual noise $epsilon_(m,x)$, clipped to $[0, 1]$:
 
 $
-  v^*_(m,x) = theta_m + d_x + epsilon_(m,x),
-  quad epsilon_(m,x) ~ cal(N)(0, 1). 
+  v^*_(m,x) &= "clip"(theta_m + d_x + epsilon_(m,x), 0, 1), \
+  epsilon_(m,x) &~ cal(N)(0, sigma_0^2),
 $<eq:base_scenario>
 
-Below, we progressively relax these assumptions to stress-test efficient evaluation methods under more realistic evaluation conditions.
+where $sigma_0 = overline(theta)$ scales base noise to the mean model ability.
+Below, we progressively relax these assumptions to stress-test efficient evaluation methods under realistic evaluation conditions.
 
-*Number of models.* While efficient evaluation methods often draw from measurement theory approaches with hundreds of test-takers @lord2012applications, model pools in AI evaluation are often much sparser.
-To capture this, we vary the number of models $|cal(M)|$ sampled from Equation @eq:base_scenario and assess how
-sensitive methods are to model pool size.
-We later show that small model pools challenge methods that estimate inter-model relationships from historical data.
+*Number of models.*
+While efficient evaluation methods often draw from measurement theory approaches with hundreds of test-takers @lord2012applications, model pools in AI evaluation are often much sparser.
+To capture this, we vary the number of models $|cal(M)|$ sampled from Equation @eq:base_scenario and assess how sensitive methods are to model pool size.
+We later show that small model pools challenge methods that estimate item parameters from evaluation data.
 
-*Model and item heteroscedasticity.* Model capabilities are notoriously jagged #citep(<dell2026navigating>), so models may differ in their consistency across items (e.g., models may be more reliable in coding), while items may differ in their ability to distinguish models (e.g., writing benchmarks may struggle to separate model ranks).
+*Model and item heteroscedasticity.*
+Model capabilities are notoriously jagged #citep(<dell2026navigating>), so models may differ in their consistency across items (e.g. models may be more reliable in coding), while items may differ in their noise level (e.g. ambiguous prompts struggle to separate model ranks).
 To represent this, we relax the assumption of homogeneous variance $epsilon_(m,x)$:
 
 $
   epsilon_(m,x) ~ cal(N)(
     0,
+    sigma_0^2
+    dot
     underbrace(
-      e^(gamma_"model" z_m),
-      "model heteroscedasticity"
+      c_m e^(gamma_"model" z_m),
+      "model hetero."
     )
     dot
     underbrace(
-      e^(-gamma_"item" d_x),
-      "item heteroscedasticity"
+      c_x e^(-gamma_"item" d_x),
+      "item hetero."
     )
-  )
-  #h(10pt)
+  ),
 $
 
-where $z_m$ is standardized model ability.
-We later show that these conditions challenge methods that assume items are equally informative for estimating model performance.
+where $z_m$ is standardized model ability and $c_m, c_x$ normalize each multiplier to unit mean so overall noise remains comparable to the base scenario.
+We later show that these conditions challenge methods that assume items or models share a uniform noise scale.
 
-*Annotator bias and drift.* Many evaluations (e.g., LLMArena) use human annotations #citep(<zheng2023judging>) as a metric, but this incurs variability over time:
-annotators can become more or less strict @wolfe1999detecting, or drop out and get replaced by less consistent annotators @mccaffrey2022best.
-To model these settings, we perturb the true score $v^*(m,x)$ with annotator-specific bias $b_(a_x)$, time-dependent strictness $delta_"strict" t_x$, and time-dependent inconsistency noise $tau + delta_"incons" t_x$ to compute an observed score $tilde(v)(m,x)$:
+*Annotator bias and drift.*
+Many evaluations (e.g. Chatbot Arena) use human annotations #citep(<zheng2023judging>) as a target signal, which introduces variability over time: annotators can become more or less strict @wolfe1999detecting, or drop out and get replaced by less consistent annotators @mccaffrey2022best.
+To model these settings, we perturb the raw score before clipping with annotator-specific bias $b_(a_(m,x))$, time-dependent strictness $delta_"strict" t_x$, and time-dependent inconsistency noise $tau + delta_"incons" t_x$ to obtain the observed score $tilde(v)_(m,x)$:
 
 $
   tilde(v)_(m,x) &=
-    v^*_(m,x)
-    + underbrace(b_(a_x), "annotator bias")
-    - underbrace(delta_"strict" t_x, "strictness drift")
-    + eta_x, \
-  eta_x &~ cal(N)(
+    "clip"\(theta_m + d_x + epsilon_(m,x) + eta_(m,x) \
+    &#h(2.1em) + underbrace(b_(a_(m,x)), "annotator bias")
+    - underbrace(delta_"strict" t_x, "strictness drift"), 0, 1\), \
+  eta_(m,x) &~ cal(N)(
     0,
     underbrace(
       (tau + delta_"incons" t_x)^2,
@@ -380,30 +380,26 @@ $
   ),
 $
 
-where $a_x$ denotes the annotator and $t_x in [0,1]$
-denotes time.
-We later show these settings escape methods that over-rely on historical evaluation data to estimate future scores.
+where $a_(m,x)$ denotes the assigned annotator and $t_x in [0,1]$ denotes normalized annotation time in dataset order.
+Meta-evaluation always compares predictions against the clean ground-truth scores $v^*_(m,x)$.
 
-*Noisy automated metrics.* Automated evaluation metrics are often used as inexpensive but noisy proxies for stronger signals like human judgments @rei2020comet.
-To simulate this noise, we further perturb our latent metric score $hat(v)$ with an adjustable error rate:
+*Noisy automated metrics.*
+Automated evaluation metrics are often used as inexpensive but noisy proxies for stronger signals like human judgments @rei2020comet.
+To simulate this noise, we perturb the clean score $v^*_(m,x)$ with an adjustable error rate (global or domain-dependent) and clip to $[0, 1]$:
 
 $
-  hat(v)^"metric"_(m,x) = v^*_(m,x)
+  limits(v)^"metric" #h(-8pt)_(m,x) = "clip"(v^*_(m,x)
   + underbrace(
     cal(N)(0, sigma_"metric"^2),
     "metric noise"
-  ).
+  ), 0, 1).
 $
 
-This condition allows us to assess the robustness of
-methods that leverage inexpensive proxy scores to guide
-evaluation.
+This condition allows us to assess the robustness of methods that rely on inexpensive proxy scores to select items or predict benchmark scores.
 
-*A Suite of Evaluation Scenarios.* We vary the parameters of our sampler one at a time---model size, heterogeneity, annotator bias, and metric noise---to systematically understand when and why efficient evaluation methods succeed
-or fail.
-The combined sampling equation is in #ref(<fig:synth_data_gen>).
-
-#TODO[Nishant -> some more details here about the actual parameters etc. would be great!]
+*A suite of evaluation scenarios.*
+We vary one factor of our sampler at a time (number of models, item and model heteroscedasticity, annotator drift, automated metric noise, and binary or Likert score quantization) while also providing model-free item embeddings projected from $d_x$, domain indicators, and independent semantic features.
+The combined generative process is summarized in #ref(<fig:synth_data_gen>), with exact scenario parameters and budget protocol in @tab:scenarios (@sec:scenarios_all).
 
 
 #{
@@ -421,8 +417,7 @@ The combined sampling equation is in #ref(<fig:synth_data_gen>).
       scope: "parent",
       placement: top,
       caption: [
-        Generative process for synthetic _EfficientEvalBench_ scores of model $m$ on item $x$ at annotation time $t_x in [0, 1]$, where $z_m$ is standardized model ability.
-        Setting $gamma_"model" = gamma_"item" = 0$ recovers homoscedastic noise, and setting the annotator terms to $0$ yields the clean score $v_(m,x)^*$.
+        Generative process for synthetic _EfficientEvalBench_ scores of model $m$ on item $x$ (all observed and clean scores are clipped to $[0, 1]$, and heteroscedasticity multipliers are normalized to unit mean).
       ]+v(10pt),
       block(width: 100%, inset: (y: 8pt))[
         #set text(size: 10.5pt)
@@ -432,14 +427,15 @@ The combined sampling equation is in #ref(<fig:synth_data_gen>).
           + clr(citem, underbrace(d_x, lbl("item easiness")))
           + cal(N)(
             0,
-            clr(cmodel, overbrace(e^(gamma_"model" z_m), lbl("model hetero.")))
-            dot clr(citem, underbrace(e^(-gamma_"item" d_x), lbl("item hetero.")))
+            sigma_0^2
+            dot clr(cmodel, overbrace(c_m e^(gamma_"model" z_m), lbl("model hetero.")))
+            dot clr(citem, underbrace(c_x e^(-gamma_"item" d_x), lbl("item hetero.")))
           )
-          + clr(cannot, overbrace(b_(a_x) - delta_"strict" t_x, lbl("annotator bias & strictness")))
+          + clr(cannot, overbrace(b_(a_(m,x)) - delta_"strict" t_x, lbl("annotator bias & strictness")))
           + clr(cannot, underbrace(cal(N)(0, (tau + delta_"incons" t_x)^2), lbl("annotator inconsistency")))
           \
           #v(6pt)
-          hat(v)_(m,x)^"metric"
+          limits(v)^"metric" #h(-8pt)_(m,x)
           &= v_(m,x)^*
           + clr(cmetric, overbrace(cal(N)(0, sigma_"metric"^2), lbl("automated metric noise")))
         $
@@ -459,7 +455,7 @@ Most methods improve over uniform random sampling on model ranking and item-leve
 Estimating overall model-level benchmark scores is harder: more than half of the methods perform worse than uniform random sampling.
 
 Different objectives require different methods and there is no clear winner.
-Indeed, there is a general tradeoff between methods good for item-level prediction and for methods that optimize finding model ranking, as per @tab:results_meta_meta.
+Indeed, there is a general tradeoff between methods good for item-level prediction and methods that optimize model ranking (@tab:results_meta_meta).
 
 #let objectives = (
   ("corr_tau", [Ranking Global], [Ranking\ Global]),
@@ -510,7 +506,7 @@ Gains in ranking therefore do not imply gains in scoring, and the following subs
 <fig:model_count>
 
 Item-parametric methods draw from techniques in educational testing, estimating item properties such as difficulty and discrimination using hundreds or thousands of students @lord2012applications.
-But in practice, NLP benchmarks often assess only a handful of models, muddying how well these methods can reliably estimate item parameters and scores.
+But in practice, NLP benchmarks often assess only a handful of models, limiting how reliably these methods can estimate item parameters and scores.
 
 @fig:model_count directly shows the consequence.
 With only a few models, item-parametric methods incur substantially higher estimation error than random sampling.
@@ -586,7 +582,7 @@ $
 EE[hat(mu)_m] - mu_m prop "Cov"(p_x, d_x).
 $
 When harder items ($d_x < 0$) carry more noise, spread and diversity heuristics mistake that noise for informativeness and oversample hard items ($"Cov"(p_x, d_x) < 0$), biasing unweighted score averages downward while leaving model order intact (@tab:hetero_families).
-Reweighted coresets (such as Scales++ and Neyman Allocation) weight each selected item inversely to its cluster or stratum propensity, canceling $p_x$ and remaining unbiased.
+Reweighted coresets (such as #box[_Scales++_] and _Neyman Allocation_) weight each selected item inversely to its cluster or stratum propensity, canceling $p_x$ and remaining unbiased.
 
 #paragraph[Model heteroscedasticity] instead breaks ranking estimation.
 Zero-mean model noise leaves sample averages unbiased, so Model MAE barely changes.
@@ -716,7 +712,7 @@ Drift must instead be mitigated during data collection: randomizing the order of
 
 @tab:susceptibility (page 2) summarizes which method families break under each evaluation constraint.
 Every failure traces back to a specific assumption:
-learning latent item parameters fails with having too few models, unweighted informative selection biases scores under item heteroscedasticity, uncorrected proxy predictors fail when metrics get noisier, and no estimator fixes temporal annotator drift.
+learning latent item parameters fails with too few models, unweighted informative selection biases scores under item heteroscedasticity, uncorrected proxy predictors fail when metrics get noisier, and no estimator fixes temporal annotator drift.
 Practitioners can therefore choose a method by checking their setting against three evaluation objectives before committing their budget:
 
 - *Item-level score prediction:* With a large model pool or a historical calibration set, use calibrated adaptive testing (_Cost-Efficient Estimation_, _Fluid Benchmarking_).
@@ -724,7 +720,7 @@ Practitioners can therefore choose a method by checking their setting against th
 - *Model-level benchmark score:* When a proxy metric correlates reliably with human scores across subdomains on a small pilot sample, use proxy regression (_SparseEval_, _mRMR_, _Optimal Eval Efficiency_).
   Otherwise, avoid unweighted filtering and use reweighted coresets (_Misses the Mark_, _Scales++_) or uniform random sampling.
 - *Model ranking:* When candidate models have comparable output variance, use proxy-guided selectors (_mRMR_, _Metric Consistency_) or multi-armed bandits (_UCB_) when no proxy is available.
-  When top models have higher score variance, avoid pairwise arenas and single-noise CAT models in favor of reweighted coresets (_Anchor Points_, _Scales++_) or uniform random sampling.
+  When top models have higher score variance, avoid pairwise arenas and single-noise CAT models in favor of reweighted coresets (_Anchor Points_, _Misses the Mark_) or uniform random sampling.
 
 = Conclusion
 
@@ -876,9 +872,11 @@ which we feel must be specifically highlighted here.
 = The "_EfficientEvalBench_" Scenarios
 <sec:scenarios_all>
 
-The base scenario has 16 models, 500 items, continuous scores in $[0, 1]$, homoscedastic noise, an automated metric with noise $sigma$ = 0.05, and no annotator effects.
+The base scenario has 16 models ($theta_m tilde "clip"(cal(N)(0.70, 0.25^2), 0, 1)$), 500 items ($d_x tilde cal(N)(0, 1)$), continuous scores clipped to $[0, 1]$, homoscedastic noise with standard deviation $sigma_0 = overline(theta)$, an automated metric with noise $sigma_"metric"$ = 0.05, and no annotator effects.
+Each item also receives a 64-dimensional unit embedding projected from eight item-intrinsic latent features ($d_x$, an optional domain indicator, and independent standard normal semantic dimensions) with small isotropic noise ($0.05$), without using any model scores.
 Each other scenario changes one factor of the base scenario (@tab:scenarios); the _16 models_ scenario is identical to the base scenario.
 Each scenario is generated with 5 data seeds, each method is run with budgets of 10%, 20%, 30%, 40%, and 50% of all item+model pairs, and reported numbers average over budgets and data seeds.
+Quantizing continuous scores to binary accuracy or five-point Likert ratings (_Binary_, _Likert_) slightly raises item-level rounding error while leaving relative method rankings across all four objectives nearly identical to the base scenario; both scenarios are included in @fig:dist_global and omitted as separate columns in @tab:res_tau to @tab:res_bench_mae for brevity.
 
 #box[#figure(
   table(
@@ -888,8 +886,8 @@ Each scenario is generated with 5 data seeds, each method is run with budgets of
     strong[Scenarios], strong[Change from the base scenario],
     midrule(),
     [4, 16, 64, 256 models], [Number of models.],
-    [Item hetero. 1, 2, 3], [Noise standard deviation multiplied by $e^(-gamma_"item" d_x)$ with $gamma_"item"$ = 1, 2, 4, so harder items are noisier.],
-    [Model hetero. 1, 2, 3], [Noise standard deviation multiplied by $e^(gamma_"model" z_m)$ with $gamma_"model"$ = 1, 2, 4, where $z_m$ is the standardized ability, so better models are noisier.],
+    [Item hetero. 1, 2, 3], [Noise standard deviation multiplied by unit-mean normalized $e^(-gamma_"item" d_x)$ with $gamma_"item"$ = 1, 2, 4, so harder items are noisier.],
+    [Model hetero. 1, 2, 3], [Noise standard deviation multiplied by unit-mean normalized $e^(gamma_"model" z_m)$ with $gamma_"model"$ = 1, 2, 4, where $z_m$ is standardized ability, so better models are noisier.],
     [Metric noise 0.5, 1.0, 2.0], [Noise of the automated metric $sigma$ = 0.5, 1, 2.],
     [Metric by group], [Items split at random into two halves with metric noise 0.02 and 0.40; the half is exposed as the item's domain.],
     [Annot. strict 1, 2, 3], [Annotators get stricter over time, $delta_"strict"$ = 0.25, 0.5, 1.],
@@ -906,7 +904,7 @@ Each scenario is generated with 5 data seeds, each method is run with budgets of
 = Methods Description
 <sec:methods_description>
 
-Below we summarize each implemented method together with its family, what its policy selects (_item_, _model_, _model pair_, or _item+model_), whether selection is _sequential_, whether it is _source-only_ (needs no model outputs), and whether it uses structured _item features_ (e.g. embeddings).
+Below we summarize each implemented method together with its family, what its policy selects (_item_, _model_, _model pair_, or _item+model_), whether selection is _sequential_, whether it is _source-only_ (needs no new target-model evaluations at selection time), and whether it uses structured _item features_ (e.g. item embeddings; methods that accept either embeddings or proxy-metric vectors use the proxy matrix when no separate embedding pathway is required).
 
 #let family_order = (
   "IRT & Adaptive Testing",

@@ -944,6 +944,7 @@ Below we summarize each implemented method together with its family, what its po
     })
 )
 
+#pagebreak()
 
 = Replication Validity
 <sec:reimplementation>
@@ -989,15 +990,15 @@ The failure modes in @sec:which_to_use therefore reflect the method families rat
 ) <tab:repro>
 
 
+#v(1fr)
+
 = Stochasticity and Statistical Testing
 <sec:stochasticity>
 
-#TODO[simplify this paragraph. ]
-To assess run-to-run variability and statistical significance on the _Base_ scenario, we run every method across #data_stoch.n_seeds independent random seeds (each generating a fresh 16-model, 500-item benchmark, item ordering, and internal policy seed, averaged over the 10% to 50% budgets).
-Unlike the multi-seed baseline average in @tab:res_tau to @tab:res_bench_mae, _Random (uniform)_ is also evaluated as a single run per seed here so that its point cloud reflects the true single-run variance of uniform random sampling.
-For each method and objective, we test the paired per-seed differences against _Random (uniform)_ with a two-sided Wilcoxon signed-rank test and apply Benjamini-Hochberg false-discovery-rate correction ($q < 0.05$) across all #data_stoch.summary.n_methods_tested non-random methods.
-Across the four objectives, #data_stoch.summary.corr_tau.n_better/#data_stoch.summary.n_methods_tested methods significantly beat uniform random sampling on global ranking (#data_stoch.summary.corr_tau.n_tie #if data_stoch.summary.corr_tau.n_tie == 1 [tie] else [ties], #data_stoch.summary.corr_tau.n_worse worse), #data_stoch.summary.corr_wtau.n_better/#data_stoch.summary.n_methods_tested on top-weighted ranking (#data_stoch.summary.corr_wtau.n_tie #if data_stoch.summary.corr_wtau.n_tie == 1 [tie] else [ties], #data_stoch.summary.corr_wtau.n_worse worse), #data_stoch.summary.mae_model.n_better/#data_stoch.summary.n_methods_tested on model-level MAE (#data_stoch.summary.mae_model.n_tie #if data_stoch.summary.mae_model.n_tie == 1 [tie] else [ties], #data_stoch.summary.mae_model.n_worse worse), and #data_stoch.summary.mae_item.n_better/#data_stoch.summary.n_methods_tested on item-level MAE (#data_stoch.summary.mae_item.n_tie #if data_stoch.summary.mae_item.n_tie == 1 [tie] else [ties], #data_stoch.summary.mae_item.n_worse worse).
-Only #data_stoch.summary.n_better_all4/#data_stoch.summary.n_methods_tested methods significantly outperform uniform random sampling across all four objectives simultaneously, and only #data_stoch.summary.n_never_worse/#data_stoch.summary.n_methods_tested avoid being significantly worse on at least one objective (@tab:stochasticity).
+To measure run-to-run variability on the _Base_ scenario, we evaluate every method across #data_stoch.n_seeds independent random seeds, regenerating the benchmark, item ordering, and policy randomness each time.
+_Random (uniform)_ is also run once per seed so that its distribution reflects single-run sampling noise.
+For each objective, we test paired per-seed differences against _Random (uniform)_ with a two-sided Wilcoxon signed-rank test and Benjamini-Hochberg false-discovery-rate correction ($q < 0.05$).
+Most methods significantly beat random sampling on item-level score estimation and roughly half beat it on model ranking, whereas over half perform worse on model-level score estimation and very few win across all four objectives (@tab:stochasticity).
 
 #{
   let stoch_cols = (

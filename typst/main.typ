@@ -956,27 +956,30 @@ The second check then compares item selections, estimates, and final scores agai
 When the two implementations disagree, we find the responsible component by swapping it between them, for example by running our selection loop with the original's item parameters.
 
 @tab:repro groups the outcomes into matches; close matches, where the selection and the estimator behave like the original when given the same inputs and the small remaining gap traces back to a single simplified component, such as how item parameters are fitted; and variants, which follow the same idea as the original in a form that fits our unified setup, so their results describe a closely related variant of the method.
+The failure modes in @sec:which_to_use therefore reflect the method families rather than our implementation.
+
+// Vilém: Why is Metric Variance, Average, Consistency grouped together? Those are different methods and they'll have different results.
 
 #figure(
   placement: none,
   caption: [
-    Differential verification of re-implemented methods with public code against the authors' original repositories on their target benchmarks.
+    Results of re-implemented methods with public code against the authors' original repositories on their target benchmarks.
     *Paper*: value reported by the authors; *Orig.*: authors' code rerun; *Ours*: our re-implementation on identical inputs and seeds.
   ],
   {
     show table.cell: set text(size: 8pt)
     let groups = (("match", [Match]), ("close", [Close match]), ("variant", [Variant]))
     table(
-      columns: (auto, auto, 34pt, 34pt, 34pt),
+      columns: 5,
       align: (left, left, right, right, right),
       row-gutter: -3pt,
       toprule(),
-      strong[Method], strong[Original benchmark & metric], strong[Paper], strong[Orig.], strong[Ours],
+      strong[Method], strong[Original benchmark & metric], strong[Paper], strong[Original], strong[Reimplementation],
       ..groups.map(((key, title)) => (
         midrule(),
         table.cell(colspan: 5, strong(title)),
         ..data_repro.filter(r => r.group == key).map(r => (
-          emph(r.method), eval(r.bench, mode: "markup"), r.paper, r.orig, r.ours,
+          r.method, eval(r.bench, mode: "markup"), r.paper, r.orig, r.ours,
         )).flatten(),
       )).flatten(),
       bottomrule(),
@@ -984,14 +987,13 @@ When the two implementations disagree, we find the responsible component by swap
   }
 ) <tab:repro>
 
-The failure modes in @sec:which_to_use therefore reflect the method families rather than our implementation.
 
 = Stochasticity and Statistical Testing
 <sec:stochasticity>
 
-To assess run-to-run variability and statistical significance on the _Base_ scenario, we run every method across #data_stoch.n_seeds independent random seeds (each generating a fresh 16-model, 500-item benchmark, item ordering, and internal policy seed, averaged over the 10%--50% budgets).
+To assess run-to-run variability and statistical significance on the _Base_ scenario, we run every method across #data_stoch.n_seeds independent random seeds (each generating a fresh 16-model, 500-item benchmark, item ordering, and internal policy seed, averaged over the 10% to 50% budgets).
 Unlike the multi-seed baseline average in @tab:res_tau to @tab:res_bench_mae, _Random (uniform)_ is also evaluated as a single run per seed here so that its point cloud reflects the true single-run variance of uniform random sampling.
-For each method and objective, we test the paired per-seed differences against _Random (uniform)_ with a two-sided Wilcoxon signed-rank test and apply Benjamini--Hochberg false-discovery-rate correction ($q < 0.05$) across all #data_stoch.summary.n_methods_tested non-random methods.
+For each method and objective, we test the paired per-seed differences against _Random (uniform)_ with a two-sided Wilcoxon signed-rank test and apply Benjamini-Hochberg false-discovery-rate correction ($q < 0.05$) across all #data_stoch.summary.n_methods_tested non-random methods.
 Across the four objectives, #data_stoch.summary.corr_tau.n_better/#data_stoch.summary.n_methods_tested methods significantly beat uniform random sampling on global ranking (#data_stoch.summary.corr_tau.n_tie #if data_stoch.summary.corr_tau.n_tie == 1 [tie] else [ties], #data_stoch.summary.corr_tau.n_worse worse), #data_stoch.summary.corr_wtau.n_better/#data_stoch.summary.n_methods_tested on top-weighted ranking (#data_stoch.summary.corr_wtau.n_tie #if data_stoch.summary.corr_wtau.n_tie == 1 [tie] else [ties], #data_stoch.summary.corr_wtau.n_worse worse), #data_stoch.summary.mae_model.n_better/#data_stoch.summary.n_methods_tested on model-level MAE (#data_stoch.summary.mae_model.n_tie #if data_stoch.summary.mae_model.n_tie == 1 [tie] else [ties], #data_stoch.summary.mae_model.n_worse worse), and #data_stoch.summary.mae_item.n_better/#data_stoch.summary.n_methods_tested on item-level MAE (#data_stoch.summary.mae_item.n_tie #if data_stoch.summary.mae_item.n_tie == 1 [tie] else [ties], #data_stoch.summary.mae_item.n_worse worse).
 Only #data_stoch.summary.n_better_all4/#data_stoch.summary.n_methods_tested methods significantly outperform uniform random sampling across all four objectives simultaneously, and only #data_stoch.summary.n_never_worse/#data_stoch.summary.n_methods_tested avoid being significantly worse on at least one objective (@tab:stochasticity).
 

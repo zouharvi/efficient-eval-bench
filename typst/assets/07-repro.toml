@@ -105,7 +105,7 @@ note = "Calibration differs"
 [[row]]
 method = "Arena-Lite"
 bench = "Arena-Hard (20 models), $rho$ $arrow.t$"
-paper = "--"
+paper = "0.911"
 orig = "0.894"
 ours = "0.960"
 orig_differs = false
@@ -115,7 +115,7 @@ note = "$X = 50$; judge cache unreleased; no tournament"
 [[row]]
 method = "Adaptive-Arena"
 bench = "Chatbot Arena, AUC $arrow.t$"
-paper = "--"
+paper = "0.853"
 orig = "0.821"
 ours = "0.903"
 orig_differs = false
@@ -165,7 +165,7 @@ note = "8% budget; argmax of estimates, not survivor"
 [[row]]
 method = "LLM-Selector"
 bench = "6 datasets, identification AUC $arrow.t$"
-paper = "--"
+paper = "0.795"
 orig = "0.948"
 ours = "0.794"
 orig_differs = false

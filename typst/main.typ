@@ -481,7 +481,7 @@ Gains in ranking therefore do not imply gains in scoring, and the following subs
 #figure(
   image("assets/02-dist_models.svg"),
   placement: top,
-  caption: [Item MAE #sym.arrow.b with growing number of evaluated models.],
+  caption: [Model MAE #sym.arrow.b with growing number of evaluated models.],
 )
 <fig:model_count>
 
@@ -544,7 +544,7 @@ Non-parametric reweighted coresets and model bandits do not rely on high-varianc
   image("assets/02-dist_item_hetero.svg", width: 100%)+v(-12pt)+
   image("assets/02-dist_model_hetero.svg", width: 100%),
   placement: top,
-  caption: [Item MAE #sym.arrow.b with increasing item-dependent (top) and model-dependent (bottom) noise; _none_ is the homoscedastic base scenario.],
+  caption: [Model MAE #sym.arrow.b with increasing item-dependent noise (top) and Weighted $tau$ #sym.arrow.t with increasing model-dependent noise (bottom).],
 )
 <fig:heterosc>
 
@@ -612,7 +612,7 @@ Methods assuming a single shared noise scale across models (IRT/CAT and pairwise
 #figure(
   image("assets/02-dist_metric_noise.svg"),
   placement: top,
-  caption: [Item MAE #sym.arrow.b with increasingly noisy automated metric; _none_ is the base scenario.],
+  caption: [Weighted $tau$ #sym.arrow.t with increasingly noisy automated metric.],
 )
 <fig:metric_noise>
 
@@ -668,7 +668,7 @@ Finally, unweighted methods that use the proxy only to select items actually _im
   image("assets/02-dist_annot_inconsistency.svg")+v(-12pt)+
   image("assets/02-dist_annot_replacement.svg"),
   placement: top,
-  caption: [Item MAE #sym.arrow.b with increasingly strict, inconsistent, and replaced annotators (top to bottom); _none_ is the base scenario.],
+  caption: [Model MAE #sym.arrow.b with increasingly strict, inconsistent, and replaced annotators (top to bottom).],
 )
 <fig:annot_drift>
 

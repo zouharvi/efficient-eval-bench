@@ -16,6 +16,7 @@
 #let data_fam = toml("assets/06-family_analyses.toml")
 #let data_repro = toml("assets/07-repro.toml").row
 #let data_stoch = toml("assets/08-stochasticity.toml")
+#let data_real = toml("assets/09-real_exploration.toml")
 
 #let cmodel = rgb("#1b5e20")
 #let citem = rgb("#0d47a1")
@@ -332,7 +333,7 @@ In other fields, researchers cleared similar hurdles via synthetic evaluations w
 Extending this idea, we release _EfficientEvalBench_: a large controlled evaluation dataset spanning #data_results.at("Metric Variance").len() realistic evaluation scenarios.
 Each scenario specifies our sampling procedure configuration to emulate diverse evaluation conditions.
 We start with a base scenario grounded in common modeling assumptions, then systematically vary our sampler to reflect real evaluation bottlenecks such as noisy annotations, limited model pools, and imperfect metrics.
-We describe them now, with full parameter values in @sec:scenarios_all.
+We describe them now, with full parameter values in @sec:scenarios_all and diagnostic profiles of real benchmarks in @sec:real_benchmarks.
 
 *Base scenario.*
 Inspired by common modeling assumptions in Item Response Theory #citep(<lord1968statistical>), we start with an additive generative process where model $m$'s clean score on item $x$ depends on model ability $theta_m$, item easiness $d_x$, and homoscedastic residual noise $epsilon_(m,x)$.
@@ -709,6 +710,8 @@ Practitioners can therefore choose a method by checking their setting against th
 - *Model ranking:* When candidate models have comparable output variance, use proxy-guided selectors (_mRMR_, _Metric Consistency_) or multi-armed bandits (_UCB_) when no proxy is available.
   When top models have higher score variance, avoid pairwise arenas and single-noise CAT models in favor of reweighted coresets (_Anchor Points_, _Misses the Mark_) or uniform random sampling.
 
+The usefulness of this recommendation is demonstrated on real benchmarks in @sec:real_benchmarks.
+
 = Conclusion
 
 Practitioners have been slow to adopt efficient evaluation methods over exhaustive evaluation or random sampling, and our results across four objectives show that this caution is warranted.
@@ -716,7 +719,7 @@ Most methods beat random sampling by only a slim margin in favorable settings an
 Methods of efficient evaluation are therefore not yet a drop-in replacement for full benchmarks.
 Practitioners must match the policy and estimator to assumptions they can check upfront, and method developers should stress-test new methods.
 
-Future work can move beyond our synthetic scenarios, which trade some ecological validity for experimental control, and study the same failure modes on real benchmarks and leaderboards with causal methods.
+Future work can extend our diagnostic profiling of real suites (@sec:real_benchmarks) with controlled interventions on live leaderboards.
 Another direction is designing estimators that check their assumptions on a pilot sample and fall back to uniform or debiased sampling, or that take annotator behavior into account.
 
 #heading(numbering: none)[AI Disclosure Statement]
@@ -920,6 +923,10 @@ Quantizing continuous scores to binary accuracy or five-point Likert ratings (_B
 )
 <tab:scenarios>]
 
+// float to the bottom
+#v(50pt)
+#v(1fr)
+
 = Methods Description
 <sec:methods_description>
 
@@ -933,7 +940,7 @@ Below we summarize each implemented method together with its family, what its po
   "Bandits & Arenas",
 )
 
-#list(
+#text(size: 8pt, list(
   ..data_papers
     .filter(x => x.at("Implemented", default: false))
     .sorted(key: x => (family_order.position(f => f == x.Family), lower(x.Methodname)))
@@ -951,7 +958,7 @@ Below we summarize each implemented method together with its family, what its po
         #x.Method
       ]
     })
-)
+))
 
 #pagebreak()
 
@@ -1001,11 +1008,6 @@ The failure modes in @sec:which_to_use therefore reflect the method families rat
 
 = Stochasticity and Statistical Testing
 <sec:stochasticity>
-
-To measure run-to-run variability on the _Base_ scenario, we evaluate every method across #data_stoch.n_seeds independent random seeds, regenerating the benchmark, item ordering, and policy randomness each time.
-_Random (uniform)_ is also run once per seed so that its distribution reflects single-run sampling noise.
-For each objective, we test paired per-seed differences against _Random (uniform)_ with a two-sided Wilcoxon signed-rank test and Benjamini-Hochberg false-discovery-rate correction ($q < 0.05$).
-Most methods significantly beat random sampling on item-level score estimation and roughly half beat it on model ranking, whereas over half perform worse on model-level score estimation and very few win across all four objectives (@tab:stochasticity).
 
 #{
   let stoch_cols = (
@@ -1132,3 +1134,117 @@ Most methods significantly beat random sampling on item-level score estimation a
   )
 } <tab:stochasticity>
 
+We evaluate every method across #data_stoch.n_seeds regenerated benchmarks.
+For each objective, we test paired per-seed differences against _Random (uniform)_ with a two-sided Wilcoxon signed-rank test and Benjamini-Hochberg false-discovery-rate correction ($q < 0.05$).
+Most methods significantly beat random sampling on item-level score estimation and roughly half beat it on model ranking, whereas over half perform worse on model-level score estimation and very few win across all four objectives (@tab:stochasticity).
+
+
+= Real Evaluation Benchmarks
+<sec:real_benchmarks>
+
+#let n_suites = data_real.suite_order.len()
+#let n_matched = data_real.suite_order.filter(sk => {
+  let r = data_real.suites.at(sk)
+  r.predicted_family == r.best_family_top3
+}).len()
+
+We profile #data_real.n_matrices_total score matrices across #n_suites real evaluation suites (@tab:real_benchmarks), with human judgments @zheng2023judging @fabbri2021summeval @kocmi-etal-2022-findings @kocmi-etal-2023-findings @kocmi-etal-2024-findings @kocmi-etal-2024-error @kocmi-etal-2025-findings @zouhar-etal-2024-fine and automated metrics @bommasani2023holistic @bee2023openllm @tinybenchmarks @dubois2024length @duan2024vlmevalkit @jimenez2024swebench @white2025livebench @desai2025what @krumdick2026costefficientestimationgeneralabilities.
+For each benchmark, we estimate heteroscedasticity ($hat(gamma)_"item"$, $hat(gamma)_"model"$), multi-dimensionality as the share of predictable variance beyond one dimension, proxy correlation $r$ and worst-to-best subdomain error ratio, and within-session human strictness drift $hat(delta)_"strict"$.
+
+We run the methods on these tasks with the same setup (10% to 50%) and find that our prediction of efficient evaluation method (from @sec:which_to_use) is the best in #n_matched out of #n_suites benchmarks.
+
+#{
+  let short_fam(f) = {
+    if f == "IRT & Adaptive Testing" [IRT & Adaptive] else [#f]
+  }
+  let signed_num(x) = {
+    let v = float(x)
+    let s = round(calc.abs(v), digits: 2)
+    if v > 0.0001 [+#s] else if v < -0.0001 [#sym.minus#s] else [#hide[+]#s]
+  }
+  let lvl_fill(lvl) = {
+    if lvl == "bad" { COL_BAD_CELL }
+    else if lvl == "warn" { COL_WARN_CELL }
+    else if lvl == "good" { COL_GOOD_CELL }
+    else { COL_NEUTRAL_CELL }
+  }
+  let dcell(lvl, body) = table.cell(fill: lvl_fill(lvl), inset: (x: 1.5pt, y: 0pt), body)
+
+  let render_row(lbl, r) = {
+    let m_lvl = if r.n_models <= 8 { "bad" } else if r.n_models <= 20 { "warn" } else { "good" }
+    let gi_abs = calc.abs(r.gamma_item)
+    let gi_lvl = if gi_abs >= 0.55 { "bad" } else if gi_abs >= 0.22 { "warn" } else { "good" }
+    let gm_lvl = if r.gamma_model >= 0.40 { "bad" } else if calc.abs(r.gamma_model) >= 0.22 { "warn" } else { "good" }
+    let md_lvl = if r.multidim_pct >= 30.0 { "bad" } else if r.multidim_pct >= 15.0 { "warn" } else { "good" }
+
+    let pr_lvl = if not r.has_proxy { "neutral" } else if r.metric_r <= 0.40 { "bad" } else if r.metric_r < 0.70 { "warn" } else { "good" }
+    let pr_txt = if r.has_proxy { round(r.metric_r, digits: 2) } else [#sym.dash.en]
+
+    let sk_lvl = if not r.has_proxy { "neutral" } else if r.group_skew_ratio >= 1.65 { "bad" } else if r.group_skew_ratio >= 1.25 { "warn" } else { "good" }
+    let sk_txt = if r.has_proxy [#round(r.group_skew_ratio, digits: 1)#sym.times] else [#sym.dash.en]
+
+    let dr_abs = calc.abs(r.delta_strict)
+    let dr_lvl = if not r.has_drift { "neutral" } else if dr_abs >= 0.15 { "bad" } else if dr_abs >= 0.045 { "warn" } else { "good" }
+    let dr_txt = if r.has_drift { signed_num(r.delta_strict) } else [#sym.dash.en]
+
+    let matched = r.predicted_family == r.best_family_top3
+    let act_lvl = if matched { "good" } else { "warn" }
+
+    (
+      emph(lbl),
+      dcell(m_lvl)[#r.n_models],
+      [#r.n_items],
+      dcell(gi_lvl, signed_num(r.gamma_item)),
+      dcell(gm_lvl, signed_num(r.gamma_model)),
+      dcell(md_lvl)[#round(r.multidim_pct, digits: 0)%],
+      dcell(pr_lvl, pr_txt),
+      dcell(sk_lvl, sk_txt),
+      dcell(dr_lvl, dr_txt),
+      short_fam(r.predicted_family),
+      dcell(act_lvl, short_fam(r.best_family_top3)),
+    )
+  }
+
+  figure(
+    scope: "parent",
+    placement: none,
+    caption: [
+      Diagnostic properties and top-performing method family across representative _EfficientEvalBench_ scenarios (top) and #data_real.suite_order.len() real evaluation suites (bottom).
+      Entries are shaded from green in favorable regimes to red where an assumption from @tab:susceptibility fails, #sym.dash.en indicates inapplicable properties, and _Actual best_ is shaded green when it matches _Predicted best_.
+    ],
+    {
+      // show table.cell: set text(size: 7.8pt)
+      set par(leading: 0.3em)
+      let total_rows = data_real.synth_rows.len() + data_real.suite_order.len()
+      table(
+        columns: (1fr, 24pt, 28pt, 33pt, 33pt, 30pt, 30pt, 32pt, 32pt, 84pt, 84pt),
+        rows: (20pt,) + (12.6pt,) * total_rows,
+        align: (left + horizon,) + (center + horizon,) * 10,
+        column-gutter: -1pt,
+        inset: (x: 1.5pt, y: 0pt),
+        toprule(),
+        strong[Scenario / Benchmark],
+        strong[$|cal(M)|$],
+        strong[$|cal(X)|$],
+        strong[Item\ hetero.],
+        strong[Model\ hetero.],
+        strong[Multi-\ dim.],
+        strong[Proxy\ $r$],
+        strong[Domain\ skew],
+        strong[Annot.\ drift],
+        strong[Predicted\ best],
+        strong[Actual\ best],
+        midrule(),
+        ..data_real.synth_rows.map(r => render_row(r.label, r)).flatten(),
+        midrule(),
+        ..data_real.suite_order.map(sk => render_row(sk, data_real.suites.at(sk))).flatten(),
+        bottomrule(),
+      )
+    }
+  )
+} <tab:real_benchmarks>
+
+
+= Efficient Evaluation in Real World
+
+#TODO[\@Ruchira]

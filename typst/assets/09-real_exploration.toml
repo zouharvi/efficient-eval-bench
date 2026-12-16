@@ -1,0 +1,1349 @@
+runtime_sec = 403.6
+n_matrices_total = 207
+n_eval_seeds = 3
+suite_order = [ "MT-Bench", "WMT22", "BioMQM", "WMT23", "WMT24", "SummEval", "WMT25", "WMT26 cESA", "HELM Lite", "Desai et al.", "OpenVLM", "WILD", "SWE-bench", "AlpacaEval v2", "LiveBench", "ICL Templates", "OpenLLM",]
+[[synth_rows]]
+label = "Base"
+scenario_key = "base"
+is_real = false
+n_models = 16
+n_items = 500
+gamma_item = 0.03
+gamma_model = -0.01
+multidim_pct = 0.0
+has_proxy = true
+metric_r = 1.0
+group_skew_ratio = 1.0
+has_drift = true
+delta_strict = 0.04
+best_method = "100 Instances"
+best_method_family = "Proxy Regression"
+best_method_avg_rank = 3.75
+top3_methods = [ "100 Instances", "Optimal Eval Efficiency", "mRMR",]
+best_family_top3 = "Proxy Regression"
+second_family_top3 = "IRT & Adaptive Testing"
+random_avg_rank = 27.5
+predicted_family = "Proxy Regression"
+
+[synth_rows.family_top3_ranks]
+"Proxy Regression" = 6.67
+"IRT & Adaptive Testing" = 10.5
+"Reweighted Coresets" = 13.08
+"Bandits & Arenas" = 22.25
+"Heuristic Filtering" = 24.42
+[synth_rows.family_best_method]
+"IRT & Adaptive Testing" = "Confident Rankings (Continuous CAT)"
+"Proxy Regression" = "100 Instances"
+"Heuristic Filtering" = "Metric Consistency"
+"Reweighted Coresets" = "Misses the Mark (AIPW)"
+"Bandits & Arenas" = "Just Enough Data (GST)"
+[synth_rows.per_obj_winner]
+corr_tau = "mRMR"
+corr_wtau = "mRMR"
+mae_model = "mRMR"
+mae_item = "100 Instances"
+[[synth_rows]]
+label = "4 models"
+scenario_key = "4 models"
+is_real = false
+n_models = 4
+n_items = 500
+gamma_item = 0.2
+gamma_model = -0.55
+multidim_pct = 0.0
+has_proxy = true
+metric_r = 1.0
+group_skew_ratio = 1.0
+has_drift = true
+delta_strict = 0.03
+best_method = "100 Instances"
+best_method_family = "Proxy Regression"
+best_method_avg_rank = 4.75
+top3_methods = [ "100 Instances", "Cost-Efficient Estimation (OED)", "Optimal Eval Efficiency",]
+best_family_top3 = "Proxy Regression"
+second_family_top3 = "IRT & Adaptive Testing"
+random_avg_rank = 24.25
+predicted_family = "Proxy Regression"
+
+[synth_rows.family_top3_ranks]
+"Proxy Regression" = 7.17
+"IRT & Adaptive Testing" = 10.92
+"Reweighted Coresets" = 13.17
+"Bandits & Arenas" = 21.17
+"Heuristic Filtering" = 22.33
+[synth_rows.family_best_method]
+"IRT & Adaptive Testing" = "Cost-Efficient Estimation (OED)"
+"Proxy Regression" = "100 Instances"
+"Heuristic Filtering" = "Metric Consistency"
+"Reweighted Coresets" = "Bias Bounded (Submodular)"
+"Bandits & Arenas" = "Just Enough Data (GST)"
+[synth_rows.per_obj_winner]
+corr_tau = "Metric Consistency"
+corr_wtau = "Metric Consistency"
+mae_model = "mRMR"
+mae_item = "100 Instances"
+[[synth_rows]]
+label = "256 models"
+scenario_key = "256 models"
+is_real = false
+n_models = 256
+n_items = 500
+gamma_item = 0.01
+gamma_model = 0.0
+multidim_pct = 0.0
+has_proxy = true
+metric_r = 1.0
+group_skew_ratio = 1.0
+has_drift = true
+delta_strict = 0.03
+best_method = "Confident Rankings (Continuous CAT)"
+best_method_family = "IRT & Adaptive Testing"
+best_method_avg_rank = 5.5
+top3_methods = [ "Confident Rankings (Continuous CAT)", "ATLAS (CAT)", "Fluid Benchmarking (CAT)",]
+best_family_top3 = "IRT & Adaptive Testing"
+second_family_top3 = "Proxy Regression"
+random_avg_rank = 26.75
+predicted_family = "IRT & Adaptive Testing"
+
+[synth_rows.family_top3_ranks]
+"IRT & Adaptive Testing" = 6.75
+"Proxy Regression" = 10.0
+"Bandits & Arenas" = 20.33
+"Reweighted Coresets" = 20.67
+"Heuristic Filtering" = 26.0
+[synth_rows.family_best_method]
+"IRT & Adaptive Testing" = "Confident Rankings (Continuous CAT)"
+"Proxy Regression" = "Optimal Eval Efficiency"
+"Heuristic Filtering" = "Metric Consistency"
+"Reweighted Coresets" = "Misses the Mark (AIPW)"
+"Bandits & Arenas" = "UCB"
+[synth_rows.per_obj_winner]
+corr_tau = "SparseEval"
+corr_wtau = "SparseEval"
+mae_model = "SparseEval"
+mae_item = "Confident Rankings (Continuous CAT)"
+[[synth_rows]]
+label = "Item hetero. 2"
+scenario_key = "Item heteroscedasticity 2"
+is_real = false
+n_models = 16
+n_items = 500
+gamma_item = 1.82
+gamma_model = 0.01
+multidim_pct = 0.0
+has_proxy = true
+metric_r = 1.0
+group_skew_ratio = 1.0
+has_drift = true
+delta_strict = 0.02
+best_method = "100 Instances"
+best_method_family = "Proxy Regression"
+best_method_avg_rank = 3.75
+top3_methods = [ "100 Instances", "Bias Bounded (Submodular)", "SparseEval",]
+best_family_top3 = "Proxy Regression"
+second_family_top3 = "IRT & Adaptive Testing"
+random_avg_rank = 28.0
+predicted_family = "Proxy Regression"
+
+[synth_rows.family_top3_ranks]
+"Proxy Regression" = 6.58
+"IRT & Adaptive Testing" = 12.42
+"Reweighted Coresets" = 13.0
+"Bandits & Arenas" = 19.0
+"Heuristic Filtering" = 27.83
+[synth_rows.family_best_method]
+"IRT & Adaptive Testing" = "Confident Rankings (Continuous CAT)"
+"Proxy Regression" = "100 Instances"
+"Heuristic Filtering" = "Metric Consistency"
+"Reweighted Coresets" = "Bias Bounded (Submodular)"
+"Bandits & Arenas" = "Arena-Lite"
+[synth_rows.per_obj_winner]
+corr_tau = "SparseEval"
+corr_wtau = "100 Instances"
+mae_model = "Optimal Eval Efficiency"
+mae_item = "100 Instances"
+[[synth_rows]]
+label = "Model hetero. 2"
+scenario_key = "Model heteroscedasticity 2"
+is_real = false
+n_models = 16
+n_items = 500
+gamma_item = 0.09
+gamma_model = 2.08
+multidim_pct = 36.9
+has_proxy = true
+metric_r = 1.0
+group_skew_ratio = 1.0
+has_drift = true
+delta_strict = 0.04
+best_method = "100 Instances"
+best_method_family = "Proxy Regression"
+best_method_avg_rank = 4.25
+top3_methods = [ "100 Instances", "Optimal Eval Efficiency", "Cost-Efficient Estimation (OED)",]
+best_family_top3 = "Proxy Regression"
+second_family_top3 = "Reweighted Coresets"
+random_avg_rank = 25.25
+predicted_family = "Proxy Regression"
+
+[synth_rows.family_top3_ranks]
+"Proxy Regression" = 7.08
+"Reweighted Coresets" = 10.92
+"IRT & Adaptive Testing" = 16.42
+"Bandits & Arenas" = 17.92
+"Heuristic Filtering" = 25.5
+[synth_rows.family_best_method]
+"IRT & Adaptive Testing" = "Cost-Efficient Estimation (OED)"
+"Proxy Regression" = "100 Instances"
+"Heuristic Filtering" = "DiffUse"
+"Reweighted Coresets" = "Anchor Points"
+"Bandits & Arenas" = "UCB"
+[synth_rows.per_obj_winner]
+corr_tau = "SparseEval"
+corr_wtau = "SparseEval"
+mae_model = "Optimal Eval Efficiency"
+mae_item = "100 Instances"
+[[synth_rows]]
+label = "Metric noise 1.0"
+scenario_key = "Metric noise 1.0"
+is_real = false
+n_models = 16
+n_items = 500
+gamma_item = 0.03
+gamma_model = -0.01
+multidim_pct = 0.0
+has_proxy = true
+metric_r = 0.38
+group_skew_ratio = 1.0
+has_drift = true
+delta_strict = 0.04
+best_method = "Fluid Benchmarking (CAT)"
+best_method_family = "IRT & Adaptive Testing"
+best_method_avg_rank = 4.5
+top3_methods = [ "Fluid Benchmarking (CAT)", "Misses the Mark (AIPW)", "Optimal Eval Efficiency",]
+best_family_top3 = "IRT & Adaptive Testing"
+second_family_top3 = "Reweighted Coresets"
+random_avg_rank = 24.0
+predicted_family = "Reweighted Coresets"
+
+[synth_rows.family_top3_ranks]
+"IRT & Adaptive Testing" = 11.83
+"Reweighted Coresets" = 14.58
+"Bandits & Arenas" = 16.5
+"Heuristic Filtering" = 18.75
+"Proxy Regression" = 22.25
+[synth_rows.family_best_method]
+"IRT & Adaptive Testing" = "Fluid Benchmarking (CAT)"
+"Proxy Regression" = "Optimal Eval Efficiency"
+"Heuristic Filtering" = "DiffUse"
+"Reweighted Coresets" = "Misses the Mark (AIPW)"
+"Bandits & Arenas" = "Active Evaluation (Beat-the-Mean)"
+[synth_rows.per_obj_winner]
+corr_tau = "Efficient Benchmarking (Greedy)"
+corr_wtau = "Weighted Sampling"
+mae_model = "Optimal Eval Efficiency"
+mae_item = "Scaling Law IRT Recovery"
+[[synth_rows]]
+label = "Metric by group"
+scenario_key = "Metric by group"
+is_real = false
+n_models = 16
+n_items = 500
+gamma_item = 0.03
+gamma_model = -0.01
+multidim_pct = 0.0
+has_proxy = true
+metric_r = 0.89
+group_skew_ratio = 20.1
+has_drift = true
+delta_strict = 0.04
+best_method = "Fluid Benchmarking (CAT)"
+best_method_family = "IRT & Adaptive Testing"
+best_method_avg_rank = 7.25
+top3_methods = [ "Fluid Benchmarking (CAT)", "Optimal Eval Efficiency", "Cost-Efficient Estimation (OED)",]
+best_family_top3 = "IRT & Adaptive Testing"
+second_family_top3 = "Proxy Regression"
+random_avg_rank = 27.5
+predicted_family = "Reweighted Coresets"
+
+[synth_rows.family_top3_ranks]
+"IRT & Adaptive Testing" = 8.0
+"Proxy Regression" = 12.0
+"Reweighted Coresets" = 16.5
+"Bandits & Arenas" = 21.75
+"Heuristic Filtering" = 23.08
+[synth_rows.family_best_method]
+"IRT & Adaptive Testing" = "Fluid Benchmarking (CAT)"
+"Proxy Regression" = "Optimal Eval Efficiency"
+"Heuristic Filtering" = "DiffUse"
+"Reweighted Coresets" = "Misses the Mark (AIPW)"
+"Bandits & Arenas" = "Active Evaluation (Beat-the-Mean)"
+[synth_rows.per_obj_winner]
+corr_tau = "mRMR"
+corr_wtau = "ATLAS (CAT)"
+mae_model = "Optimal Eval Efficiency"
+mae_item = "100 Instances"
+[[synth_rows]]
+label = "Annot. strict 2"
+scenario_key = "Annotator strict 2"
+is_real = false
+n_models = 16
+n_items = 500
+gamma_item = 0.49
+gamma_model = -0.09
+multidim_pct = 0.0
+has_proxy = true
+metric_r = 0.93
+group_skew_ratio = 1.0
+has_drift = true
+delta_strict = 0.34
+best_method = "mRMR"
+best_method_family = "Proxy Regression"
+best_method_avg_rank = 6.25
+top3_methods = [ "mRMR", "Confident Rankings (Continuous CAT)", "Cost-Efficient Estimation (OED)",]
+best_family_top3 = "IRT & Adaptive Testing"
+second_family_top3 = "Proxy Regression"
+random_avg_rank = 26.25
+predicted_family = "Proxy Regression"
+
+[synth_rows.family_top3_ranks]
+"IRT & Adaptive Testing" = 9.08
+"Proxy Regression" = 9.33
+"Reweighted Coresets" = 13.5
+"Bandits & Arenas" = 21.75
+"Heuristic Filtering" = 25.17
+[synth_rows.family_best_method]
+"IRT & Adaptive Testing" = "Confident Rankings (Continuous CAT)"
+"Proxy Regression" = "mRMR"
+"Heuristic Filtering" = "Metric Consistency"
+"Reweighted Coresets" = "Misses the Mark (AIPW)"
+"Bandits & Arenas" = "Just Enough Data (GST)"
+[synth_rows.per_obj_winner]
+corr_tau = "mRMR"
+corr_wtau = "SparseEval"
+mae_model = "Cost-Efficient Estimation (OED)"
+mae_item = "Cost-Efficient Estimation (OED)"
+[[wmt26_drift_survey]]
+lp = "ces_Latn---deu_Latn"
+n_obs = 8103
+n_users = 10
+bias_sd = 0.052
+delta_strict = 0.088
+p_strict = 3.1777985081657724e-33
+delta_incons = -0.036
+p_incons = 9.532087300395336e-10
+
+[[wmt26_drift_survey]]
+lp = "ces_Latn---ukr_Cyrl"
+n_obs = 6132
+n_users = 10
+bias_sd = 0.093
+delta_strict = 0.045
+p_strict = 1.226352721768649e-7
+delta_incons = -0.064
+p_incons = 2.816690107952382e-20
+
+[[wmt26_drift_survey]]
+lp = "ces_Latn---vie_Latn"
+n_obs = 1569
+n_users = 8
+bias_sd = 0.088
+delta_strict = 0.055
+p_strict = 0.0005322272727129723
+delta_incons = -0.039
+p_incons = 0.0025915479252111495
+
+[[wmt26_drift_survey]]
+lp = "eng_Latn---arz_Arab"
+n_obs = 23802
+n_users = 113
+bias_sd = 0.061
+delta_strict = 0.005
+p_strict = 0.18448097065214913
+delta_incons = 0.012
+p_incons = 0.0005657409145284456
+
+[[wmt26_drift_survey]]
+lp = "eng_Latn---bel_Cyrl"
+n_obs = 10083
+n_users = 14
+bias_sd = 0.102
+delta_strict = 0.109
+p_strict = 1.83619077993195e-46
+delta_incons = -0.002
+p_incons = 0.7904811833492769
+
+[[wmt26_drift_survey]]
+lp = "eng_Latn---ces_Latn"
+n_obs = 5093
+n_users = 12
+bias_sd = 0.069
+delta_strict = 0.034
+p_strict = 0.0005276274228335017
+delta_incons = -0.072
+p_incons = 3.488272967971619e-20
+
+[[wmt26_drift_survey]]
+lp = "eng_Latn---deu_Latn"
+n_obs = 9120
+n_users = 7
+bias_sd = 0.085
+delta_strict = 0.07
+p_strict = 7.198197425419195e-21
+delta_incons = -0.054
+p_incons = 4.601501043548222e-20
+
+[[wmt26_drift_survey]]
+lp = "eng_Latn---ekk_Latn"
+n_obs = 13470
+n_users = 6
+bias_sd = 0.03
+delta_strict = 0.114
+p_strict = 1.0967809051903348e-91
+delta_incons = -0.03
+p_incons = 4.299023924241313e-10
+
+[[wmt26_drift_survey]]
+lp = "eng_Latn---hye_Armn"
+n_obs = 10842
+n_users = 15
+bias_sd = 0.121
+delta_strict = 0.076
+p_strict = 3.2215823857752943e-27
+delta_incons = -0.035
+p_incons = 2.942603346006605e-9
+
+[[wmt26_drift_survey]]
+lp = "eng_Latn---ind_Latn"
+n_obs = 26424
+n_users = 10
+bias_sd = 0.086
+delta_strict = -0.036
+p_strict = 1.0895196065640754e-13
+delta_incons = 0.024
+p_incons = 1.4774799428430656e-9
+
+[[wmt26_drift_survey]]
+lp = "eng_Latn---isl_Latn"
+n_obs = 11922
+n_users = 6
+bias_sd = 0.097
+delta_strict = 0.111
+p_strict = 4.470619787124467e-66
+delta_incons = -0.057
+p_incons = 5.096594803332613e-27
+
+[[wmt26_drift_survey]]
+lp = "eng_Latn---jpn_Jpan"
+n_obs = 27915
+n_users = 48
+bias_sd = 0.078
+delta_strict = -0.028
+p_strict = 2.292948590033948e-9
+delta_incons = 0.086
+p_incons = 1.3580140950053526e-98
+
+[[wmt26_drift_survey]]
+lp = "eng_Latn---kaz_Cyrl"
+n_obs = 13140
+n_users = 19
+bias_sd = 0.091
+delta_strict = 0.056
+p_strict = 8.47668313831394e-21
+delta_incons = -0.021
+p_incons = 2.060254649676264e-5
+
+[[wmt26_drift_survey]]
+lp = "eng_Latn---kor_Hang"
+n_obs = 5496
+n_users = 9
+bias_sd = 0.07
+delta_strict = 0.141
+p_strict = 2.6520765197527062e-46
+delta_incons = -0.052
+p_incons = 2.351926237685668e-11
+
+[[wmt26_drift_survey]]
+lp = "eng_Latn---lij_Latn"
+n_obs = 13533
+n_users = 5
+bias_sd = 0.044
+delta_strict = 0.079
+p_strict = 1.6404660193014825e-34
+delta_incons = -0.041
+p_incons = 1.454962323727972e-14
+
+[[wmt26_drift_survey]]
+lp = "eng_Latn---lld_Latn"
+n_obs = 8208
+n_users = 7
+bias_sd = 0.061
+delta_strict = 0.153
+p_strict = 8.049696693199777e-73
+delta_incons = 0.037
+p_incons = 1.1159839710001673e-7
+
+[[wmt26_drift_survey]]
+lp = "eng_Latn---rus_Cyrl"
+n_obs = 19464
+n_users = 90
+bias_sd = 0.072
+delta_strict = -0.025
+p_strict = 1.3400987636244453e-6
+delta_incons = -0.025
+p_incons = 7.1110400932646185e-9
+
+[[wmt26_drift_survey]]
+lp = "eng_Latn---sme_Latn"
+n_obs = 2871
+n_users = 4
+bias_sd = 0.106
+delta_strict = 0.144
+p_strict = 4.850306001289903e-41
+delta_incons = 0.035
+p_incons = 4.859417079890951e-5
+
+[[wmt26_drift_survey]]
+lp = "eng_Latn---tha_Thai"
+n_obs = 29181
+n_users = 14
+bias_sd = 0.064
+delta_strict = -0.058
+p_strict = 3.510942469487405e-38
+delta_incons = 0.054
+p_incons = 3.0562864210020628e-49
+
+[[wmt26_drift_survey]]
+lp = "eng_Latn---ukr_Cyrl"
+n_obs = 21642
+n_users = 98
+bias_sd = 0.121
+delta_strict = -0.012
+p_strict = 0.010079248682066083
+delta_incons = 0.018
+p_incons = 2.999548188468318e-6
+
+[[wmt26_drift_survey]]
+lp = "eng_Latn---zho_Hans"
+n_obs = 2903
+n_users = 2
+bias_sd = 0.049
+delta_strict = 0.043
+p_strict = 0.000731088280611063
+delta_incons = -0.063
+p_incons = 2.577875269604836e-10
+
+[[wmt26_drift_survey]]
+lp = "eng_Latn---zho_Hant_TW"
+n_obs = 3204
+n_users = 2
+bias_sd = 0.118
+delta_strict = 0.107
+p_strict = 2.310942164727326e-16
+delta_incons = -0.032
+p_incons = 0.0013625387234656148
+
+[[wmt26_drift_survey]]
+lp = "zho_Hans---jpn_Jpan"
+n_obs = 20052
+n_users = 12
+bias_sd = 0.116
+delta_strict = -0.044
+p_strict = 3.447369513860236e-18
+delta_incons = 0.085
+p_incons = 1.9722608386217774e-97
+
+[summeval_crowd]
+bias_sd = 0.206
+tau_crowd_vs_expert = 0.162
+
+[mtbench_judges]
+n_judges = 62
+bias_sd = 0.067
+delta_strict = 0.009
+p_strict = 0.6319781274434395
+
+[suites.MT-Bench]
+name = "MT-Bench"
+is_real = true
+n_tasks = 1
+n_models = 6
+n_items = 160
+gamma_item = 0.58
+gamma_item_abs = 0.58
+gamma_model = -0.03
+multidim_pct = 0.0
+has_proxy = true
+has_drift = true
+delta_strict = 0.01
+delta_strict_abs = 0.01
+delta_strict_max = 0.01
+annot_bias_sd = 0.07
+best_method = "100 Instances"
+best_method_family = "Proxy Regression"
+best_method_avg_rank = 7.25
+top3_methods = [ "100 Instances", "SparseEval", "Anchor Points",]
+best_family_top3 = "Proxy Regression"
+second_family_top3 = "Reweighted Coresets"
+random_avg_rank = 12.5
+proxy_name = "GPT-4"
+metric_r = 0.76
+group_skew_ratio = 1.7
+predicted_family = "Proxy Regression"
+
+[suites.WMT22]
+name = "WMT22"
+is_real = true
+n_tasks = 16
+n_models = 10
+n_items = 936
+gamma_item = 0.33
+gamma_item_abs = 0.37
+gamma_model = -0.14
+multidim_pct = 12.6
+has_proxy = true
+has_drift = false
+delta_strict = 0.0
+delta_strict_abs = 0.0
+delta_strict_max = 0.0
+annot_bias_sd = 0.0
+best_method = "Cost-Efficient Estimation (OED)"
+best_method_family = "IRT & Adaptive Testing"
+best_method_avg_rank = 13.25
+top3_methods = [ "Cost-Efficient Estimation (OED)", "Neyman Allocation (proxy)", "Lost in Benchmarks (4PL Baseline)",]
+best_family_top3 = "Reweighted Coresets"
+second_family_top3 = "IRT & Adaptive Testing"
+random_avg_rank = 19.0
+proxy_name = "COMET-22"
+metric_r = 0.31
+group_skew_ratio = 1.2
+predicted_family = "Reweighted Coresets"
+
+[suites.BioMQM]
+name = "BioMQM"
+is_real = true
+n_tasks = 11
+n_models = 11
+n_items = 334
+gamma_item = 1.01
+gamma_item_abs = 1.01
+gamma_model = -0.43
+multidim_pct = 29.0
+has_proxy = false
+has_drift = false
+delta_strict = 0.0
+delta_strict_abs = 0.0
+delta_strict_max = 0.0
+annot_bias_sd = 0.0
+best_method = "Scales++"
+best_method_family = "Reweighted Coresets"
+best_method_avg_rank = 7.25
+top3_methods = [ "Scales++", "Cost-Efficient Estimation (OED)", "Bias Bounded (Submodular)",]
+best_family_top3 = "Reweighted Coresets"
+second_family_top3 = "IRT & Adaptive Testing"
+random_avg_rank = 17.25
+predicted_family = "Reweighted Coresets"
+
+[suites.WMT23]
+name = "WMT23"
+is_real = true
+n_tasks = 9
+n_models = 14
+n_items = 932
+gamma_item = 0.41
+gamma_item_abs = 0.41
+gamma_model = -0.2
+multidim_pct = 8.1
+has_proxy = true
+has_drift = false
+delta_strict = 0.0
+delta_strict_abs = 0.0
+delta_strict_max = 0.0
+annot_bias_sd = 0.0
+best_method = "mRMR"
+best_method_family = "Proxy Regression"
+best_method_avg_rank = 10.5
+top3_methods = [ "mRMR", "Cost-Efficient Estimation (OED)", "Neyman Allocation (proxy)",]
+best_family_top3 = "Reweighted Coresets"
+second_family_top3 = "IRT & Adaptive Testing"
+random_avg_rank = 19.0
+proxy_name = "MetricX-23"
+metric_r = 0.46
+group_skew_ratio = 1.3
+predicted_family = "Reweighted Coresets"
+
+[suites.WMT24]
+name = "WMT24"
+is_real = true
+n_tasks = 11
+n_models = 13
+n_items = 727
+gamma_item = 0.72
+gamma_item_abs = 0.72
+gamma_model = -0.24
+multidim_pct = 0.1
+has_proxy = true
+has_drift = false
+delta_strict = 0.0
+delta_strict_abs = 0.0
+delta_strict_max = 0.0
+annot_bias_sd = 0.0
+best_method = "Misses the Mark (AIPW)"
+best_method_family = "Reweighted Coresets"
+best_method_avg_rank = 10.25
+top3_methods = [ "Misses the Mark (AIPW)", "Neyman Allocation (proportional)", "Scales++",]
+best_family_top3 = "Reweighted Coresets"
+second_family_top3 = "Proxy Regression"
+random_avg_rank = 18.25
+proxy_name = "MetricX-24"
+metric_r = 0.49
+group_skew_ratio = 1.6
+predicted_family = "Reweighted Coresets"
+
+[suites.SummEval]
+name = "SummEval"
+is_real = true
+n_tasks = 1
+n_models = 17
+n_items = 100
+gamma_item = 0.23
+gamma_item_abs = 0.23
+gamma_model = -0.35
+multidim_pct = 0.0
+has_proxy = true
+has_drift = false
+delta_strict = 0.0
+delta_strict_abs = 0.0
+delta_strict_max = 0.0
+annot_bias_sd = 0.21
+best_method = "Neyman Allocation (proxy)"
+best_method_family = "Reweighted Coresets"
+best_method_avg_rank = 6.75
+top3_methods = [ "Neyman Allocation (proxy)", "Neyman Allocation (proportional)", "CollabEval",]
+best_family_top3 = "Reweighted Coresets"
+second_family_top3 = "Bandits & Arenas"
+random_avg_rank = 18.75
+proxy_name = "BERTScore"
+metric_r = 0.26
+group_skew_ratio = 1.0
+predicted_family = "Reweighted Coresets"
+
+[suites.WMT25]
+name = "WMT25"
+is_real = true
+n_tasks = 16
+n_models = 18
+n_items = 194
+gamma_item = 0.21
+gamma_item_abs = 0.35
+gamma_model = -0.23
+multidim_pct = 5.6
+has_proxy = true
+has_drift = false
+delta_strict = 0.0
+delta_strict_abs = 0.0
+delta_strict_max = 0.0
+annot_bias_sd = 0.0
+best_method = "Optimal Eval Efficiency"
+best_method_family = "Proxy Regression"
+best_method_avg_rank = 6.0
+top3_methods = [ "Optimal Eval Efficiency", "Misses the Mark (AIPW)", "Neyman Allocation (proportional)",]
+best_family_top3 = "Reweighted Coresets"
+second_family_top3 = "Bandits & Arenas"
+random_avg_rank = 10.5
+proxy_name = "MetricX-25"
+metric_r = 0.3
+group_skew_ratio = 1.4
+predicted_family = "Reweighted Coresets"
+
+[suites."WMT26 cESA"]
+name = "WMT26 cESA"
+is_real = true
+n_tasks = 22
+n_models = 30
+n_items = 574
+gamma_item = 0.05
+gamma_item_abs = 0.43
+gamma_model = -0.27
+multidim_pct = 7.3
+has_proxy = true
+has_drift = true
+delta_strict = 0.05
+delta_strict_abs = 0.07
+delta_strict_max = 0.15
+annot_bias_sd = 0.08
+best_method = "Optimal Eval Efficiency"
+best_method_family = "Proxy Regression"
+best_method_avg_rank = 5.75
+top3_methods = [ "Optimal Eval Efficiency", "Neyman Allocation (proportional)", "SparseEval",]
+best_family_top3 = "Reweighted Coresets"
+second_family_top3 = "Proxy Regression"
+random_avg_rank = 32.75
+proxy_name = "Gemini-2.5"
+metric_r = 0.61
+group_skew_ratio = 1.8
+predicted_family = "Reweighted Coresets"
+
+[suites."HELM Lite"]
+name = "HELM Lite"
+is_real = true
+n_tasks = 28
+n_models = 30
+n_items = 364
+gamma_item = 0.23
+gamma_item_abs = 0.61
+gamma_model = -0.57
+multidim_pct = 20.9
+has_proxy = false
+has_drift = false
+delta_strict = 0.0
+delta_strict_abs = 0.0
+delta_strict_max = 0.0
+annot_bias_sd = 0.0
+best_method = "Confident Rankings (Continuous CAT)"
+best_method_family = "IRT & Adaptive Testing"
+best_method_avg_rank = 4.75
+top3_methods = [ "Confident Rankings (Continuous CAT)", "Cost-Efficient Estimation (OED)", "Scaling Law IRT Recovery",]
+best_family_top3 = "IRT & Adaptive Testing"
+second_family_top3 = "Proxy Regression"
+random_avg_rank = 21.0
+predicted_family = "IRT & Adaptive Testing"
+
+[suites."Desai et al."]
+name = "Desai et al."
+is_real = true
+n_tasks = 47
+n_models = 52
+n_items = 1616
+gamma_item = 0.17
+gamma_item_abs = 0.52
+gamma_model = 0.0
+multidim_pct = 13.6
+has_proxy = false
+has_drift = false
+delta_strict = 0.0
+delta_strict_abs = 0.0
+delta_strict_max = 0.0
+annot_bias_sd = 0.0
+best_method = "Optimal Eval Efficiency"
+best_method_family = "Proxy Regression"
+best_method_avg_rank = 6.75
+top3_methods = [ "Optimal Eval Efficiency", "Random (uniform)", "Neyman Allocation (proxy)",]
+best_family_top3 = "Reweighted Coresets"
+second_family_top3 = "Bandits & Arenas"
+random_avg_rank = 8.25
+predicted_family = "IRT & Adaptive Testing"
+
+[suites.OpenVLM]
+name = "OpenVLM"
+is_real = true
+n_tasks = 6
+n_models = 60
+n_items = 1749
+gamma_item = 0.19
+gamma_item_abs = 0.19
+gamma_model = -0.38
+multidim_pct = 32.7
+has_proxy = false
+has_drift = false
+delta_strict = 0.0
+delta_strict_abs = 0.0
+delta_strict_max = 0.0
+annot_bias_sd = 0.0
+best_method = "Cost-Efficient Estimation (OED)"
+best_method_family = "IRT & Adaptive Testing"
+best_method_avg_rank = 9.25
+top3_methods = [ "Cost-Efficient Estimation (OED)", "Confident Rankings (Continuous CAT)", "Fluid Benchmarking (CAT)",]
+best_family_top3 = "IRT & Adaptive Testing"
+second_family_top3 = "Proxy Regression"
+random_avg_rank = 17.75
+predicted_family = "IRT & Adaptive Testing"
+
+[suites.WILD]
+name = "WILD"
+is_real = true
+n_tasks = 27
+n_models = 65
+n_items = 4058
+gamma_item = 0.13
+gamma_item_abs = 0.33
+gamma_model = -0.34
+multidim_pct = 15.7
+has_proxy = false
+has_drift = false
+delta_strict = 0.0
+delta_strict_abs = 0.0
+delta_strict_max = 0.0
+annot_bias_sd = 0.0
+best_method = "Fluid Benchmarking (CAT)"
+best_method_family = "IRT & Adaptive Testing"
+best_method_avg_rank = 7.75
+top3_methods = [ "Fluid Benchmarking (CAT)", "Cost-Efficient Estimation (OED)", "Confident Rankings (Continuous CAT)",]
+best_family_top3 = "IRT & Adaptive Testing"
+second_family_top3 = "Bandits & Arenas"
+random_avg_rank = 17.25
+predicted_family = "IRT & Adaptive Testing"
+
+[suites.SWE-bench]
+name = "SWE-bench"
+is_real = true
+n_tasks = 3
+n_models = 81
+n_items = 1031
+gamma_item = 0.01
+gamma_item_abs = 0.06
+gamma_model = -0.16
+multidim_pct = 16.5
+has_proxy = false
+has_drift = false
+delta_strict = 0.0
+delta_strict_abs = 0.0
+delta_strict_max = 0.0
+annot_bias_sd = 0.0
+best_method = "Confident Rankings (Continuous CAT)"
+best_method_family = "IRT & Adaptive Testing"
+best_method_avg_rank = 1.5
+top3_methods = [ "Confident Rankings (Continuous CAT)", "ATLAS (CAT)", "Fluid Benchmarking (CAT)",]
+best_family_top3 = "IRT & Adaptive Testing"
+second_family_top3 = "Proxy Regression"
+random_avg_rank = 20.25
+predicted_family = "IRT & Adaptive Testing"
+
+[suites."AlpacaEval v2"]
+name = "AlpacaEval v2"
+is_real = true
+n_tasks = 1
+n_models = 100
+n_items = 805
+gamma_item = -1.51
+gamma_item_abs = 1.51
+gamma_model = 0.88
+multidim_pct = 28.1
+has_proxy = false
+has_drift = false
+delta_strict = 0.0
+delta_strict_abs = 0.0
+delta_strict_max = 0.0
+annot_bias_sd = 0.0
+best_method = "ATLAS (CAT)"
+best_method_family = "IRT & Adaptive Testing"
+best_method_avg_rank = 4.5
+top3_methods = [ "ATLAS (CAT)", "Bias Bounded (Submodular)", "mRMR",]
+best_family_top3 = "Reweighted Coresets"
+second_family_top3 = "IRT & Adaptive Testing"
+random_avg_rank = 22.25
+predicted_family = "Reweighted Coresets"
+
+[suites.LiveBench]
+name = "LiveBench"
+is_real = true
+n_tasks = 1
+n_models = 195
+n_items = 494
+gamma_item = -1.11
+gamma_item_abs = 1.11
+gamma_model = 0.44
+multidim_pct = 26.9
+has_proxy = false
+has_drift = false
+delta_strict = 0.0
+delta_strict_abs = 0.0
+delta_strict_max = 0.0
+annot_bias_sd = 0.0
+best_method = "Fluid Benchmarking (CAT)"
+best_method_family = "IRT & Adaptive Testing"
+best_method_avg_rank = 4.75
+top3_methods = [ "Fluid Benchmarking (CAT)", "Confident Rankings (Continuous CAT)", "Optimal Eval Efficiency",]
+best_family_top3 = "IRT & Adaptive Testing"
+second_family_top3 = "Reweighted Coresets"
+random_avg_rank = 23.25
+predicted_family = "Reweighted Coresets"
+
+[suites."ICL Templates"]
+name = "ICL Templates"
+is_real = true
+n_tasks = 1
+n_models = 240
+n_items = 750
+gamma_item = 0.18
+gamma_item_abs = 0.18
+gamma_model = -0.84
+multidim_pct = 64.4
+has_proxy = false
+has_drift = false
+delta_strict = 0.0
+delta_strict_abs = 0.0
+delta_strict_max = 0.0
+annot_bias_sd = 0.0
+best_method = "Cost-Efficient Estimation (OED)"
+best_method_family = "IRT & Adaptive Testing"
+best_method_avg_rank = 3.0
+top3_methods = [ "Cost-Efficient Estimation (OED)", "Optimal Eval Efficiency", "mRMR",]
+best_family_top3 = "Proxy Regression"
+second_family_top3 = "IRT & Adaptive Testing"
+random_avg_rank = 19.75
+predicted_family = "IRT & Adaptive Testing"
+
+[suites.OpenLLM]
+name = "OpenLLM"
+is_real = true
+n_tasks = 6
+n_models = 395
+n_items = 4776
+gamma_item = 0.07
+gamma_item_abs = 0.1
+gamma_model = -0.23
+multidim_pct = 51.9
+has_proxy = false
+has_drift = false
+delta_strict = 0.0
+delta_strict_abs = 0.0
+delta_strict_max = 0.0
+annot_bias_sd = 0.0
+best_method = "Fluid Benchmarking (CAT)"
+best_method_family = "IRT & Adaptive Testing"
+best_method_avg_rank = 5.5
+top3_methods = [ "Fluid Benchmarking (CAT)", "ATLAS (CAT)", "Optimal Eval Efficiency",]
+best_family_top3 = "IRT & Adaptive Testing"
+second_family_top3 = "Proxy Regression"
+random_avg_rank = 22.75
+predicted_family = "IRT & Adaptive Testing"
+
+[suites.MT-Bench.family_top3_ranks]
+"Proxy Regression" = 9.83
+"Reweighted Coresets" = 12.83
+"Heuristic Filtering" = 17.33
+"Bandits & Arenas" = 17.75
+"IRT & Adaptive Testing" = 24.75
+
+[suites.MT-Bench.family_best_method]
+"IRT & Adaptive Testing" = "Confident Rankings (Continuous CAT)"
+"Proxy Regression" = "100 Instances"
+"Heuristic Filtering" = "DiffUse"
+"Reweighted Coresets" = "Anchor Points"
+"Bandits & Arenas" = "UCB"
+
+[suites.MT-Bench.per_obj_winner]
+corr_tau = "IRT Chatbots"
+corr_wtau = "Confident Rankings (Continuous CAT)"
+mae_model = "Optimal Eval Efficiency"
+mae_item = "100 Instances"
+
+[suites.WMT22.family_top3_ranks]
+"Reweighted Coresets" = 15.33
+"IRT & Adaptive Testing" = 15.42
+"Bandits & Arenas" = 18.0
+"Heuristic Filtering" = 20.33
+"Proxy Regression" = 21.08
+
+[suites.WMT22.family_best_method]
+"IRT & Adaptive Testing" = "Cost-Efficient Estimation (OED)"
+"Proxy Regression" = "100 Instances"
+"Heuristic Filtering" = "DiffUse"
+"Reweighted Coresets" = "Neyman Allocation (proxy)"
+"Bandits & Arenas" = "Just Enough Data (GST)"
+
+[suites.WMT22.per_obj_winner]
+corr_tau = "Metric Variance"
+corr_wtau = "Lost in Benchmarks (4PL Baseline)"
+mae_model = "CollabEval"
+mae_item = "100 Instances"
+
+[suites.BioMQM.family_top3_ranks]
+"Reweighted Coresets" = 10.83
+"IRT & Adaptive Testing" = 13.92
+"Proxy Regression" = 15.25
+"Bandits & Arenas" = 20.25
+"Heuristic Filtering" = 20.83
+
+[suites.BioMQM.family_best_method]
+"IRT & Adaptive Testing" = "Cost-Efficient Estimation (OED)"
+"Proxy Regression" = "100 Instances"
+"Heuristic Filtering" = "Efficient Benchmarking (Greedy)"
+"Reweighted Coresets" = "Scales++"
+"Bandits & Arenas" = "UCB"
+
+[suites.BioMQM.per_obj_winner]
+corr_tau = "Efficient Benchmarking (Greedy)"
+corr_wtau = "Efficient Benchmarking (Greedy)"
+mae_model = "Bias Bounded (Submodular)"
+mae_item = "Cost-Efficient Estimation (OED)"
+
+[suites.WMT23.family_top3_ranks]
+"Reweighted Coresets" = 15.0
+"IRT & Adaptive Testing" = 16.92
+"Bandits & Arenas" = 17.42
+"Proxy Regression" = 18.92
+"Heuristic Filtering" = 21.67
+
+[suites.WMT23.family_best_method]
+"IRT & Adaptive Testing" = "Cost-Efficient Estimation (OED)"
+"Proxy Regression" = "mRMR"
+"Heuristic Filtering" = "DiffUse"
+"Reweighted Coresets" = "Neyman Allocation (proxy)"
+"Bandits & Arenas" = "UCB"
+
+[suites.WMT23.per_obj_winner]
+corr_tau = "Lost in Benchmarks (4PL Baseline)"
+corr_wtau = "DiffUse"
+mae_model = "Neyman Allocation (proxy)"
+mae_item = "Cost-Efficient Estimation (OED)"
+
+[suites.WMT24.family_top3_ranks]
+"Reweighted Coresets" = 10.5
+"Proxy Regression" = 16.25
+"Bandits & Arenas" = 18.67
+"IRT & Adaptive Testing" = 19.0
+"Heuristic Filtering" = 23.83
+
+[suites.WMT24.family_best_method]
+"IRT & Adaptive Testing" = "Confident Rankings (Continuous CAT)"
+"Proxy Regression" = "Optimal Eval Efficiency"
+"Heuristic Filtering" = "DiffUse"
+"Reweighted Coresets" = "Misses the Mark (AIPW)"
+"Bandits & Arenas" = "SySRs Bandit"
+
+[suites.WMT24.per_obj_winner]
+corr_tau = "Neyman Allocation (proxy)"
+corr_wtau = "SELECT-LLM"
+mae_model = "Optimal Eval Efficiency"
+mae_item = "100 Instances"
+
+[suites.SummEval.family_top3_ranks]
+"Reweighted Coresets" = 7.75
+"Bandits & Arenas" = 12.33
+"IRT & Adaptive Testing" = 12.42
+"Heuristic Filtering" = 18.5
+"Proxy Regression" = 22.58
+
+[suites.SummEval.family_best_method]
+"IRT & Adaptive Testing" = "IQ Test for LLMs (Factor Analysis)"
+"Proxy Regression" = "Optimal Eval Efficiency"
+"Heuristic Filtering" = "Metric Consistency"
+"Reweighted Coresets" = "Neyman Allocation (proxy)"
+"Bandits & Arenas" = "LLM-Selector"
+
+[suites.SummEval.per_obj_winner]
+corr_tau = "Metric Consistency"
+corr_wtau = "Metric Consistency"
+mae_model = "Lost in Benchmarks (4PL Baseline)"
+mae_item = "Bias Bounded (Submodular)"
+
+[suites.WMT25.family_top3_ranks]
+"Reweighted Coresets" = 7.92
+"Bandits & Arenas" = 14.92
+"IRT & Adaptive Testing" = 17.42
+"Proxy Regression" = 17.5
+"Heuristic Filtering" = 22.17
+
+[suites.WMT25.family_best_method]
+"IRT & Adaptive Testing" = "Lost in Benchmarks (4PL Baseline)"
+"Proxy Regression" = "Optimal Eval Efficiency"
+"Heuristic Filtering" = "DiffUse"
+"Reweighted Coresets" = "Misses the Mark (AIPW)"
+"Bandits & Arenas" = "UCB"
+
+[suites.WMT25.per_obj_winner]
+corr_tau = "Optimal Eval Efficiency"
+corr_wtau = "Valid Best Model (PULSE)"
+mae_model = "Neyman Allocation (proportional)"
+mae_item = "IQ Test for LLMs (Factor Analysis)"
+
+[suites."WMT26 cESA".family_top3_ranks]
+"Reweighted Coresets" = 7.08
+"Proxy Regression" = 9.0
+"Bandits & Arenas" = 14.5
+"IRT & Adaptive Testing" = 17.83
+"Heuristic Filtering" = 21.83
+
+[suites."WMT26 cESA".family_best_method]
+"IRT & Adaptive Testing" = "Scaling Law IRT Recovery"
+"Proxy Regression" = "Optimal Eval Efficiency"
+"Heuristic Filtering" = "Efficient Benchmarking (Greedy)"
+"Reweighted Coresets" = "Neyman Allocation (proportional)"
+"Bandits & Arenas" = "SySRs Bandit"
+
+[suites."WMT26 cESA".per_obj_winner]
+corr_tau = "Optimal Eval Efficiency"
+corr_wtau = "SySRs Bandit"
+mae_model = "Optimal Eval Efficiency"
+mae_item = "Scaling Law IRT Recovery"
+
+[suites."HELM Lite".family_top3_ranks]
+"IRT & Adaptive Testing" = 8.75
+"Proxy Regression" = 15.08
+"Reweighted Coresets" = 15.92
+"Bandits & Arenas" = 17.17
+"Heuristic Filtering" = 22.33
+
+[suites."HELM Lite".family_best_method]
+"IRT & Adaptive Testing" = "Confident Rankings (Continuous CAT)"
+"Proxy Regression" = "Optimal Eval Efficiency"
+"Heuristic Filtering" = "Metric Consistency"
+"Reweighted Coresets" = "Neyman Allocation (proxy)"
+"Bandits & Arenas" = "Just Enough Data (GST)"
+
+[suites."HELM Lite".per_obj_winner]
+corr_tau = "Lost in Benchmarks (PSN-IRT)"
+corr_wtau = "Lost in Benchmarks (4PL Baseline)"
+mae_model = "Optimal Eval Efficiency"
+mae_item = "Cost-Efficient Estimation (OED)"
+
+[suites."Desai et al.".family_top3_ranks]
+"Reweighted Coresets" = 10.92
+"Bandits & Arenas" = 11.75
+"IRT & Adaptive Testing" = 18.0
+"Proxy Regression" = 18.67
+"Heuristic Filtering" = 27.08
+
+[suites."Desai et al.".family_best_method]
+"IRT & Adaptive Testing" = "Fluid Benchmarking (CAT)"
+"Proxy Regression" = "Optimal Eval Efficiency"
+"Heuristic Filtering" = "SMART Filtering"
+"Reweighted Coresets" = "Neyman Allocation (proxy)"
+"Bandits & Arenas" = "Arena-Lite"
+
+[suites."Desai et al.".per_obj_winner]
+corr_tau = "Optimal Eval Efficiency"
+corr_wtau = "UCB"
+mae_model = "Optimal Eval Efficiency"
+mae_item = "ATLAS (CAT)"
+
+[suites.OpenVLM.family_top3_ranks]
+"IRT & Adaptive Testing" = 10.33
+"Proxy Regression" = 16.0
+"Bandits & Arenas" = 17.0
+"Reweighted Coresets" = 19.17
+"Heuristic Filtering" = 24.25
+
+[suites.OpenVLM.family_best_method]
+"IRT & Adaptive Testing" = "Cost-Efficient Estimation (OED)"
+"Proxy Regression" = "Optimal Eval Efficiency"
+"Heuristic Filtering" = "Metric Variance"
+"Reweighted Coresets" = "Bias Bounded (Submodular)"
+"Bandits & Arenas" = "Arena-Lite"
+
+[suites.OpenVLM.per_obj_winner]
+corr_tau = "LLM-Selector"
+corr_wtau = "SELECT-LLM"
+mae_model = "Optimal Eval Efficiency"
+mae_item = "Confident Rankings (Continuous CAT)"
+
+[suites.WILD.family_top3_ranks]
+"IRT & Adaptive Testing" = 10.33
+"Bandits & Arenas" = 15.83
+"Reweighted Coresets" = 17.17
+"Proxy Regression" = 18.42
+"Heuristic Filtering" = 29.33
+
+[suites.WILD.family_best_method]
+"IRT & Adaptive Testing" = "Fluid Benchmarking (CAT)"
+"Proxy Regression" = "Optimal Eval Efficiency"
+"Heuristic Filtering" = "Metric Variance"
+"Reweighted Coresets" = "Active Testing (LURE)"
+"Bandits & Arenas" = "Arena-Lite"
+
+[suites.WILD.per_obj_winner]
+corr_tau = "Cost-Efficient Estimation (OED)"
+corr_wtau = "Weighted Sampling"
+mae_model = "SparseEval"
+mae_item = "Fluid Benchmarking (CAT)"
+
+[suites.SWE-bench.family_top3_ranks]
+"IRT & Adaptive Testing" = 5.42
+"Proxy Regression" = 16.83
+"Bandits & Arenas" = 17.67
+"Reweighted Coresets" = 18.0
+"Heuristic Filtering" = 25.75
+
+[suites.SWE-bench.family_best_method]
+"IRT & Adaptive Testing" = "Confident Rankings (Continuous CAT)"
+"Proxy Regression" = "Optimal Eval Efficiency"
+"Heuristic Filtering" = "Metric Variance"
+"Reweighted Coresets" = "Active Testing (LURE)"
+"Bandits & Arenas" = "UCB"
+
+[suites.SWE-bench.per_obj_winner]
+corr_tau = "Fluid Benchmarking (CAT)"
+corr_wtau = "Confident Rankings (Continuous CAT)"
+mae_model = "Confident Rankings (Continuous CAT)"
+mae_item = "ATLAS (CAT)"
+
+[suites."AlpacaEval v2".family_top3_ranks]
+"Reweighted Coresets" = 8.67
+"IRT & Adaptive Testing" = 11.83
+"Proxy Regression" = 14.08
+"Bandits & Arenas" = 22.75
+"Heuristic Filtering" = 24.58
+
+[suites."AlpacaEval v2".family_best_method]
+"IRT & Adaptive Testing" = "ATLAS (CAT)"
+"Proxy Regression" = "mRMR"
+"Heuristic Filtering" = "Metric Consistency"
+"Reweighted Coresets" = "Bias Bounded (Submodular)"
+"Bandits & Arenas" = "UCB"
+
+[suites."AlpacaEval v2".per_obj_winner]
+corr_tau = "Cost-Efficient Estimation (OED)"
+corr_wtau = "mRMR"
+mae_model = "mRMR"
+mae_item = "Cost-Efficient Estimation (OED)"
+
+[suites.LiveBench.family_top3_ranks]
+"IRT & Adaptive Testing" = 8.08
+"Reweighted Coresets" = 16.42
+"Bandits & Arenas" = 16.92
+"Proxy Regression" = 19.5
+"Heuristic Filtering" = 22.75
+
+[suites.LiveBench.family_best_method]
+"IRT & Adaptive Testing" = "Fluid Benchmarking (CAT)"
+"Proxy Regression" = "Optimal Eval Efficiency"
+"Heuristic Filtering" = "Metric Variance"
+"Reweighted Coresets" = "Tiny Benchmarks (IRT)"
+"Bandits & Arenas" = "SySRs Bandit"
+
+[suites.LiveBench.per_obj_winner]
+corr_tau = "Fluid Benchmarking (CAT)"
+corr_wtau = "SySRs Bandit"
+mae_model = "Confident Rankings (Continuous CAT)"
+mae_item = "Fluid Benchmarking (CAT)"
+
+[suites."ICL Templates".family_top3_ranks]
+"Proxy Regression" = 12.17
+"IRT & Adaptive Testing" = 13.0
+"Reweighted Coresets" = 13.17
+"Bandits & Arenas" = 17.17
+"Heuristic Filtering" = 28.58
+
+[suites."ICL Templates".family_best_method]
+"IRT & Adaptive Testing" = "Cost-Efficient Estimation (OED)"
+"Proxy Regression" = "Optimal Eval Efficiency"
+"Heuristic Filtering" = "Metric Variance"
+"Reweighted Coresets" = "Tiny Benchmarks (IRT)"
+"Bandits & Arenas" = "Active Evaluation (Beat-the-Mean)"
+
+[suites."ICL Templates".per_obj_winner]
+corr_tau = "mRMR"
+corr_wtau = "Fluid Benchmarking (CAT)"
+mae_model = "mRMR"
+mae_item = "100 Instances"
+
+[suites.OpenLLM.family_top3_ranks]
+"IRT & Adaptive Testing" = 8.75
+"Proxy Regression" = 14.08
+"Reweighted Coresets" = 16.92
+"Bandits & Arenas" = 19.5
+"Heuristic Filtering" = 30.67
+
+[suites.OpenLLM.family_best_method]
+"IRT & Adaptive Testing" = "Fluid Benchmarking (CAT)"
+"Proxy Regression" = "Optimal Eval Efficiency"
+"Heuristic Filtering" = "Efficient Benchmarking (Greedy)"
+"Reweighted Coresets" = "Misses the Mark (AIPW)"
+"Bandits & Arenas" = "Just Enough Data (GST)"
+
+[suites.OpenLLM.per_obj_winner]
+corr_tau = "Fluid Benchmarking (CAT)"
+corr_wtau = "Weighted Sampling"
+mae_model = "mRMR"
+mae_item = "ATLAS (CAT)"

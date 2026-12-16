@@ -180,7 +180,6 @@ def generate_calibration_bank_data(seed: int, n_train: int, n_target: int = 4, i
                 "scores_metrics": scores_metric_dict,
                 "cost": 1.0,
                 "embedding": emb,
-                "domain": "synth",
             }
         )
     return data_out
@@ -221,7 +220,7 @@ def _eval_41b_task(args):
 
 
 def compute_metric_correlations(n_seeds: int = 5) -> dict[str, dict[str, float]]:
-    scens = ["base", "Metric noise 0.5", "Metric noise 1.0", "Metric noise 2.0", "Metric by group"]
+    scens = ["base", "Metric noise 0.5", "Metric noise 1.0", "Metric noise 2.0"]
     rs: dict[str, list[float]] = {s: [] for s in scens}
     for seed in range(n_seeds):
         for sc in scens:
@@ -246,6 +245,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--workers", type=int, default=20)
     parser.add_argument("--data-seeds", type=int, default=5)
+    parser.add_argument("--reuse-41b", action="store_true", help="Reuse existing 4.1B calibration results if present")
     args = parser.parse_args()
 
     # Check that all 47 non-random methods are covered exactly once
@@ -258,46 +258,50 @@ def main() -> None:
     with open("computed/01-results_all.toml", "r") as f:
         results = toml.load(f)
 
-    # 1. Run 4.1B calibration-bank experiment
-    bandit_set = set(METHOD_FAMILIES["Bandits & Arenas"])
-    n_trains = [4, 16, 64, 256]
-    tasks = []
-    for m in list(all_methods) + ["Random (uniform)"]:
-        is_b = (m in bandit_set) or m.startswith("Random")
-        for nt in n_trains:
-            for ds in range(args.data_seeds):
-                tasks.append((m, is_b, nt, ds))
-
-    if args.workers > 0:
-        with multiprocessing.Pool(args.workers, maxtasksperchild=20) as pool:
-            raw_41b = list(tqdm.tqdm(pool.imap_unordered(_eval_41b_task, tasks), total=len(tasks), desc="4.1B calibration"))
+    # 1. Run 4.1B calibration-bank experiment (or reuse cached)
+    prev_out = toml.load("computed/06-family_analyses.toml") if (args.reuse_41b and os.path.exists("computed/06-family_analyses.toml")) else None
+    if prev_out and "calibration_41b_family" in prev_out and "calibration_41b_method" in prev_out:
+        family_41b = prev_out["calibration_41b_family"]
+        per_method_41b = prev_out["calibration_41b_method"]
     else:
-        raw_41b = [_eval_41b_task(t) for t in tqdm.tqdm(tasks, desc="4.1B calibration")]
+        bandit_set = set(METHOD_FAMILIES["Bandits & Arenas"])
+        n_trains = [4, 16, 64, 256]
+        tasks = []
+        for m in list(all_methods) + ["Random (uniform)"]:
+            is_b = (m in bandit_set) or m.startswith("Random")
+            for nt in n_trains:
+                for ds in range(args.data_seeds):
+                    tasks.append((m, is_b, nt, ds))
 
-    per_method_41b: dict[str, dict[str, dict[str, float]]] = {}
-    grouped_41b: dict[tuple[str, int], list[dict[str, float]]] = {}
-    for m, nt, d in raw_41b:
-        grouped_41b.setdefault((m, nt), []).append(d)
+        if args.workers > 0:
+            with multiprocessing.Pool(args.workers, maxtasksperchild=20) as pool:
+                raw_41b = list(tqdm.tqdm(pool.imap_unordered(_eval_41b_task, tasks), total=len(tasks), desc="4.1B calibration"))
+        else:
+            raw_41b = [_eval_41b_task(t) for t in tqdm.tqdm(tasks, desc="4.1B calibration")]
 
-    for (m, nt), ds in grouped_41b.items():
-        per_method_41b.setdefault(m, {})[str(nt)] = {
-            k: float(np.nanmean([x[k] for x in ds])) for k in ("corr_tau", "corr_wtau", "mae_model", "mae_item")
-        }
+        per_method_41b = {}
+        grouped_41b: dict[tuple[str, int], list[dict[str, float]]] = {}
+        for m, nt, d in raw_41b:
+            grouped_41b.setdefault((m, nt), []).append(d)
 
-    family_41b: dict[str, dict[str, dict[str, float]]] = {}
-    for fam, ms in list(METHOD_FAMILIES.items()) + [("Random (uniform)", ["Random (uniform)"])]:
-        family_41b[fam] = {}
-        for nt in map(str, n_trains):
-            family_41b[fam][nt] = {
-                k: float(np.nanmean([per_method_41b[m][nt][k] for m in ms]))
-                for k in ("corr_tau", "corr_wtau", "mae_model", "mae_item")
+        for (m, nt), ds in grouped_41b.items():
+            per_method_41b.setdefault(m, {})[str(nt)] = {
+                k: float(np.nanmean([x[k] for x in ds])) for k in ("corr_tau", "corr_wtau", "mae_model", "mae_item")
             }
+
+        family_41b = {}
+        for fam, ms in list(METHOD_FAMILIES.items()) + [("Random (uniform)", ["Random (uniform)"])]:
+            family_41b[fam] = {}
+            for nt in map(str, n_trains):
+                family_41b[fam][nt] = {
+                    k: float(np.nanmean([per_method_41b[m][nt][k] for m in ms]))
+                    for k in ("corr_tau", "corr_wtau", "mae_model", "mae_item")
+                }
 
     # 2. Compute family tables across scenarios from 01-results_all.toml
     scenarios_of_interest = [
         "base",
         "4 models",
-        "16 models",
         "64 models",
         "256 models",
         "Item heteroscedasticity 1",
@@ -309,14 +313,33 @@ def main() -> None:
         "Metric noise 0.5",
         "Metric noise 1.0",
         "Metric noise 2.0",
-        "Metric by group",
         "Annotator strict 2",
         "Annotator inconsistency 2",
         "Annotator replacement 2",
+        "Multitask 2",
+        "Multitask 4",
+        "Multitask 8",
+        "Multitask 16",
     ]
 
+    irt_subgroups = {
+        "IRT 1D": [
+            "IRT Chatbots",
+            "ATLAS (CAT)",
+            "Fluid Benchmarking (CAT)",
+            "Confident Rankings (Continuous CAT)",
+            "Lost in Benchmarks (PSN-IRT)",
+            "Lost in Benchmarks (4PL Baseline)",
+            "Scaling Law IRT Recovery",
+        ],
+        "IRT Multi-D": [
+            "Cost-Efficient Estimation (OED)",
+            "IQ Test for LLMs (Factor Analysis)",
+        ],
+    }
+
     family_scenarios: dict[str, dict[str, dict[str, float]]] = {}
-    for fam, ms in list(METHOD_FAMILIES.items()) + [("Random (uniform)", ["Random (uniform)"])]:
+    for fam, ms in list(METHOD_FAMILIES.items()) + list(irt_subgroups.items()) + [("Random (uniform)", ["Random (uniform)"])]:
         family_scenarios[fam] = {}
         for sc in scenarios_of_interest:
             family_scenarios[fam][sc] = {
@@ -326,7 +349,7 @@ def main() -> None:
     proxy_role_scenarios: dict[str, dict[str, dict[str, float]]] = {}
     for role, ms in list(PROXY_ROLES.items()) + [("Random (uniform)", ["Random (uniform)"])]:
         proxy_role_scenarios[role] = {}
-        for sc in ["base", "Metric noise 0.5", "Metric noise 1.0", "Metric noise 2.0", "Metric by group"]:
+        for sc in ["base", "Metric noise 0.5", "Metric noise 1.0", "Metric noise 2.0"]:
             proxy_role_scenarios[role][sc] = {
                 k: avg_group(results, ms, sc, k) for k in ("corr_tau", "corr_wtau", "mae_model", "mae_item")
             }

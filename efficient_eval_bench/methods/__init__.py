@@ -17,9 +17,6 @@ class DataItem(TypedDict):
     scores_metrics: dict[Model, dict[str, float]]
     cost: float
     embedding: NotRequired[list[float]]
-    src: NotRequired[str]
-    tgt: NotRequired[dict[Model, str]]
-    domain: NotRequired[str]
 
 
 Data = list[DataItem]

@@ -126,13 +126,7 @@ Luckily, the failure modes are predictable, which informs our recommendations:
 (1) Complement real leaderboards with controlled synthetic stress tests (EfficientEvalBench) that isolate common points of failure.
 (2) Report multiple meta-evaluation objectives.
 (3) State which assumptions your efficient evaluation method requires to work.
-// ]
-
-// #block(inset: 4pt, fill: rgb("#def").darken(5%), width: 100%)[
 *Recommendation for users of efficient evaluation methods:*
-// #TODO[outdated: Use uniform random sampling (or a simple bandit such as _UCB_) as a safe default across objectives.
-// For model ranking with a reliable automated metric, use _Metric Consistency_; for score estimation, use matrix completion (_CollabEval_) or linear score prediction (_100 Instances_).
-// ]
 Default to uniform random sampling or reweighted coresets (_Misses the Mark_, _Anchor Points_), which remain safe under few models, heteroscedastic noise, and noisy metrics.
 Switch to proxy regression (_mRMR_, _SparseEval_) only with a pilot-validated metric and to adaptive testing (_Cost-Efficient Estimation_) only with a large model pool, while randomizing human annotation order to prevent drift.
 Refer to @tab:susceptibility for choosing the right method.
@@ -300,14 +294,6 @@ Methods that excel here can more cheaply predict model rankings, forming efficie
 As a variation of global model ranking, we assess ranking quality via Weighted Kendall's $tau_w$, which gives greater weight to agreement near the top of the leaderboard with weight $1/"rank"^2$.
 This variant favors methods that preserve the rankings of top-performing models, reflecting how practitioners consult leaderboards to select models to use.
 
-
-// #TODO[process this]
-// Several related but distinct goals fall outside our formulation.
-
-
-// - Metric and annotation design: We treat $"eval"$ as given questions of which metric to use, inter-annotator agreement, or human vs.\ automatic evaluation quality are orthogonal to the efficiency of the sampling policy $pi$.
-// - Fixed-split benchmark design: Works that curate a single representative subset of $cal(X)$ once, before evaluation, are a degenerate case: the budget $B$ is fixed and $pi$ is non-adaptive. Representative coverage can be expressed as a specific instantiation of $"Objective"$, but the policy is not learned or optimized online.
-
 == Categorization of Methods
 
 // across leading venues (ICML, ACL, NeurIPS, ICLR).]
@@ -353,6 +339,16 @@ While efficient evaluation methods often draw from measurement theory approaches
 To capture this, we vary the number of models
 $clr(cmodel, |cal(M)|)$ sampled from Equation @eq:base_scenario and assess how sensitive methods are to model pool size.
 We later show that small model pools challenge methods that estimate item parameters from evaluation data.
+
+#proposal[
+*Multi-task structure.*
+Benchmarks often combine $K$ distinct tasks (e.g. coding, math, and reasoning), where a model strong on one task may lag on another.
+To capture this without changing overall score variance, we assign each item to a task $g_x in {1, dots, K}$ and split the unit-variance latent score between shared item easiness $d_x$ and zero-centered per-model task specialization $delta_(m, g_x) tilde cal(N)(0, 1)$:
+$
+  v^*_(m,x) = clr(cmodel, theta_m + sqrt(1 - 1 / K) thin delta_(m, g_x)) + clr(citem, sqrt(1 / K) thin d_x) + epsilon_(m,x).
+$<eq:multitask>
+Setting $K = 1$ recovers Equation @eq:base_scenario, while larger $K$ tests methods that assume a single latent ability.
+]
 
 *Model and item heteroscedasticity.*
 Model capabilities are notoriously jagged #citep(<dell2026navigating>), so models may differ in their consistency across items (e.g. models may be more reliable in coding), while items may differ in their noise level (e.g. ambiguous prompts struggle to separate model ranks).
@@ -408,7 +404,7 @@ Meta-evaluation always compares predictions against the clean ground-truth score
 
 *Noisy automated metrics.*
 Automated evaluation metrics are often used as inexpensive but noisy proxies for stronger signals like human judgments @rei2020comet.
-To simulate this noise, we perturb the clean score $v^*_(m,x)$ with an adjustable error rate (global or domain-dependent) and clip to $[0, 1]$:
+To simulate this noise, we perturb the clean score $v^*_(m,x)$ with adjustable Gaussian error and clip to $[0, 1]$:
 
 $
   limits(v)^"metric" #h(-8pt)_(m,x)
@@ -422,7 +418,7 @@ $<eq:metric>
 This condition allows us to assess the robustness of methods that rely on inexpensive proxy scores to select items or predict benchmark scores.
 
 *A suite of evaluation scenarios.*
-We vary one factor of our sampler at a time (number of models, item and model heteroscedasticity, annotator drift, automated metric noise, and binary or Likert score quantization) while also providing model-free item embeddings projected from $d_x$, domain indicators, and independent semantic features.
+We vary one factor of our sampler at a time (number of models, #proposal[number of tasks,] item and model heteroscedasticity, annotator drift, and automated metric noise) while also providing model-free item embeddings projected from $d_x$, task indicators, and independent semantic features.
 The combined generative process is summarized in #ref(<fig:synth_data_gen>), with exact scenario parameters and budget protocol in @tab:scenarios (@sec:scenarios_all).
 
 
@@ -621,12 +617,12 @@ Methods assuming a single shared noise scale across models (IRT/CAT and pairwise
 <fig:metric_noise>
 
 Many methods use an automated metric as a cheap proxy in their policy or estimator.
-But in practice, such proxies, like COMET @rei2020comet or LLM-as-a-judge @zheng2023judging, are imperfect, whose accuracy can degrade globally or on specific subdomains.
+But in practice, such proxies, like COMET @rei2020comet or LLM-as-a-judge @zheng2023judging, are imperfect.
 #changed[
-We test both global metric degradation (increasing Gaussian proxy noise $sigma$) and domain-skewed failure (_Metric by group_, where the proxy is reliable on half of the items and noisy on the other half) by adjusting the parameters of Equation @eq:metric.
+We test metric degradation by increasing the Gaussian proxy noise $sigma$ in Equation @eq:metric.
 
 How a method responds follows directly from how its estimator uses the proxy prediction $f_x$.
-Uncorrected proxy regression predicts benchmark scores directly from $f_x$, passing proxy error straight into $hat(mu)_m$ so that estimation error grows as $cal(O)(sigma_"metric")$, degrading on a noisy subdomain and falling behind random sampling under global metric noise (@tab:metric_noise).
+Uncorrected proxy regression predicts benchmark scores directly from $f_x$, passing proxy error straight into $hat(mu)_m$ so that estimation error grows as $cal(O)(sigma_"metric")$ and falls behind random sampling as metric noise grows (@tab:metric_noise).
 By contrast, debiased estimators subtract the proxy residual on the human-evaluated subset $S$, $hat(mu)_m = overline(f)_(cal(X)) + 1 / (|S|) sum_(x in S) (v_(m,x) - f_x)$, yielding zero bias and variance $approx (1 - r^2) sigma_v^2 / (|S|)$ for metric-human correlation $r$: as $r arrow 0$, error smoothly approaches random sampling from below without breaking.
 Finally, unweighted methods that use the proxy only to select items actually _improve_ in Model MAE as metric noise increases, because noise washes out their selection skew and pushes selection closer to uniform random sampling.
 
@@ -639,10 +635,10 @@ Finally, unweighted methods that use the proxy only to select items actually _im
       inset: (x: 3pt, y: 0pt),
       align: (left + horizon,) + (center + horizon,) * 4,
       toprule(),
-      strong[Proxy role], strong[Base], strong[$sigma$=0.5], strong[$sigma$=2.0], strong[Group],
+      strong[Proxy role], strong[Base], strong[$sigma$=0.5], strong[$sigma$=1.0], strong[$sigma$=2.0],
       midrule(),
       [$r$ (metric, human)],
-      ..("base", "Metric noise 0.5", "Metric noise 2.0", "Metric by group").map(sc => round(data_fam.metric_correlation.at(sc).r)),
+      ..("base", "Metric noise 0.5", "Metric noise 1.0", "Metric noise 2.0").map(sc => round(data_fam.metric_correlation.at(sc).r)),
       midrule(),
       ..(
         ("Uncorrected proxy regression", [Uncorrected regression]),
@@ -652,7 +648,7 @@ Finally, unweighted methods that use the proxy only to select items actually _im
         ("Random (uniform)", [Random (uniform)]),
       ).map(role => (
         role.at(1),
-        ..("base", "Metric noise 0.5", "Metric noise 2.0", "Metric by group").map(sc =>
+        ..("base", "Metric noise 0.5", "Metric noise 1.0", "Metric noise 2.0").map(sc =>
           cell_colored_model_mae(data_fam.proxy_role_scenarios.at(role.at(0)).at(sc).mae_model)
         ),
       )).flatten(),
@@ -660,7 +656,7 @@ Finally, unweighted methods that use the proxy only to select items actually _im
     )
   },
   placement: top,
-  caption: [Model MAE #sym.arrow.b across global metric noise ($sigma$) and subdomain metric failure (_Group_). Uncorrected proxy regression excels with a clean proxy ($r approx 1$) but degrades under subgroup noise and falls behind random sampling under global noise, whereas debiased/reweighted estimators never fall behind random sampling.],
+  caption: [Model MAE #sym.arrow.b across increasing automated metric noise ($sigma$). Uncorrected proxy regression excels with a clean proxy ($r approx 1$) but falls behind random sampling under metric noise, whereas debiased/reweighted estimators never fall behind random sampling.],
 )
 <tab:metric_noise>
 ]
@@ -686,6 +682,69 @@ Growing inconsistency and uncalibrated annotator turnover inflate per-judgment v
 
 Because no efficient evaluation method models temporal annotator state or annotator identity, sampling policies cannot fix drift after the fact.
 Drift must instead be mitigated during data collection: randomizing the order of models and items across time, routing shared anchor items across annotators for calibration, and avoiding sequential evaluation of one model after another.
+]
+
+#proposal[
+== Multi-task structure breaks unidimensional methods
+
+#figure(
+  image("assets/02-dist_multitask.svg"),
+  placement: top,
+  caption: [Model MAE #sym.arrow.b with growing number of tasks $K$; $K = 1$ is the single-task base scenario.],
+)
+<fig:multitask>
+
+Modern benchmarks bundle diverse tasks under one headline score, violating the assumption that a single scalar ability governs every item.
+We test this by increasing the number of tasks $K$ in Equation @eq:multitask while holding total score variance and true model averages fixed.
+
+As @fig:multitask shows, more methods fall behind uniform random sampling on Model MAE as $K$ grows, and model ranking degrades in parallel (@tab:multitask_families).
+Unidimensional IRT and adaptive testing methods fit a single latent factor that aligns with one dominant task cluster rather than overall ability, misrouting evaluations and misranking specialist models as soon as $K >= 2$.
+Unweighted heuristic filters fail for the same reason, concentrating selected items in whichever task exhibits the widest cross-model spread.
+Multi-dimensional factor estimators (_Cost-Efficient Estimation_, _IQ Test for LLMs_) hold up while $K$ stays within their latent rank, but degrade once $K$ exceeds the number of fitted factors and fall behind random sampling on both Model MAE and ranking.
+By contrast, reweighted coresets cluster items across all task neighborhoods and weight each cluster proportionally, averaging out zero-sum task specialization and remaining reliable across all $K$.
+
+#figure(
+  {
+    show table.cell: set text(size: 8.2pt)
+    let mt_scens = (
+      ("1", "base"),
+      ("2", "Multitask 2"),
+      ("4", "Multitask 4"),
+      ("8", "Multitask 8"),
+      ("16", "Multitask 16"),
+    )
+    table(
+      columns: (1fr,) + (25pt,) * 5,
+      rows: (14pt, 14pt) + (14.5pt,) * 7,
+      inset: (x: 2pt, y: 0pt),
+      align: (left + horizon,) + (center + horizon,) * 5,
+      toprule(),
+      table.cell(rowspan: 2, align: left + horizon, strong[Method group]),
+      table.cell(colspan: 5, strong[Tasks $K$ (Kendall $tau$ #sym.arrow.t)]),
+      ..mt_scens.map(s => strong(s.at(0))),
+      midrule(),
+      ..(
+        ("IRT 1D", [IRT & CAT (1D)]),
+        ("IRT Multi-D", [IRT & Factor (Multi-D)]),
+        ("Heuristic Filtering", [Heuristic Filtering]),
+        ("Bandits & Arenas", [Bandits & Arenas]),
+        ("Reweighted Coresets", [Reweighted Coresets]),
+        ("Proxy Regression", [Proxy Regression]),
+        ("Random (uniform)", [Random (uniform)]),
+      ).map(row => {
+        let d = data_fam.family_scenarios.at(row.at(0))
+        (
+          row.at(1),
+          ..mt_scens.map(s => cell_colored_tau(d.at(s.at(1)).corr_tau)),
+        )
+      }).flatten(),
+      bottomrule(),
+    )
+  },
+  placement: top,
+  caption: [Global ranking (Kendall $tau$ #sym.arrow.t) as the number of tasks $K$ grows. Unidimensional IRT/CAT and heuristic filters break immediately at $K = 2$, multi-dimensional factor models degrade once $K >= 4$ exceeds their fitted rank, and reweighted coresets and proxy regression stay ahead of random sampling.],
+)
+<tab:multitask_families>
 ]
 
 == Stochasticity and statistical significance
@@ -733,41 +792,6 @@ This paper presents work whose goal is to advance the field of Machine
 Learning. There are many potential societal consequences of our work, none
 which we feel must be specifically highlighted here.
 
-// #let fam_box(name, color, examples) = block(
-//   width: 100%, height: 100%, inset: 3pt, radius: 3pt,
-//   fill: color.lighten(70%), stroke: color.darken(20%) + 1.2pt,
-//   align(center + horizon)[
-//     #text(fill: color.darken(40%), strong(name))\
-//     #v(-2pt)
-//     #text(size: 7pt, emph(examples))
-//   ],
-// )
-
-// #figure(
-//   {
-//     set text(hyphenate: false)
-//     set par(leading: 0.35em, justify: false)
-//     grid(
-//       columns: (auto, 1fr, 1fr, 1fr),
-//       rows: (auto, auto, 46pt, 60pt),
-//       gutter: 6pt,
-//       align: center + horizon,
-//       [], grid.cell(colspan: 3)[*Estimator $delta$*],
-//       [*Policy $pi$*], [Unweighted\ mean], [Reweighted or\ corrected], [Predicted from\ a fitted model],
-//       [Fixed\ subset],
-//       fam_box([Heuristic\ Filtering], orange, [DiffUse, SMART Filtering, Metric Average]),
-//       grid.cell(rowspan: 2, fam_box([Reweighted\ Coresets], green, [Scales++, Anchor Points, Misses the Mark, Active Testing])),
-//       fam_box([Proxy\ Regression], purple, [100 Instances, SparseEval, mRMR]),
-//       [Sequential],
-//       fam_box([Bandits &\ Arenas], red, [UCB, Arena-Lite, Adaptive-Arena]),
-//       fam_box([IRT &\ Adaptive Testing], blue, [IRT Chatbots, ATLAS, Fluid Benchmarking]),
-//     )
-//   },
-//   placement: top,
-//   caption: changed[The five method families, placed by how the policy $pi$ selects evaluations and how the estimator $delta$ turns them into scores. Placement is approximate, e.g. some IRT methods select a fixed subset.],
-// )
-// <fig:families>
-
 #bibliography(("bibliography.bib", "assets/papers.bib"))
 
 #show: appendix
@@ -782,11 +806,11 @@ which we feel must be specifically highlighted here.
   ]+v(10pt),
   block(width: 100%, inset: (y: 8pt))[
     #set math.equation(numbering: none)
-    #set text(size: 10.5pt)
+    #set text(size: 9.5pt)
     $
       tilde(v)_(m,x)
-      &= clr(cmodel, overbrace(theta_m, lbl("model ability")))
-      + clr(citem, underbrace(d_x, lbl("item easiness")))
+      &= clr(cmodel, overbrace(theta_m + sqrt(1 - 1 / K) thin delta_(m, g_x), lbl("model & task ability")))
+      + clr(citem, underbrace(sqrt(1 / K) thin d_x, lbl("item easiness")))
       + cal(N)(
         0,
         sigma_0^2
@@ -810,13 +834,13 @@ which we feel must be specifically highlighted here.
   ([4\ models], "4 models"),
   // ([64\ models], "64 models"),
   ([256\ models], "256 models"),
+  ([Multi-\ task], "Multitask 8"),
   ([Item\ hetero.], "Item heteroscedasticity 2"),
   ([Model\ hetero.], "Model heteroscedasticity 2"),
   ([Metric\ noise], "Metric noise 1.0"),
   ([Annot.\ strict], "Annotator strict 2"),
   ([Annot.\ incons.], "Annotator inconsistency 2"),
   ([Annot.\ repl.], "Annotator replacement 2"),
-  ([Metric\ group], "Metric by group"),
 )
 
 #let results-table(cell_fn, key) = {
@@ -895,10 +919,9 @@ which we feel must be specifically highlighted here.
 <sec:scenarios_all>
 
 The base scenario has 16 models ($theta_m tilde "clip"(cal(N)(0.70, 0.25^2), 0, 1)$), 500 items ($d_x tilde cal(N)(0, 1)$), continuous scores clipped to $[0, 1]$, homoscedastic noise with standard deviation $sigma_0 = overline(theta)$, an automated metric with noise $sigma_"metric"$ = 0.05, and no annotator effects.
-Each item also receives a 64-dimensional unit embedding projected from eight item-intrinsic latent features ($d_x$, an optional domain indicator, and independent standard normal semantic dimensions) with small isotropic noise ($0.05$), without using any model scores.
-Each other scenario changes one factor of the base scenario (@tab:scenarios); the _16 models_ scenario is identical to the base scenario.
+Each item also receives a 64-dimensional unit embedding projected from eight item-intrinsic latent features ($d_x$, an optional task cluster profile, and independent standard normal semantic dimensions) with small isotropic noise ($0.05$), without using any model scores.
+Each other scenario changes one factor of the base scenario (@tab:scenarios).
 Each scenario is generated with 5 data seeds, each method is run with budgets of 10%, 20%, 30%, 40%, and 50% of all item+model pairs, and reported numbers average over budgets and data seeds.
-Quantizing continuous scores to binary accuracy or five-point Likert ratings (_Binary_, _Likert_) slightly raises item-level rounding error while leaving relative method rankings across all four objectives nearly identical to the base scenario; both scenarios are included in @fig:dist_global and omitted as separate columns in @tab:res_tau to @tab:res_bench_mae for brevity.
 
 #box[#figure(
   table(
@@ -907,15 +930,14 @@ Quantizing continuous scores to binary accuracy or five-point Likert ratings (_B
     toprule(),
     strong[Scenarios], strong[Change from the base scenario],
     midrule(),
-    [4, 16, 64, 256 models], [Number of models.],
+    [4, 64, 256 models], [Number of models (base has 16).],
+    [Multitask 2, 4, 8, 16], [Items split across $K$ tasks with variance-preserving shared easiness $sqrt(1 / K) thin d_x$ and zero-centered per-model task specialization $sqrt(1 - 1 / K) thin delta_(m, g_x)$, $delta_(m,k) tilde cal(N)(0, 1)$; task identity is encoded in the item embeddings.],
     [Item hetero. 1, 2, 3], [Noise standard deviation multiplied by unit-mean normalized $e^(-gamma_"item" d_x)$ with $gamma_"item"$ = 1, 2, 4, so harder items are noisier.],
     [Model hetero. 1, 2, 3], [Noise standard deviation multiplied by unit-mean normalized $e^(gamma_"model" z_m)$ with $gamma_"model"$ = 1, 2, 4, where $z_m$ is standardized ability, so better models are noisier.],
     [Metric noise 0.5, 1.0, 2.0], [Noise of the automated metric $sigma$ = 0.5, 1, 2.],
-    [Metric by group], [Items split at random into two halves with metric noise 0.02 and 0.40; the half is exposed as the item's domain.],
     [Annot. strict 1, 2, 3], [Annotators get stricter over time, $delta_"strict"$ = 0.25, 0.5, 1.],
     [Annot. incons. 1, 2, 3], [Annotators get less consistent over time, $delta_"incons"$ = 0.5, 1, 2.],
     [Annot. repl. 1, 2, 3], [Pool of 5 initially calibrated annotators; at each item an annotator is replaced with probability 0.005, 0.02, 0.10 by an uncalibrated annotator with bias $b tilde cal(N)(0, 0.25^2)$ and noise $tau tilde U(0.10, 0.40)$, drawn per item+model pair.],
-    [Binary, Likert], [Scores rounded to $\{0, 1\}$ or $\{0, 0.25, 0.5, 0.75, 1\}$.],
     bottomrule(),
   ),
   placement: auto,
@@ -1149,7 +1171,7 @@ Most methods significantly beat random sampling on item-level score estimation a
 }).len()
 
 We profile #data_real.n_matrices_total score matrices across #n_suites real evaluation suites (@tab:real_benchmarks), with human judgments @zheng2023judging @fabbri2021summeval @kocmi-etal-2022-findings @kocmi-etal-2023-findings @kocmi-etal-2024-findings @kocmi-etal-2024-error @kocmi-etal-2025-findings @zouhar-etal-2024-fine and automated metrics @bommasani2023holistic @bee2023openllm @tinybenchmarks @dubois2024length @duan2024vlmevalkit @jimenez2024swebench @white2025livebench @desai2025what @krumdick2026costefficientestimationgeneralabilities.
-For each benchmark, we estimate heteroscedasticity ($hat(gamma)_"item"$, $hat(gamma)_"model"$), multi-dimensionality as the share of predictable variance beyond one dimension, proxy correlation $r$ and worst-to-best subdomain error ratio, and within-session human strictness drift $hat(delta)_"strict"$.
+For each benchmark, we estimate heteroscedasticity ($hat(gamma)_"item"$, $hat(gamma)_"model"$), multi-dimensionality as the share of predictable variance beyond one dimension, proxy correlation $r$, and within-session human strictness drift $hat(delta)_"strict"$.
 
 We run the methods on these tasks with the same setup (10% to 50%) and find that our prediction of efficient evaluation method (from @sec:which_to_use) is the best in #n_matched out of #n_suites benchmarks.
 
@@ -1180,9 +1202,6 @@ We run the methods on these tasks with the same setup (10% to 50%) and find that
     let pr_lvl = if not r.has_proxy { "neutral" } else if r.metric_r <= 0.40 { "bad" } else if r.metric_r < 0.70 { "warn" } else { "good" }
     let pr_txt = if r.has_proxy { round(r.metric_r, digits: 2) } else [#sym.dash.en]
 
-    let sk_lvl = if not r.has_proxy { "neutral" } else if r.group_skew_ratio >= 1.65 { "bad" } else if r.group_skew_ratio >= 1.25 { "warn" } else { "good" }
-    let sk_txt = if r.has_proxy [#round(r.group_skew_ratio, digits: 1)#sym.times] else [#sym.dash.en]
-
     let dr_abs = calc.abs(r.delta_strict)
     let dr_lvl = if not r.has_drift { "neutral" } else if dr_abs >= 0.15 { "bad" } else if dr_abs >= 0.045 { "warn" } else { "good" }
     let dr_txt = if r.has_drift { signed_num(r.delta_strict) } else [#sym.dash.en]
@@ -1198,7 +1217,6 @@ We run the methods on these tasks with the same setup (10% to 50%) and find that
       dcell(gm_lvl, signed_num(r.gamma_model)),
       dcell(md_lvl)[#round(r.multidim_pct, digits: 0)%],
       dcell(pr_lvl, pr_txt),
-      dcell(sk_lvl, sk_txt),
       dcell(dr_lvl, dr_txt),
       short_fam(r.predicted_family),
       dcell(act_lvl, short_fam(r.best_family_top3)),
@@ -1213,13 +1231,12 @@ We run the methods on these tasks with the same setup (10% to 50%) and find that
       Entries are shaded from green in favorable regimes to red where an assumption from @tab:susceptibility fails, #sym.dash.en indicates inapplicable properties, and _Actual best_ is shaded green when it matches _Predicted best_.
     ],
     {
-      // show table.cell: set text(size: 7.8pt)
       set par(leading: 0.3em)
       let total_rows = data_real.synth_rows.len() + data_real.suite_order.len()
       table(
-        columns: (1fr, 24pt, 28pt, 33pt, 33pt, 30pt, 30pt, 32pt, 32pt, 84pt, 84pt),
+        columns: (1fr, 26pt, 30pt, 35pt, 35pt, 32pt, 32pt, 34pt, 88pt, 88pt),
         rows: (20pt,) + (12.6pt,) * total_rows,
-        align: (left + horizon,) + (center + horizon,) * 10,
+        align: (left + horizon,) + (center + horizon,) * 9,
         column-gutter: -1pt,
         inset: (x: 1.5pt, y: 0pt),
         toprule(),
@@ -1230,7 +1247,6 @@ We run the methods on these tasks with the same setup (10% to 50%) and find that
         strong[Model\ hetero.],
         strong[Multi-\ dim.],
         strong[Proxy\ $r$],
-        strong[Domain\ skew],
         strong[Annot.\ drift],
         strong[Predicted\ best],
         strong[Actual\ best],

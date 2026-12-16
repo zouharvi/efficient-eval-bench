@@ -447,12 +447,11 @@ def _tobit_diff_sd(y_obs: np.ndarray, y_mu: np.ndarray) -> float:
 def fit_metric_profile(
     V_true: np.ndarray,
     V_met: np.ndarray,
-    domains: list[str] | None = None,
     align_scale: bool = False,
 ) -> dict[str, float]:
     mask = np.isfinite(V_true) & np.isfinite(V_met)
     if int(np.sum(mask)) < 30:
-        return {"metric_r": float("nan"), "sigma_metric": float("nan"), "group_skew_ratio": float("nan")}
+        return {"metric_r": float("nan"), "sigma_metric": float("nan")}
 
     vt = V_true[mask]
     vm = V_met[mask]
@@ -465,25 +464,9 @@ def fit_metric_profile(
 
     sig_global = _tobit_diff_sd(vm_use[mask], vt)
 
-    skew = 1.0
-    if domains is not None and len(domains) == V_true.shape[1]:
-        dom_arr = np.asarray(domains)
-        uniq_d = [d for d in sorted(set(dom_arr)) if int(np.sum(dom_arr == d)) >= 15]
-        group_sigmas = []
-        for d in uniq_d:
-            cols = np.where(dom_arr == d)[0]
-            st = V_true[:, cols]
-            sm = vm_use[:, cols]
-            ms = np.isfinite(st) & np.isfinite(sm)
-            if int(np.sum(ms)) >= 30:
-                group_sigmas.append(_tobit_diff_sd(sm[ms], st[ms]))
-        if len(group_sigmas) >= 2:
-            skew = max(group_sigmas) / max(1e-4, min(group_sigmas))
-
     return {
         "metric_r": float(r_pearson),
         "sigma_metric": float(sig_global),
-        "group_skew_ratio": float(skew),
     }
 
 
@@ -516,7 +499,6 @@ def profile_single_task(job: dict) -> dict:
         mp = fit_metric_profile(
             V,
             job["V_met"],
-            domains=job.get("domains"),
             align_scale=bool(job.get("align_proxy_scale", False)),
         )
         if np.isfinite(mp["metric_r"]):
@@ -524,7 +506,6 @@ def profile_single_task(job: dict) -> dict:
             out["proxy_name"] = str(job.get("proxy_name", "proxy"))
             out["metric_r"] = round(mp["metric_r"], 3)
             out["sigma_metric"] = round(mp["sigma_metric"], 3)
-            out["group_skew_ratio"] = round(mp["group_skew_ratio"], 2)
 
     return out
 
@@ -649,11 +630,10 @@ def predict_best_family(row: dict) -> str:
     gm = float(row["gamma_model"])
     has_p = bool(row["has_proxy"])
     r = float(row.get("metric_r", 0.0)) if has_p else 0.0
-    skew = float(row.get("group_skew_ratio", 1.0)) if has_p else 1.0
     drift = abs(float(row.get("delta_strict", 0.0))) if row.get("has_drift", False) else 0.0
 
-    # 1. Reliable, balanced automated proxy (and moderate model pool) -> Proxy Regression
-    if has_p and r >= 0.70 and skew < 2.0 and n_m < 100:
+    # 1. Reliable automated proxy (and moderate model pool) -> Proxy Regression
+    if has_p and r >= 0.70 and n_m < 100:
         return "Proxy Regression"
 
     # 2. Large model pool without strong positive model heteroscedasticity or session drift -> IRT & Adaptive Testing
@@ -700,19 +680,20 @@ def pack_eval_data(
     models: list[str],
     V_obs: np.ndarray,
     V_prior: np.ndarray,
-    domains: list[str],
-    embeddings: list[list[float]],
+    domains: list[str] | None = None,
+    embeddings: list[list[float]] | None = None,
 ) -> Data:
     M, N = V_obs.shape
     out: Data = []
     for x in range(N):
-        out.append({
+        item: dict = {
             "scores": {models[m]: float(V_obs[m, x]) for m in range(M)},
             "scores_metrics": {models[m]: {"metric": float(V_prior[m, x])} for m in range(M)},
             "cost": 1.0,
-            "embedding": embeddings[x],
-            "domain": domains[x],
-        })  # type: ignore
+        }
+        if embeddings is not None:
+            item["embedding"] = embeddings[x]
+        out.append(item)  # type: ignore
     return out
 
 
@@ -1324,10 +1305,10 @@ SYNTH_SCENARIOS = [
     ("Base", "base"),
     ("4 models", "4 models"),
     ("256 models", "256 models"),
+    ("Multitask 8", "Multitask 8"),
     ("Item hetero. 2", "Item heteroscedasticity 2"),
     ("Model hetero. 2", "Model heteroscedasticity 2"),
     ("Metric noise 1.0", "Metric noise 1.0"),
-    ("Metric by group", "Metric by group"),
     ("Annot. strict 2", "Annotator strict 2"),
 ]
 
@@ -1356,7 +1337,7 @@ def profile_synthetic_scenarios() -> list[dict]:
     res_all = toml.load("computed/01-results_all.toml")
     rows = []
     for label, sc_key in SYNTH_SCENARIOS:
-        gis, gms, mds, rs, skews, drifts = [], [], [], [], [], []
+        gis, gms, mds, rs, drifts = [], [], [], [], []
         M_val, N_val = 16, 500
         for s_idx in range(3):
             d = _DATA[sc_key](seed=s_idx)
@@ -1364,13 +1345,11 @@ def profile_synthetic_scenarios() -> list[dict]:
             M_val, N_val = len(ms), len(d)
             V_obs = np.array([[it["scores"][m] for it in d] for m in ms], dtype=float)
             Vm = np.array([[it["scores_metrics"][m]["metric"] for it in d] for m in ms], dtype=float)
-            doms = [it.get("domain", "synth") for it in d]
             p = profile_single_task({
                 "suite": "Synth",
                 "task": sc_key,
                 "V": V_obs,
                 "V_met": Vm,
-                "domains": doms,
                 "is_binary": False,
                 "seed": s_idx,
             })
@@ -1378,7 +1357,6 @@ def profile_synthetic_scenarios() -> list[dict]:
             gms.append(p["gamma_model"])
             mds.append(p["multidim_pct"])
             rs.append(p.get("metric_r", 1.0))
-            skews.append(p.get("group_skew_ratio", 1.0))
             # Estimate dataset-order temporal strictness drift on observed scores
             t_vec = np.linspace(0.0, 1.0, N_val)
             col_means = np.mean(V_obs, axis=0)
@@ -1402,7 +1380,6 @@ def profile_synthetic_scenarios() -> list[dict]:
             "multidim_pct": round(float(np.mean(mds)), 1),
             "has_proxy": True,
             "metric_r": round(float(np.mean(rs)), 2),
-            "group_skew_ratio": round(float(np.mean(skews)), 1),
             "has_drift": True,
             "delta_strict": round(float(np.mean(drifts)), 2),
             **win,
@@ -1549,12 +1526,11 @@ def main() -> None:
         if has_proxy:
             s_rec["proxy_name"] = str(prox_tasks[0]["proxy_name"])
             s_rec["metric_r"] = round(float(np.mean([t["metric_r"] for t in prox_tasks])), 2)
-            s_rec["group_skew_ratio"] = round(float(np.mean([t["group_skew_ratio"] for t in prox_tasks])), 1)
 
         s_rec["predicted_family"] = predict_best_family(s_rec)
         suites_out[sname] = s_rec
 
-        pr_s = f"r={s_rec['metric_r']:.2f}, sk={s_rec['group_skew_ratio']:.1f}x" if has_proxy else "proxy=--       "
+        pr_s = f"r={s_rec['metric_r']:.2f}" if has_proxy else "proxy=--"
         dr_s = f"{s_rec['delta_strict']:+.2f}" if has_drift else "  -- "
         print(
             f"  {sname:14s}: M={s_rec['n_models']:3d}, N={s_rec['n_items']:4d}, "

@@ -13,7 +13,6 @@ gamma_model = -0.01
 multidim_pct = 0.0
 has_proxy = true
 metric_r = 1.0
-group_skew_ratio = 1.0
 has_drift = true
 delta_strict = 0.04
 best_method = "100 Instances"
@@ -53,7 +52,6 @@ gamma_model = -0.55
 multidim_pct = 0.0
 has_proxy = true
 metric_r = 1.0
-group_skew_ratio = 1.0
 has_drift = true
 delta_strict = 0.03
 best_method = "100 Instances"
@@ -93,7 +91,6 @@ gamma_model = 0.0
 multidim_pct = 0.0
 has_proxy = true
 metric_r = 1.0
-group_skew_ratio = 1.0
 has_drift = true
 delta_strict = 0.03
 best_method = "Confident Rankings (Continuous CAT)"
@@ -123,6 +120,45 @@ corr_wtau = "SparseEval"
 mae_model = "SparseEval"
 mae_item = "Confident Rankings (Continuous CAT)"
 [[synth_rows]]
+label = "Multitask 8"
+scenario_key = "Multitask 8"
+is_real = false
+n_models = 16
+n_items = 500
+gamma_item = 0.01
+gamma_model = -0.22
+multidim_pct = 79.8
+has_proxy = true
+metric_r = 1.0
+has_drift = true
+delta_strict = 0.01
+best_method = "100 Instances"
+best_method_family = "Proxy Regression"
+best_method_avg_rank = 2.0
+top3_methods = [ "100 Instances", "Optimal Eval Efficiency", "Anchor Points",]
+best_family_top3 = "Proxy Regression"
+second_family_top3 = "Reweighted Coresets"
+random_avg_rank = 20.75
+predicted_family = "Proxy Regression"
+
+[synth_rows.family_top3_ranks]
+"Proxy Regression" = 5.92
+"Reweighted Coresets" = 8.08
+"Bandits & Arenas" = 20.92
+"IRT & Adaptive Testing" = 21.42
+"Heuristic Filtering" = 28.42
+[synth_rows.family_best_method]
+"IRT & Adaptive Testing" = "Cost-Efficient Estimation (OED)"
+"Proxy Regression" = "100 Instances"
+"Heuristic Filtering" = "Efficient Benchmarking (Greedy)"
+"Reweighted Coresets" = "Anchor Points"
+"Bandits & Arenas" = "Just Enough Data (GST)"
+[synth_rows.per_obj_winner]
+corr_tau = "100 Instances"
+corr_wtau = "mRMR"
+mae_model = "SparseEval"
+mae_item = "100 Instances"
+[[synth_rows]]
 label = "Item hetero. 2"
 scenario_key = "Item heteroscedasticity 2"
 is_real = false
@@ -133,7 +169,6 @@ gamma_model = 0.01
 multidim_pct = 0.0
 has_proxy = true
 metric_r = 1.0
-group_skew_ratio = 1.0
 has_drift = true
 delta_strict = 0.02
 best_method = "100 Instances"
@@ -173,7 +208,6 @@ gamma_model = 2.08
 multidim_pct = 36.9
 has_proxy = true
 metric_r = 1.0
-group_skew_ratio = 1.0
 has_drift = true
 delta_strict = 0.04
 best_method = "100 Instances"
@@ -213,7 +247,6 @@ gamma_model = -0.01
 multidim_pct = 0.0
 has_proxy = true
 metric_r = 0.38
-group_skew_ratio = 1.0
 has_drift = true
 delta_strict = 0.04
 best_method = "Fluid Benchmarking (CAT)"
@@ -243,46 +276,6 @@ corr_wtau = "Weighted Sampling"
 mae_model = "Optimal Eval Efficiency"
 mae_item = "Scaling Law IRT Recovery"
 [[synth_rows]]
-label = "Metric by group"
-scenario_key = "Metric by group"
-is_real = false
-n_models = 16
-n_items = 500
-gamma_item = 0.03
-gamma_model = -0.01
-multidim_pct = 0.0
-has_proxy = true
-metric_r = 0.89
-group_skew_ratio = 20.1
-has_drift = true
-delta_strict = 0.04
-best_method = "Fluid Benchmarking (CAT)"
-best_method_family = "IRT & Adaptive Testing"
-best_method_avg_rank = 7.25
-top3_methods = [ "Fluid Benchmarking (CAT)", "Optimal Eval Efficiency", "Cost-Efficient Estimation (OED)",]
-best_family_top3 = "IRT & Adaptive Testing"
-second_family_top3 = "Proxy Regression"
-random_avg_rank = 27.5
-predicted_family = "Reweighted Coresets"
-
-[synth_rows.family_top3_ranks]
-"IRT & Adaptive Testing" = 8.0
-"Proxy Regression" = 12.0
-"Reweighted Coresets" = 16.5
-"Bandits & Arenas" = 21.75
-"Heuristic Filtering" = 23.08
-[synth_rows.family_best_method]
-"IRT & Adaptive Testing" = "Fluid Benchmarking (CAT)"
-"Proxy Regression" = "Optimal Eval Efficiency"
-"Heuristic Filtering" = "DiffUse"
-"Reweighted Coresets" = "Misses the Mark (AIPW)"
-"Bandits & Arenas" = "Active Evaluation (Beat-the-Mean)"
-[synth_rows.per_obj_winner]
-corr_tau = "mRMR"
-corr_wtau = "ATLAS (CAT)"
-mae_model = "Optimal Eval Efficiency"
-mae_item = "100 Instances"
-[[synth_rows]]
 label = "Annot. strict 2"
 scenario_key = "Annotator strict 2"
 is_real = false
@@ -293,7 +286,6 @@ gamma_model = -0.09
 multidim_pct = 0.0
 has_proxy = true
 metric_r = 0.93
-group_skew_ratio = 1.0
 has_drift = true
 delta_strict = 0.34
 best_method = "mRMR"
@@ -587,7 +579,6 @@ second_family_top3 = "Reweighted Coresets"
 random_avg_rank = 12.5
 proxy_name = "GPT-4"
 metric_r = 0.76
-group_skew_ratio = 1.7
 predicted_family = "Proxy Regression"
 
 [suites.WMT22]
@@ -615,7 +606,6 @@ second_family_top3 = "IRT & Adaptive Testing"
 random_avg_rank = 19.0
 proxy_name = "COMET-22"
 metric_r = 0.31
-group_skew_ratio = 1.2
 predicted_family = "Reweighted Coresets"
 
 [suites.BioMQM]
@@ -668,7 +658,6 @@ second_family_top3 = "IRT & Adaptive Testing"
 random_avg_rank = 19.0
 proxy_name = "MetricX-23"
 metric_r = 0.46
-group_skew_ratio = 1.3
 predicted_family = "Reweighted Coresets"
 
 [suites.WMT24]
@@ -696,7 +685,6 @@ second_family_top3 = "Proxy Regression"
 random_avg_rank = 18.25
 proxy_name = "MetricX-24"
 metric_r = 0.49
-group_skew_ratio = 1.6
 predicted_family = "Reweighted Coresets"
 
 [suites.SummEval]
@@ -724,7 +712,6 @@ second_family_top3 = "Bandits & Arenas"
 random_avg_rank = 18.75
 proxy_name = "BERTScore"
 metric_r = 0.26
-group_skew_ratio = 1.0
 predicted_family = "Reweighted Coresets"
 
 [suites.WMT25]
@@ -752,7 +739,6 @@ second_family_top3 = "Bandits & Arenas"
 random_avg_rank = 10.5
 proxy_name = "MetricX-25"
 metric_r = 0.3
-group_skew_ratio = 1.4
 predicted_family = "Reweighted Coresets"
 
 [suites."WMT26 cESA"]
@@ -780,7 +766,6 @@ second_family_top3 = "Proxy Regression"
 random_avg_rank = 32.75
 proxy_name = "Gemini-2.5"
 metric_r = 0.61
-group_skew_ratio = 1.8
 predicted_family = "Reweighted Coresets"
 
 [suites."HELM Lite"]

@@ -37,11 +37,11 @@ def load_data_synth(
     items=500,
     model_heterosced: float = 0.0,
     item_heterosced: float = 0.0,
-    bins=None,
     embedding_dim=64,
     metric_noise: float = 0.05,
-    metric_group_noise: tuple[float, ...] | None = None,
     annotator_drift: AnnotatorDrift | None = None,
+    n_tasks: int = 1,
+    task_std: float = 1.0,
 ) -> Data:
     """
     Synthetic scenario generator. With default arguments the output is identical to the original generator.
@@ -52,25 +52,18 @@ def load_data_synth(
     - item_heterosced: item-dependent noise. Noise sd is multiplied by exp(gamma * difficulty) where
       difficulty = -item_latent, normalized so that the average multiplier is 1. 0 turns it off.
     - metric_noise: sd of the automated metric's noise around the true score (metric reliability).
-    - metric_group_noise: distribution-dependent metric reliability. Items are split uniformly at random into
-      len(metric_group_noise) groups and the metric noise sd for group k is metric_group_noise[k].
-      The group is exposed via the `domain` field ("synth/g{k}"). Overrides metric_noise.
     - annotator_drift: corrupts the observed human scores with time-varying annotator behaviour,
       see AnnotatorDrift. Ground truth is stored in `scores_true`.
+    - n_tasks: number of discrete tasks K (1 = single-task base scenario). For K > 1, items are split
+      across K tasks and unit-variance difficulty/specialization is split variance-preservingly into
+      sqrt(1/K) * d_x + sqrt(1 - 1/K) * delta_{m, g_x}, keeping total score variance identical to base.
     """
     import numpy as np
 
     random = np.random.RandomState(seed)
     # separate streams so that the new options do not change the base data
-    random_groups = np.random.RandomState(seed + 1_000)
     random_annot = np.random.RandomState(seed + 2_000)
     random_emb = np.random.RandomState(seed + 3_000)
-    if bins is not None:
-        bins = np.asarray(bins, dtype=float)
-
-    def _bin(x):
-        # get closest bin, not digitize
-        return bins[np.argmin(np.abs(bins - x))] if bins is not None else x
 
     models_latent = np.clip(random.normal(loc=0.70, scale=0.25, size=models), 0, 1)
     items_latent = random.normal(loc=0, scale=1, size=items)
@@ -85,17 +78,27 @@ def load_data_synth(
     # E[exp(g*Z)] = exp(g^2/2) for Z~N(0,1), so normalize to keep the average noise level comparable
     items_noise_mult = np.exp(-item_heterosced * items_latent - item_heterosced**2 / 2)
 
-    if metric_group_noise is not None:
-        items_group = random_groups.randint(0, len(metric_group_noise), size=items)
+    if n_tasks > 1:
+        random_tasks = np.random.RandomState(seed + 4_000)
+        w_shared = float(np.sqrt(1.0 / n_tasks))
+        w_task = float(np.sqrt(1.0 - 1.0 / n_tasks))
+        task_offsets = random_tasks.normal(loc=0.0, scale=task_std, size=(models, n_tasks))
+        task_offsets = (task_offsets - np.mean(task_offsets, axis=1, keepdims=True)) * np.sqrt(n_tasks / (n_tasks - 1))
+        items_task = random_tasks.permutation(np.arange(items) % n_tasks)
     else:
-        items_group = None
+        random_tasks = None
+        w_shared = 1.0
+        w_task = 0.0
+        task_offsets = None
+        items_task = None
 
-    # Item-intrinsic embeddings from item easiness d_x, optional domain, and semantic features u_x ~ N(0, I)
+    # Item-intrinsic embeddings from item easiness d_x, optional task structure, and semantic features u_x ~ N(0, I)
     latent_emb_dim = 8
     item_features = random_emb.normal(size=(items, latent_emb_dim))
-    item_features[:, 0] = items_latent
-    if items_group is not None and len(metric_group_noise) > 1:  # type: ignore
-        item_features[:, 1] = 2.0 * items_group / (len(metric_group_noise) - 1) - 1.0  # type: ignore
+    item_features[:, 0] = w_shared * items_latent if n_tasks > 1 else items_latent
+    if items_task is not None and random_tasks is not None:
+        task_protos = random_tasks.normal(size=(n_tasks, latent_emb_dim - 1))
+        item_features[:, 1:] = task_protos[items_task] + 0.25 * item_features[:, 1:]
     W_emb = random_emb.normal(size=(latent_emb_dim, embedding_dim))
     item_embs = item_features @ W_emb + random_emb.normal(scale=0.05, size=(items, embedding_dim))
     item_embs /= np.maximum(np.linalg.norm(item_embs, axis=1, keepdims=True), 1e-12)
@@ -126,16 +129,17 @@ def load_data_synth(
             if random_annot.rand() < annotator_drift.replacement_rate:
                 annotators[random_annot.randint(len(annotators))] = _new_annotator(calibrated=False)
 
-        cur_metric_noise = metric_group_noise[items_group[item_i]] if items_group is not None else metric_noise # type: ignore
-
         first_annot_id = 0
         for model_i, model_latent in enumerate(models_latent):
             error = random.normal(loc=0, scale=model_latent_mean * models_noise_mult[model_i] * items_noise_mult[item_i])
-            score_raw = np.clip(model_latent + item_latent + error, 0, 1)
-            score = _bin(score_raw)
+            if task_offsets is not None and items_task is not None:
+                eff_latent = float(model_latent + w_task * task_offsets[model_i, items_task[item_i]] + w_shared * item_latent)
+                score = float(np.clip(eff_latent + error, 0, 1))
+            else:
+                score = float(np.clip(model_latent + item_latent + error, 0, 1))
             model_name = f"model_{model_i + 1}"
-            scores_true_dict[model_name] = float(score)
-            scores_metric_dict[model_name] = {"metric": float(np.clip(score + random.normal(loc=0, scale=cur_metric_noise), 0, 1))}
+            scores_true_dict[model_name] = score
+            scores_metric_dict[model_name] = {"metric": float(np.clip(score + random.normal(loc=0, scale=metric_noise), 0, 1))}
 
             if annotator_drift is not None:
                 annot_bias, annot_base_noise, annot_id = annotators[random_annot.randint(len(annotators))]
@@ -143,11 +147,10 @@ def load_data_synth(
                     first_annot_id = annot_id
                 annot_shift = annot_bias - annotator_drift.strictness_drift * t  # type: ignore
                 annot_noise = annot_base_noise + annotator_drift.inconsistency_drift * t  # type: ignore
-                # annotators perceive the continuous quality, then report on the same scale (bins)
-                score_obs = _bin(np.clip(score_raw + annot_shift + random_annot.normal(0, annot_noise), 0, 1))
-                scores_dict[model_name] = float(score_obs)
+                score_obs = float(np.clip(score + annot_shift + random_annot.normal(0, annot_noise), 0, 1))
+                scores_dict[model_name] = score_obs
             else:
-                scores_dict[model_name] = float(score)
+                scores_dict[model_name] = score
 
         emb = item_embs[item_i].tolist()
 
@@ -156,7 +159,6 @@ def load_data_synth(
             "scores_metrics": scores_metric_dict,
             "cost": 1,
             "embedding": emb,
-            "domain": f"synth/g{items_group[item_i]}" if items_group is not None else "synth",
         }
         if annotator_drift is not None:
             item_out["scores_true"] = scores_true_dict
@@ -165,49 +167,8 @@ def load_data_synth(
     return data_out
 
 
-def load_data_subset2evaluate_translation():
-    import subset2evaluate.utils
-
-    data = subset2evaluate.utils.load_data_wmt("wmt25", "en-cs_CZ")
-    data_new = []
-    for line in data:
-        data_new.append(
-            {
-                "src": line["src"],
-                "tgt": line["tgt"],
-                "scores": {model: line["scores"][model]["human"] / 100 for model in line["scores"]},
-                "scores_metrics": {model: {"metric": line["scores"][model]["MetricX-25"]} for model in line["scores"]},
-                "cost": 1,
-                "domain": "wmt25/en-cs",
-            }
-        )
-    return data_new
-
-
-def load_data_subset2evaluate_summeval():
-    import subset2evaluate.utils
-
-    data = subset2evaluate.utils.load_data_summeval(normalize=False, load_extra=False)
-    data_new = []
-    for line in data:
-        data_new.append(
-            {
-                "src": line["src"],
-                "tgt": line["tgt"],
-                "scores": {model: line["scores"][model]["human_overall"] for model in line["scores"]},
-                "scores_metrics": {model: {"metric": line["scores"][model]["unieval_overall"]} for model in line["scores"]},
-                "cost": 1,
-                "domain": "summeval",
-            }
-        )
-    return data_new
-
-
 load_data_base: Callable[..., Data] = functools.partial(load_data_synth)
-load_data_binary: Callable[..., Data] = functools.partial(load_data_synth, bins=[0, 1])
-load_data_likert: Callable[..., Data] = functools.partial(load_data_synth, bins=[0, 0.25, 0.5, 0.75, 1])
 load_data_4models: Callable[..., Data] = functools.partial(load_data_synth, models=4, model_heterosced=0.0)
-load_data_16models: Callable[..., Data] = functools.partial(load_data_synth, models=16, model_heterosced=0.0)
 load_data_64models: Callable[..., Data] = functools.partial(load_data_synth, models=64, model_heterosced=0.0)
 load_data_256models: Callable[..., Data] = functools.partial(load_data_synth, models=256, model_heterosced=0.0)
 
@@ -225,9 +186,6 @@ load_data_model_hetero3: Callable[..., Data] = functools.partial(load_data_synth
 load_data_metric_noise1: Callable[..., Data] = functools.partial(load_data_synth, metric_noise=0.5)
 load_data_metric_noise2: Callable[..., Data] = functools.partial(load_data_synth, metric_noise=1.0)
 load_data_metric_noise3: Callable[..., Data] = functools.partial(load_data_synth, metric_noise=2.0)
-
-# distribution-dependent metric reliability: metric is good on half of the items and poor on the other half
-load_data_metric_groups: Callable[..., Data] = functools.partial(load_data_synth, metric_group_noise=(0.02, 0.40))
 
 # annotator drift
 load_data_annot_strict1: Callable[..., Data] = functools.partial(
@@ -258,13 +216,22 @@ load_data_annot_replacement3: Callable[..., Data] = functools.partial(
     load_data_synth, annotator_drift=AnnotatorDrift(bias_scale=0.25, noise_range=(0.10, 0.40), replacement_rate=0.10)
 )
 
+# multitask specialization across K tasks (K=1 is base)
+load_data_multitask2: Callable[..., Data] = functools.partial(load_data_synth, n_tasks=2)
+load_data_multitask4: Callable[..., Data] = functools.partial(load_data_synth, n_tasks=4)
+load_data_multitask8: Callable[..., Data] = functools.partial(load_data_synth, n_tasks=8)
+load_data_multitask16: Callable[..., Data] = functools.partial(load_data_synth, n_tasks=16)
+
 
 _DATA: dict[str, Callable[..., Data]] = {
     "base": load_data_base,
     "4 models": load_data_4models,
-    "16 models": load_data_16models,
     "64 models": load_data_64models,
     "256 models": load_data_256models,
+    "Multitask 2": load_data_multitask2,
+    "Multitask 4": load_data_multitask4,
+    "Multitask 8": load_data_multitask8,
+    "Multitask 16": load_data_multitask16,
     "Model heteroscedasticity 1": load_data_model_hetero1,
     "Model heteroscedasticity 2": load_data_model_hetero2,
     "Model heteroscedasticity 3": load_data_model_hetero3,
@@ -283,10 +250,6 @@ _DATA: dict[str, Callable[..., Data]] = {
     "Annotator replacement 1": load_data_annot_replacement1,
     "Annotator replacement 2": load_data_annot_replacement2,
     "Annotator replacement 3": load_data_annot_replacement3,
-    # re-think?
-    "Binary": load_data_binary,
-    "Likert": load_data_likert,
-    "Metric by group": load_data_metric_groups,
 }
 
 

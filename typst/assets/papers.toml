@@ -683,4 +683,23 @@ Structured-items = "no"
 Method = "Formulates cost-aware LLM evaluation as a Bayesian bandit problem and uses Gittins indices to adaptively allocate benchmark queries under heterogeneous costs."
 Meta-goal = "Efficient cost-aware model selection via Bayesian bandit Gittins indices"
 
+[[papers]]
+Paper = "HASE: History-Assisted Score Estimation for Efficient LLM Evaluation"
+Filename = "hase"
+Implemented = true
+Methodname = "HASE"
+Family = "Reweighted Coresets"
+Link = "https://doi.org/10.1109/AIAC72260.2026.11815273"
+bibtex = "xu2026hase"
+Problem = "item selection"
+Sequential = "no"
+Meta-evaluation = "model_mae, Spearman correlation, pairwise ordering accuracy"
+Code = ""
+Critique = ""
+Source-only = "yes"
+Structured-items = "no"
+Method = "Selects a target-specific cohort of historical source models by greedily balancing probe agreement with pairwise source complementarity, then combines ridge regression predictions on selected sources with observed target scores via AIPW reconstruction."
+Meta-goal = "History-assisted benchmark score estimation under limited query budgets"
+
+
 

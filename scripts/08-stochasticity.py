@@ -71,6 +71,7 @@ METHOD_FAMILIES: dict[str, list[str]] = {
         "Active Testing (LURE)",
         "Select Label Evaluate",
         "Misses the Mark (AIPW)",
+        "HASE",
         "CollabEval",
         "FAQ",
     ],
@@ -147,31 +148,44 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--seeds", type=int, default=100)
     parser.add_argument("--workers", type=int, default=20)
+    parser.add_argument("--reuse", action="store_true", help="Reuse cached per-method results from computed/08-stochasticity.toml")
     args = parser.parse_args()
 
+    out_path = Path("computed/08-stochasticity.toml")
+    prev_methods: dict[str, dict[str, dict[str, object]]] = {}
+    if args.reuse and out_path.exists():
+        prev = toml.load(out_path)
+        if prev.get("n_seeds") == args.seeds and prev.get("scenario") == SCENARIO:
+            prev_methods = prev.get("methods", {})
+
     method_names = list(efficient_eval_bench.methods.METHODS_BUDGETS.keys())
-    tasks = [(m, s) for m in method_names for s in range(args.seeds)]
+    methods_to_run = [m for m in method_names if m not in prev_methods]
+    if methods_to_run and RANDOM_METHOD not in methods_to_run:
+        methods_to_run.append(RANDOM_METHOD)
+
+    tasks = [(m, s) for m in methods_to_run for s in range(args.seeds)]
 
     raw: dict[str, dict[str, list[float]]] = {
         m: {k: [float("nan")] * args.seeds for k, _ in OBJECTIVES}
-        for m in method_names
+        for m in methods_to_run
     }
 
-    if args.workers > 0:
-        with multiprocessing.Pool(args.workers, maxtasksperchild=25) as pool:
-            for method_name, seed_idx, avg_metrics in tqdm.tqdm(
-                pool.imap_unordered(_run_one, tasks), total=len(tasks)
-            ):
+    if tasks:
+        if args.workers > 0:
+            with multiprocessing.Pool(args.workers, maxtasksperchild=25) as pool:
+                for method_name, seed_idx, avg_metrics in tqdm.tqdm(
+                    pool.imap_unordered(_run_one, tasks), total=len(tasks)
+                ):
+                    for k, v in avg_metrics.items():
+                        raw[method_name][k][seed_idx] = v
+        else:
+            for task in tqdm.tqdm(tasks):
+                method_name, seed_idx, avg_metrics = _run_one(task)
                 for k, v in avg_metrics.items():
                     raw[method_name][k][seed_idx] = v
-    else:
-        for task in tqdm.tqdm(tasks):
-            method_name, seed_idx, avg_metrics = _run_one(task)
-            for k, v in avg_metrics.items():
-                raw[method_name][k][seed_idx] = v
 
     # Sanity check for NaNs
-    for m in method_names:
+    for m in methods_to_run:
         for k, _ in OBJECTIVES:
             if any(np.isnan(v) for v in raw[m][k]):
                 raise RuntimeError(f"Unexpected NaN for {m} on {k}: {raw[m][k]}")
@@ -182,12 +196,20 @@ def main() -> None:
     out_summary: dict[str, object] = {"n_methods_tested": len(non_random)}
 
     for key, higher_is_better in OBJECTIVES:
-        r = np.asarray(raw[RANDOM_METHOD][key], dtype=float)
-        r_mean = float(np.mean(r))
-        r_std = float(np.std(r, ddof=1))
+        if RANDOM_METHOD in raw:
+            r = np.asarray(raw[RANDOM_METHOD][key], dtype=float)
+            r_mean = float(np.mean(r))
+            r_std = float(np.std(r, ddof=1))
+            r_points = [round(float(v), 5) for v in r]
+        else:
+            r_prev = prev_methods[RANDOM_METHOD][key]
+            r = np.asarray(r_prev["points"], dtype=float)
+            r_mean = float(r_prev["mean"])
+            r_std = float(r_prev["std"])
+            r_points = list(r_prev["points"])  # type: ignore
 
         out_methods[RANDOM_METHOD][key] = {
-            "points": [round(float(v), 5) for v in r],
+            "points": r_points,
             "mean": round(r_mean, 5),
             "std": round(r_std, 5),
             "pval": 1.0,
@@ -201,22 +223,43 @@ def main() -> None:
         mean_deltas: list[float] = []
         win_rates: list[float] = []
         loss_rates: list[float] = []
+        m_points_map: dict[str, list[float]] = {}
+        m_mean_map: dict[str, float] = {}
+        m_std_map: dict[str, float] = {}
 
         for m in non_random:
-            x = np.asarray(raw[m][key], dtype=float)
-            deltas = (x - r) if higher_is_better else (r - x)
-            if np.allclose(deltas, 0.0):
-                p = 1.0
+            if m in raw:
+                x = np.asarray(raw[m][key], dtype=float)
+                deltas = (x - r) if higher_is_better else (r - x)
+                if np.allclose(deltas, 0.0):
+                    p = 1.0
+                else:
+                    p = float(
+                        scipy.stats.wilcoxon(
+                            deltas, zero_method="zsplit", alternative="two-sided"
+                        ).pvalue
+                    )
+                md = float(np.mean(deltas))
+                wr = float(np.mean(deltas > 1e-12))
+                lr = float(np.mean(deltas < -1e-12))
+                m_points_map[m] = [round(float(v), 5) for v in x]
+                m_mean_map[m] = round(float(np.mean(x)), 5)
+                m_std_map[m] = round(float(np.std(x, ddof=1)), 5)
             else:
-                p = float(
-                    scipy.stats.wilcoxon(
-                        deltas, zero_method="zsplit", alternative="two-sided"
-                    ).pvalue
-                )
+                mp = prev_methods[m][key]
+                p = float(mp["pval"])  # type: ignore
+                m_mean = float(mp["mean"])  # type: ignore
+                md = (m_mean - r_mean) if higher_is_better else (r_mean - m_mean)
+                wr = float(mp["win_rate"])  # type: ignore
+                lr = float(mp["loss_rate"])  # type: ignore
+                m_points_map[m] = list(mp["points"])  # type: ignore
+                m_mean_map[m] = m_mean
+                m_std_map[m] = float(mp["std"])  # type: ignore
+
             pvals.append(p)
-            mean_deltas.append(float(np.mean(deltas)))
-            win_rates.append(float(np.mean(deltas > 1e-12)))
-            loss_rates.append(float(np.mean(deltas < -1e-12)))
+            mean_deltas.append(md)
+            win_rates.append(wr)
+            loss_rates.append(lr)
 
         qvals = _bh_adjust(pvals)
 
@@ -226,7 +269,6 @@ def main() -> None:
         for m, p, q, md, wr, lr in zip(
             non_random, pvals, qvals, mean_deltas, win_rates, loss_rates
         ):
-            x = np.asarray(raw[m][key], dtype=float)
             if q < 0.05 and md > 0:
                 status = "better"
                 n_better += 1
@@ -238,9 +280,9 @@ def main() -> None:
                 n_tie += 1
 
             out_methods[m][key] = {
-                "points": [round(float(v), 5) for v in x],
-                "mean": round(float(np.mean(x)), 5),
-                "std": round(float(np.std(x, ddof=1)), 5),
+                "points": m_points_map[m],
+                "mean": m_mean_map[m],
+                "std": m_std_map[m],
                 "pval": round(float(p), 6),
                 "qval": round(float(q), 6),
                 "status": status,

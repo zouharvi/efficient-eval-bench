@@ -18,7 +18,7 @@ from efficient_eval_bench.methods import Data
 ROOT = Path(__file__).resolve().parents[1]
 os.chdir(ROOT)
 
-# Canonical 5-family taxonomy of all 47 non-random methods
+# Canonical 5-family taxonomy of all 48 non-random methods
 METHOD_FAMILIES: dict[str, list[str]] = {
     "IRT & Adaptive Testing": [
         "IRT Chatbots",
@@ -58,6 +58,7 @@ METHOD_FAMILIES: dict[str, list[str]] = {
         "Active Testing (LURE)",
         "Select Label Evaluate",
         "Misses the Mark (AIPW)",
+        "HASE",
         "CollabEval",
         "FAQ",
     ],
@@ -90,6 +91,7 @@ PROXY_ROLES: dict[str, list[str]] = {
     ],
     "Debiased / reweighted proxy": [
         "Misses the Mark (AIPW)",
+        "HASE",
         "Active Testing (LURE)",
         "Select Label Evaluate",
         "Neyman Allocation (proxy)",
@@ -258,28 +260,31 @@ def main() -> None:
     with open("computed/01-results_all.toml", "r") as f:
         results = toml.load(f)
 
-    # 1. Run 4.1B calibration-bank experiment (or reuse cached)
+    # 1. Run 4.1B calibration-bank experiment (reusing cached per-method entries when --reuse-41b is set)
     prev_out = toml.load("computed/06-family_analyses.toml") if (args.reuse_41b and os.path.exists("computed/06-family_analyses.toml")) else None
-    if prev_out and "calibration_41b_family" in prev_out and "calibration_41b_method" in prev_out:
-        family_41b = prev_out["calibration_41b_family"]
-        per_method_41b = prev_out["calibration_41b_method"]
-    else:
-        bandit_set = set(METHOD_FAMILIES["Bandits & Arenas"])
-        n_trains = [4, 16, 64, 256]
-        tasks = []
-        for m in list(all_methods) + ["Random (uniform)"]:
-            is_b = (m in bandit_set) or m.startswith("Random")
-            for nt in n_trains:
-                for ds in range(args.data_seeds):
-                    tasks.append((m, is_b, nt, ds))
+    per_method_41b: dict[str, dict[str, dict[str, float]]] = (
+        {m: dict(v) for m, v in prev_out["calibration_41b_method"].items()}
+        if (prev_out and "calibration_41b_method" in prev_out)
+        else {}
+    )
+    bandit_set = set(METHOD_FAMILIES["Bandits & Arenas"])
+    n_trains = [4, 16, 64, 256]
+    tasks = []
+    for m in list(all_methods) + ["Random (uniform)"]:
+        is_b = (m in bandit_set) or m.startswith("Random")
+        for nt in n_trains:
+            if str(nt) in per_method_41b.get(m, {}):
+                continue
+            for ds in range(args.data_seeds):
+                tasks.append((m, is_b, nt, ds))
 
+    if tasks:
         if args.workers > 0:
             with multiprocessing.Pool(args.workers, maxtasksperchild=20) as pool:
                 raw_41b = list(tqdm.tqdm(pool.imap_unordered(_eval_41b_task, tasks), total=len(tasks), desc="4.1B calibration"))
         else:
             raw_41b = [_eval_41b_task(t) for t in tqdm.tqdm(tasks, desc="4.1B calibration")]
 
-        per_method_41b = {}
         grouped_41b: dict[tuple[str, int], list[dict[str, float]]] = {}
         for m, nt, d in raw_41b:
             grouped_41b.setdefault((m, nt), []).append(d)
@@ -289,14 +294,14 @@ def main() -> None:
                 k: float(np.nanmean([x[k] for x in ds])) for k in ("corr_tau", "corr_wtau", "mae_model", "mae_item")
             }
 
-        family_41b = {}
-        for fam, ms in list(METHOD_FAMILIES.items()) + [("Random (uniform)", ["Random (uniform)"])]:
-            family_41b[fam] = {}
-            for nt in map(str, n_trains):
-                family_41b[fam][nt] = {
-                    k: float(np.nanmean([per_method_41b[m][nt][k] for m in ms]))
-                    for k in ("corr_tau", "corr_wtau", "mae_model", "mae_item")
-                }
+    family_41b = {}
+    for fam, ms in list(METHOD_FAMILIES.items()) + [("Random (uniform)", ["Random (uniform)"])]:
+        family_41b[fam] = {}
+        for nt in map(str, n_trains):
+            family_41b[fam][nt] = {
+                k: float(np.nanmean([per_method_41b[m][nt][k] for m in ms]))
+                for k in ("corr_tau", "corr_wtau", "mae_model", "mae_item")
+            }
 
     # 2. Compute family tables across scenarios from 01-results_all.toml
     scenarios_of_interest = [

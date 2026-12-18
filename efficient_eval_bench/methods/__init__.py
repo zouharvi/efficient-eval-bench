@@ -94,6 +94,7 @@ from efficient_eval_bench.methods.evaluation_bandit import evaluation_bandit_to_
 from efficient_eval_bench.methods.faq import faq_budgets
 from efficient_eval_bench.methods.feature_selection_regression import feature_selection_regression_budgets
 from efficient_eval_bench.methods.fluid_benchmarking import fluid_benchmarking_budgets
+from efficient_eval_bench.methods.hase import hase_budgets
 from efficient_eval_bench.methods.iq_test_llms import iq_test_llms_budgets
 from efficient_eval_bench.methods.irt_chatbots import irt_chatbots_budgets
 from efficient_eval_bench.methods.just_enough_data import just_enough_data_budgets
@@ -138,6 +139,7 @@ METHODS_BUDGETS: dict[str, Callable[[Data, Budgets], ModelScoresAtBudget]] = {
     "ATLAS (CAT)": atlas_budgets,
     "Just Enough Data (GST)": just_enough_data_budgets,
     "Misses the Mark (AIPW)": misses_the_mark_budgets,
+    "HASE": hase_budgets,
     "Confident Rankings (Continuous CAT)": confident_rankings_budgets,
     "Valid Best Model (PULSE)": valid_best_model_budgets,
     "Bias Bounded (Submodular)": bias_bounded_budgets,

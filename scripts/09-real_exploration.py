@@ -79,6 +79,7 @@ METHOD_FAMILIES: dict[str, list[str]] = {
         "Active Testing (LURE)",
         "Select Label Evaluate",
         "Misses the Mark (AIPW)",
+        "HASE",
         "CollabEval",
         "FAQ",
     ],
@@ -1412,7 +1413,7 @@ def main() -> None:
     for r in synth_rows:
         print(
             f"  {r['label']:16s}: M={r['n_models']:3d}, gi={r['gamma_item']:+.2f}, gm={r['gamma_model']:+.2f}, "
-            f"md={r['multidim_pct']:4.1f}%, r={r['metric_r']:.2f}, skew={r['group_skew_ratio']:4.1f}x, "
+            f"md={r['multidim_pct']:4.1f}%, r={r['metric_r']:.2f}, "
             f"drift={r['delta_strict']:+.2f} | Pred={r['predicted_family']:22s} | "
             f"EmpFam={r['best_family_top3']:22s} (#1={r['best_method']})"
         )

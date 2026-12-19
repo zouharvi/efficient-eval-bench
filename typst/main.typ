@@ -17,6 +17,13 @@
 #let data_repro = toml("assets/07-repro.toml").row
 #let data_stoch = toml("assets/08-stochasticity.toml")
 #let data_real = toml("assets/09-real_exploration.toml")
+#let n_methods = data_results.keys().filter(k => not k.starts-with("Random")).len()
+#let n_scenarios = data_results.at("Metric Variance").len()
+#let n_suites = data_real.suite_order.len()
+#let n_matched = data_real.suite_order.filter(sk => {
+  let r = data_real.suites.at(sk)
+  r.predicted_family == r.best_family_top3
+}).len()
 
 #let nishant = x => text(fill: green.mix(black), [Nishant: ] + x)
 
@@ -123,47 +130,47 @@ This adoption gap likely stems from two concerns:
 
 
 
-//In this work, we show that practitioners' skepticism is well-founded.
-Despite the wealth of efficient evaluation methods, they are rarely compared together against strong baselines from adjacent literature or tested outside favorable setups. #text(fill: red)[I would suggest being more concrete with the issues and cite papers to make it more evident what the problem is?--MS]
-We present *EfficientEvalBench*, a unified benchmark for efficient evaluation methods across four objectives: _item-level score estimation_, _model-level score estimation_, _global model ranking_, and _top-weighted model ranking_.
-#text(fill: red)[Motivate why? I dont know why these objectives, etc.--MS]
-Through controlled synthetic scenarios that simulate real-world evaluation constraints, we analyze efficient evaluation methods and identify why each method fails. #text(fill: red)[State which constraints and motivate them by stating what the problem is?--MS]
+Existing methods come from largely separate literatures, including psychometric adaptive testing @polo2024tinybenchmarksevaluatingllmsfewer @hofmann2025fluidlanguagemodelbenchmarking, proxy regression @pacchiardi2024100instancesneedpredicting @bowyer2026efficientbenchmarkingjustfeature, active testing @kossen2021activetestingsampleefficientmodel @zhang2026benchmarkpredictionfewerdata, and bandit or arena allocation @mohankumar2022activeevaluationefficientnlg @son-etal-2025-arena.
+Most papers compare only against baselines from their own sub-area, report a single meta-evaluation metric, and test on historical leaderboards where confounding factors cannot be varied independently.
 
-Our findings (@fig:dist_global) indicate that while the computational overhead of these methods is modest, very few surpass random sampling across all tested efficiency objectives.
-Worse, our setup reveals that these methods overlook important real-world evaluation scenarios that challenge their underlying modeling assumptions: evaluating only a handful of models, facing uneven item or model noise (heteroscedasticity), relying on noisy automated metrics, or annotator drift.
-#text(fill: red)[I would consider adding more references to relevant papers in the intro to help reader understand what the problem is.--MS]
-Luckily, the failure modes are predictable, which informs our recommendations:
+We introduce _EfficientEvalBench_ (@sec:bench), a controlled benchmark comparing #n_methods published methods from five method families across #n_scenarios scenarios and four practical evaluation objectives (@sec:objectives): _item-level score estimation_ (locating prompt-level failures), _model-level score estimation_ (checking aggregate quality thresholds), _global model ranking_ (maintaining leaderboards), and _top-weighted model ranking_ (selecting the strongest models to deploy).
+Starting from an idealized additive baseline, each scenario isolates one real-world complication: evaluating only a handful of models @lord2012applications, bundling multiple tasks @srivastava2023beyond, facing uneven item noise @gema-etal-2025-done or uneven model noise @dell2026navigating, relying on imperfect automated metrics @rei2020comet @zheng2023judging, and encountering temporal annotator drift @abercrombie-etal-2023-temporal.
 
-#text(fill: red)[This should flow from the previous text. You could also talk about EfficientEvalBench more--MS]
+Across scenarios (@sec:experiments), computational overhead is modest, yet very few methods outperform uniform random sampling on all four objectives (@fig:dist_global), and over half perform worse on model-level score estimation.
+Each method family breaks predictably once an evaluation constraint violates its modeling assumptions (@tab:susceptibility).
+Tracing these failure modes yields a concrete decision rule (@sec:which_to_use) that predicts the best-performing method family on #n_matched of #n_suites real evaluation suites (@sec:real_benchmarks), motivating the following recommendations:
+
 #block(inset: 4pt, fill: COL_GOOD_CELL.lighten(20%), width: 100%)[
 *Recommendation for developers of efficient evaluation methods:*
-(1) Complement real leaderboards with controlled synthetic stress tests (EfficientEvalBench) that isolate common points of failure.
+(1) Complement real leaderboards with controlled synthetic stress tests (_EfficientEvalBench_) that isolate common points of failure.
 (2) Report multiple meta-evaluation objectives.
-(3) State which assumptions your efficient evaluation method requires to work.
+(3) State which assumptions your efficient evaluation method requires to work. \
 *Recommendation for users of efficient evaluation methods:*
-Default to uniform random sampling or reweighted coresets (_Misses the Mark_, _Anchor Points_), which remain safe under few models, heteroscedastic noise, and noisy metrics.
+Default to uniform random sampling or reweighted coresets (_Misses the Mark_, _Anchor Points_), which remain safe under few models, multi-task benchmarks, heteroscedastic noise, and noisy metrics.
 Switch to proxy regression (_mRMR_, _SparseEval_) only with a pilot-validated metric and to adaptive testing (_Cost-Efficient Estimation_) only with a large model pool, while randomizing human annotation order to prevent drift.
 Refer to @tab:susceptibility for choosing the right method.
 ]
 
 #box[#figure(
   {
-    show table.cell: set text(size: 8.2pt)
+    show table.cell: set text(size: 7.6pt)
     set par(leading: 0.25em)
     table(
-      columns: (auto,) + (1fr,) * 5,
+      columns: (auto,) + (1fr,) * 6,
       rows: (21pt,) + (15pt,) * 5,
       inset: (x: 1.5pt, y: 0pt),
-      align: (left + horizon,) + (center + horizon,) * 5,
+      align: (left + horizon,) + (center + horizon,) * 6,
       toprule(),
       strong[Method family],
       strong[Few\ models],
+      strong[Multi-\ task],
       strong[Item\ hetero.],
       strong[Model\ hetero.],
       strong[Faulty\ metric],
       strong[Annot.\ drift],
       midrule(),
-      [IRT & Adaptive Testing],
+      [IRT & Adaptive],
+      table.cell(fill: COL_BAD_CELL)[Breaks],
       table.cell(fill: COL_BAD_CELL)[Breaks],
       table.cell(fill: COL_WARN_CELL)[Mild],
       table.cell(fill: COL_BAD_CELL)[Breaks],
@@ -174,11 +181,13 @@ Refer to @tab:susceptibility for choosing the right method.
       table.cell(fill: COL_GOOD_CELL)[Safe],
       table.cell(fill: COL_GOOD_CELL)[Safe],
       table.cell(fill: COL_GOOD_CELL)[Safe],
+      table.cell(fill: COL_GOOD_CELL)[Safe],
       table.cell(fill: COL_BAD_CELL)[Breaks],
       table.cell(fill: COL_WARN_CELL)[Mild],
 
       [Heuristic Filtering],
       table.cell(fill: COL_GOOD_CELL)[Safe],
+      table.cell(fill: COL_BAD_CELL)[Breaks],
       table.cell(fill: COL_BAD_CELL)[Breaks],
       table.cell(fill: COL_WARN_CELL)[Mild],
       table.cell(fill: COL_GOOD_CELL)[Safe],
@@ -189,10 +198,12 @@ Refer to @tab:susceptibility for choosing the right method.
       table.cell(fill: COL_GOOD_CELL)[Safe],
       table.cell(fill: COL_GOOD_CELL)[Safe],
       table.cell(fill: COL_GOOD_CELL)[Safe],
+      table.cell(fill: COL_GOOD_CELL)[Safe],
       table.cell(fill: COL_BAD_CELL)[Breaks],
 
       [Bandits & Arenas],
       table.cell(fill: COL_GOOD_CELL)[Safe],
+      table.cell(fill: COL_WARN_CELL)[Mild],
       table.cell(fill: COL_GOOD_CELL)[Safe],
       table.cell(fill: COL_BAD_CELL)[Breaks],
       table.cell(fill: COL_GOOD_CELL)[Safe],
@@ -276,6 +287,7 @@ $
 // ]
 
 == Evaluation Objectives
+<sec:objectives>
 
 There is no single goal of evaluation.
 Sometimes we care about ranking models, sometimes we care about how a specific model fares on specific items. #text(fill: red)[cite to provide context on which papers use these objectives--MS]
@@ -330,6 +342,7 @@ See @sec:methods_description for full descriptions of all methods.
 
 
 = EfficientEvalBench: A controlled benchmark for efficient evaluation
+<sec:bench>
 
 Most meta-evaluations for efficient evaluation rely on data from existing evaluation runs (@sec:related_work), which is ecologically valid but the lack of control impedes stress-testing specific evaluation settings and isolating why methods fail.
 In other fields, researchers have tackled this hurdle via synthetic evaluations with adjustable difficulty knobs, like Needle-in-a-Haystack tasks with varying corpora length for long-context reasoning #citep(<hsieh2024ruler>).
@@ -444,6 +457,7 @@ The combined generative process is summarized in #ref(<fig:synth_data_gen>), wit
 
 
 = Experiments
+<sec:experiments>
 
 // Vilém: I think this subsection shouldn't be mixed up with the section above
 
@@ -1202,12 +1216,6 @@ Most methods significantly beat random sampling on item-level score estimation a
 
 = Real Evaluation Benchmarks
 <sec:real_benchmarks>
-
-#let n_suites = data_real.suite_order.len()
-#let n_matched = data_real.suite_order.filter(sk => {
-  let r = data_real.suites.at(sk)
-  r.predicted_family == r.best_family_top3
-}).len()
 
 We profile #data_real.n_matrices_total score matrices across #n_suites real evaluation suites (@tab:real_benchmarks), with human judgments @zheng2023judging @fabbri2021summeval @kocmi-etal-2022-findings @kocmi-etal-2023-findings @kocmi-etal-2024-findings @kocmi-etal-2024-error @kocmi-etal-2025-findings @zouhar-etal-2024-fine and automated metrics @bommasani2023holistic @bee2023openllm @tinybenchmarks @dubois2024length @duan2024vlmevalkit @jimenez2024swebench @white2025livebench @desai2025what @krumdick2026costefficientestimationgeneralabilities.
 For each benchmark, we estimate heteroscedasticity ($hat(gamma)_"item"$, $hat(gamma)_"model"$), multi-dimensionality as the share of predictable variance beyond one dimension, proxy correlation $r$, and within-session human strictness drift $hat(delta)_"strict"$.

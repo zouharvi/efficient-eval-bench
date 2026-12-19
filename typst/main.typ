@@ -417,7 +417,8 @@ $
     ))
 $<eq:annotator>
 
-where $a_(m,x)$ denotes the assigned annotator and $t_x in [0,1]$ denotes normalized annotation time in dataset order. #changed[Clipping affects most clean scores, so the base scenario resembles benchmarks with largely binary correct/incorrect outcomes and a smaller share of partial-credit scores.]
+where $a_(m,x)$ denotes the assigned annotator and $t_x in [0,1]$ denotes normalized annotation time in dataset order.
+Clipping affects most clean scores, so the base scenario resembles benchmarks with largely binary correct/incorrect outcomes and a smaller share of partial-credit scores.
 Meta-evaluation always compares predictions against the clean ground-truth scores $v^*_(m,x)$.
 
 *Noisy automated metrics.*
@@ -567,23 +568,22 @@ Non-parametric reweighted coresets and model bandits do not rely on high-varianc
 // )
 // <fig:heterosc>
 
-#nishant[Item selection methods often exploit _separability_: favoring items with high variance in model scores.
-However, we now show this approach fails when separability reflects item-specific (e.g., ambiguity) or model-specific (e.g., high sampling temperature) noise, not model abilities. Following Equation @eq:hetero, we manipualte item (_Item hetero._) and model (_Model hetero._) noise, exposing that they impair our model score estimation and ranking estimation goals, respectively.]
+Item selection methods often exploit "separability" by favoring items with high variance in model scores.
+However, we now show this approach fails when separability reflects item-specific (e.g., ambiguity) or model-specific (e.g., high sampling temperature) noise, not model abilities.
+Following Equation @eq:hetero, we manipualte item and model noise, exposing that they impair our model score estimation and ranking estimation goals, respectively.
 
-#nishant[
-  *Item heteroscedasticity* degrades model score estimation for Heuristic Filtering and Bandit \& Arena methods (@tab:hetero_families, left).
-  Since Equation @eq:hetero adds noise $sigma_x$ to harder items---motivated by evidence that errors artificially lower model scores #citep(<gema-etal-2025-done>)---the expected cross-model sample variance on item $x$ becomes $EE[s_x^2] = s_theta^2 + sigma_x^2$, where $s_theta^2$ is the sample variance of model abilities.
-  Heuristic filtering methods often exploit items with high $EE[s_x^2]$ and thus select harder items because they are noisier (i.e., high $sigma_x^2$), not because they separate model abilities (i.e., high $s_theta^2$).
-  When the estimator $sigma$ averages selected scores without correcting for this shift, they bias benchmark score estimates downward, reflected in higher model MAE scores.
-]
 
-#nishant[Conversely, *model heteroscedasticity* degrades ranking estimation in all method families, but Proxy Regression is most robust (@tab:hetero_families, right).
+*Item heteroscedasticity* degrades model score estimation for Heuristic Filtering and Bandit \& Arena methods (@tab:hetero_families, left).
+Since Equation @eq:hetero adds noise $sigma_x$ to harder items---motivated by evidence that errors artificially lower model scores #citep(<gema-etal-2025-done>)---the expected cross-model sample variance on item $x$ becomes $EE[s_x^2] = s_theta^2 + sigma_x^2$, where $s_theta^2$ is the sample variance of model abilities.
+Heuristic filtering methods often exploit items with high $EE[s_x^2]$ and thus select harder items because they are noisier (i.e., high $sigma_x^2$), not because they separate model abilities (i.e., high $s_theta^2$).
+When the estimator $sigma$ averages selected scores without correcting for this shift, they bias benchmark score estimates downward, reflected in higher model MAE scores.
+
+Conversely, *model heteroscedasticity* degrades ranking estimation in all method families, but Proxy Regression is most robust (@tab:hetero_families, right).
 To explain why, we note that in our simulation, stronger models have more variable scores (Equation @eq:hetero).
 Thus, when two models are close, a few outlier scores in the evaluations $D_B^pi$ can shift their estimated means enough to swap their order.
-Instead, Proxy Regression also relies on automated metric scores $v^"metric"_(m,x)$ computed for model--item pairs outside $D_B^pi$.
+Instead, Proxy Regression also relies on automated metric scores $v^"metric"_(m,x)$ computed for model+item pairs outside $D_B^pi$.
 When these proxies are accurate, the estimator can use more information from $cal(X)$ at the same budget $B$, making the ranking less sensitive to the pairs  policy $pi$ picks.
 As such gains hinge on how well the automated metric mirrors the evaluation scores, in the next section, we explicitly test the robustness of methods as the automated metric becomes noisier.
-]
 
 // #paragraph[Model heteroscedasticity] instead breaks ranking estimation.
 // Zero-mean model noise leaves sample averages unbiased, so Model MAE barely changes.
@@ -714,7 +714,6 @@ Finally, unweighted methods that use the proxy only to select items actually _im
 Many efficient evaluation methods assume that human annotations come from a stationary distribution, yet annotator behavior shifts over long sessions @kiritchenko-mohammad-2017-best @abercrombie-etal-2023-temporal (for example, due to priming effects @vriezen1995priming).
 We simulate three realistic forms of drift via Equation @eq:annotator: annotators becoming stricter over time, becoming less consistent over time, or dropping out and being replaced by uncalibrated annotators.
 
-#nishant[
 All three forms of annotator drift degrade every method family.
 None of our tested estimators $delta$ use annotator identity or annotation time as covariates, so if different models are evaluated at different time points or with different annotators, a drift in annotators can be mistaken for a difference in model abilities.
 Such temporal or annotator data may not be released @prabhakaran-etal-2021-releasing, making them particularly vulnerable to this problem and hard to fix post-hoc.
@@ -725,9 +724,7 @@ Thus, we believe annotator drift is best mitigated _during_ data collection, suc
 
 // Because no efficient evaluation method models temporal annotator state or annotator identity, sampling policies cannot fix drift after the fact.
 // Drift must instead be mitigated during data collection: randomizing the order of models and items across time, routing shared anchor items across annotators for calibration, and avoiding sequential evaluation of one model after another.
-]
 
-#nishant[
 == Multi-task breaks unidimensional methods
 
 // #figure(
@@ -788,7 +785,6 @@ The most reliable method across all $K$ is reweighted coresets, which cluster it
   caption: [Global ranking (Kendall $tau$ #sym.arrow.t) as the number of tasks $K$ grows. Unidimensional IRT/CAT and heuristic filters break immediately at $K = 2$, multi-dimensional factor models degrade once $K >= 4$ exceeds their fitted rank, and reweighted coresets and proxy regression stay ahead of random sampling.],
 )
 <tab:multitask_families>
-]
 
 == Stochasticity and statistical significance
 
@@ -796,6 +792,8 @@ To separate reliable gains from randomness (pun not intended), we evaluate all m
 Even in this favorable base setting, several methods remain statistically indistinguishable from random sampling, especially on top-weighted ranking where single-run variance is widest.
 Only a small handful of methods significantly outperform uniform random sampling across all four objectives simultaneously, while over half remain significantly worse on model-level score estimation.
 Across families, reweighted coresets keep run-to-run spread tight, whereas sequential bandits, arenas, and uncalibrated adaptive methods vary widely across seeds and frequently lose to a single random draw.
+
+#TODO[move real benchmarks (appendix E?) all the way up here. make more succint?]
 
 = Which Efficient Evaluation Method?
 <sec:which_to_use>
@@ -1033,19 +1031,18 @@ Below we summarize each implemented method together with its family, what its po
 
 For each method with public code, we check whether the original code reproduces the numbers of its paper, and whether our re-implementation matches the original code on the same data.
 Most methods reproduce fully or partially; the remaining differences are mostly in fitted parameters rather than in the selection or the estimator.
-
 The first check tells us whether the original code is a trustworthy reference; since the paper numbers were obtained with other hardware and library versions, we accept small differences there.
 The second check then compares item selections, estimates, and final scores against the original code rather than the paper.
-
 For methods without public code we compare our re-implementation directly with the numbers reported in the paper.
 @tab:repro lists all methods and marks the results that differ from their reference.
+The failure modes in @sec:which_to_use therefore reflect the method families rather than our implementation.
 
 #figure(
   placement: none,
   caption: [
     Verification of re-implemented methods on the original papers' target benchmarks.
     *Paper*: value reported by the authors; *Orig.*: authors' code rerun (N/A if not run); *Ours*: our re-implementation on identical inputs and seeds.
-    #changed[Seed-dependent results are averaged over 3 seeds; $plus.minus$ is the standard deviation over seeds, runs or splits, shown where available.]
+    Seed-dependent results are averaged over 3 seeds; $plus.minus$ is the standard deviation over seeds, runs or splits, shown where available.
     ],
   {
     show table.cell: set text(size: 8pt)
@@ -1055,6 +1052,7 @@ For methods without public code we compare our re-implementation directly with t
       columns: (auto, auto, auto, auto, auto, auto),
       align: (left, left, left, right, right, right),
       row-gutter: -3pt,
+      column-gutter: -5pt,
       toprule(),
       strong[Method], strong[Original benchmark], strong[Metric], strong[Paper], strong[Orig.], strong[Ours],
       midrule(),
@@ -1066,8 +1064,8 @@ For methods without public code we compare our re-implementation directly with t
   }
 ) <tab:repro>
 
-The failure modes in @sec:which_to_use therefore reflect the method families rather than our implementation.
 
+#pagebreak()
 
 = Stochasticity and Statistical Testing
 <sec:stochasticity>
@@ -1170,7 +1168,7 @@ The failure modes in @sec:which_to_use therefore reflect the method families rat
     placement: top,
     caption: [
       Per-seed distributions and paired statistical significance against _Random (uniform)_ on the _Base_ scenario across #data_stoch.n_seeds independent seeds (right is always better; dashed line marks the _Random (uniform)_ mean; vertical tick marks each method's mean; left triangle flags seeds worse than the left display bound).
-      Badges indicate two-sided paired Wilcoxon signed-rank tests with Benjamini--Hochberg FDR correction ($q < 0.05$): green checkmark = significantly better, gray dash = statistically indistinguishable, red cross = significantly worse.
+      Badges indicate two-sided paired Wilcoxon signed-rank tests with Benjamini-Hochberg FDR correction ($q < 0.05$): green checkmark = significantly better, gray dash = statistically indistinguishable, red cross = significantly worse.
       Methods are sorted by net significant wins minus losses across the four objectives.
     ],
     {

@@ -1,387 +1,387 @@
 # Differential and paper-only verification, from repro/logs/*.log and repro/*/result.json (see repro/REPORT.md, repro/STATUS.toml).
-# paper: authors' reported value; orig: authors' code rerun ("--" if not run); ours: our re-implementation. "?" = pending.
+# paper: authors' reported value; orig: authors' code rerun ("--" if not run); ours: our re-implementation. "?"=pending.
 # *_sd: standard deviation over seeds, runs or splits, only where available; omitted otherwise.
 # *_differs: value differs from its reference beyond tolerance (ours vs orig if available, else paper; orig vs paper). bench, metric and note are Typst markup.
 
 [[row]]
-method = "Metric Variance"
-bench = "WMT23 (9 sets)"
-metric = "Spearman $arrow.t$"
-paper = "0.938"
-orig = "0.937"
-ours = "0.937"
-orig_differs = false
-ours_differs = false
-note = "Identical item sets"
+method="Metric Variance"
+bench="WMT23 (9 sets)"
+metric="Spearman $arrow.t$"
+paper="0.938"
+orig="0.937"
+ours="0.937"
+orig_differs=false
+ours_differs=false
+note="Identical item sets"
 
 [[row]]
-method = "Metric Average"
-bench = "WMT23 (9 sets)"
-metric = "Spearman $arrow.t$"
-paper = "0.929"
-orig = "0.930"
-ours = "0.930"
-orig_differs = false
-ours_differs = false
-note = "Identical item sets"
+method="Metric Average"
+bench="WMT23 (9 sets)"
+metric="Spearman $arrow.t$"
+paper="0.929"
+orig="0.930"
+ours="0.930"
+orig_differs=false
+ours_differs=false
+note="Identical item sets"
 
 [[row]]
-method = "Metric Consistency"
-bench = "WMT23 (9 sets)"
-metric = "Spearman $arrow.t$"
-paper = "0.942"
-orig = "0.940"
-ours = "0.940"
-orig_differs = false
-ours_differs = false
-note = "Identical item sets"
+method="Metric Consistency"
+bench="WMT23 (9 sets)"
+metric="Spearman $arrow.t$"
+paper="0.942"
+orig="0.940"
+ours="0.940"
+orig_differs=false
+ours_differs=false
+note="Identical item sets"
 
 [[row]]
-method = "Misses the Mark"
-bench = "19 benchmarks"
-metric = "AIPW gap (pp) $arrow.b$"
-paper = "3.2"
-orig = "3.19"
-orig_sd = "0.13"
-ours = "3.38"
-ours_sd = "0.21"
-orig_differs = false
-ours_differs = false
-note = "Interpolation, $n = 50$"
+method="Misses the Mark"
+bench="19 benchmarks"
+metric="AIPW gap (pp) $arrow.b$"
+paper="3.2"
+orig="3.19"
+orig_sd="0.13"
+ours="3.38"
+ours_sd="0.21"
+orig_differs=false
+ours_differs=false
+note="Interpolation, $n=50$"
 
 [[row]]
-method = "Scaling Law IRT Recovery"
-bench = "Synthetic grid"
-metric = "min $rho$ $arrow.t$"
-paper = "0.993"
-orig = "0.988"
-ours = "0.980"
-orig_differs = false
-ours_differs = false
-note = "Ours 1PL vs. orig. 2PL, same mask"
+method="Scaling Law IRT Recovery"
+bench="Synthetic grid"
+metric="min $rho$ $arrow.t$"
+paper="0.993"
+orig="0.988"
+ours="0.980"
+orig_differs=false
+ours_differs=false
+note="Ours 1PL vs. orig. 2PL, same mask"
 
 [[row]]
-method = "Lost in Benchmarks"
-bench = "12 models, Fisher top-1000"
-metric = "$tau$ $arrow.t$"
-paper = "--"
-orig = "0.805"
-orig_sd = "0.049"
-ours = "0.801"
-ours_sd = "0.051"
-orig_differs = false
-ours_differs = false
-note = "Item parameters within orig. seed spread"
+method="Lost in Benchmarks"
+bench="12 models, Fisher top-1000"
+metric="$tau$ $arrow.t$"
+paper="--"
+orig="0.805"
+orig_sd="0.049"
+ours="0.801"
+ours_sd="0.051"
+orig_differs=false
+ours_differs=false
+note="Item parameters within orig. seed spread"
 
 [[row]]
-method = "Weighted Sampling"
-bench = "Synthetic (100 models)"
-metric = "$tau_w$ $arrow.t$"
-paper = "0.977"
-orig = "0.980"
-orig_sd = "0.010"
-ours = "0.978"
-ours_sd = "0.012"
-orig_differs = false
-ours_differs = false
-note = ""
+method="Weighted Sampling"
+bench="Synthetic (100 models)"
+metric="$tau_w$ $arrow.t$"
+paper="0.977"
+orig="0.980"
+orig_sd="0.010"
+ours="0.978"
+ours_sd="0.012"
+orig_differs=false
+ours_differs=false
+note=""
 
 [[row]]
-method = "UCB"
-bench = "Synthetic (100 models)"
-metric = "$tau_w$ $arrow.t$"
-paper = "--"
-orig = "0.968"
-orig_sd = "0.014"
-ours = "0.963"
-ours_sd = "0.012"
-orig_differs = false
-ours_differs = true
-note = "$c = sqrt(2)$; batched UCB; paper's $c = 100 sqrt(2)$ is near round-robin"
+method="UCB"
+bench="Synthetic (100 models)"
+metric="$tau_w$ $arrow.t$"
+paper="--"
+orig="0.968"
+orig_sd="0.014"
+ours="0.963"
+ours_sd="0.012"
+orig_differs=false
+ours_differs=true
+note="$c=sqrt(2)$; batched UCB; paper's $c=100 sqrt(2)$ is near round-robin"
 
 [[row]]
-method = "mRMR"
-bench = "7 benchmarks"
-metric = "MAE (pp) $arrow.b$"
-paper = "1.79"
-orig = "1.64"
-orig_sd = "0.06"
-ours = "1.67"
-ours_sd = "0.06"
-orig_differs = true
-ours_differs = true
-note = "mRMR+; continuous MI estimator differs"
+method="mRMR"
+bench="7 benchmarks"
+metric="MAE (pp) $arrow.b$"
+paper="1.79"
+orig="1.64"
+orig_sd="0.06"
+ours="1.67"
+ours_sd="0.06"
+orig_differs=true
+ours_differs=true
+note="mRMR+; continuous MI estimator differs"
 
 [[row]]
-method = "SparseEval"
-bench = "6 benchmarks"
-metric = "MAE (pp) $arrow.b$"
-paper = "1.08"
-orig = "1.08"
-orig_sd = "0.02"
-ours = "1.27"
-ours_sd = "0.03"
-orig_differs = false
-ours_differs = true
-note = "Ridge instead of MLP aggregator"
+method="SparseEval"
+bench="6 benchmarks"
+metric="MAE (pp) $arrow.b$"
+paper="1.08"
+orig="1.08"
+orig_sd="0.02"
+ours="1.27"
+ours_sd="0.03"
+orig_differs=false
+ours_differs=true
+note="Ridge instead of MLP aggregator"
 
 [[row]]
-method = "Tiny Benchmarks"
-bench = "Open LLM (6 tasks)"
-metric = "MAE $arrow.b$"
-paper = "0.022"
-orig = "0.020"
-ours = "0.022"
-ours_sd = "0.001"
-orig_differs = false
-ours_differs = true
-note = "Paper: released notebook; gap on GSM8K"
+method="Tiny Benchmarks"
+bench="Open LLM (6 tasks)"
+metric="MAE $arrow.b$"
+paper="0.022"
+orig="0.020"
+ours="0.022"
+ours_sd="0.001"
+orig_differs=false
+ours_differs=true
+note="Paper: released notebook; gap on GSM8K"
 
 [[row]]
-method = "Active Testing"
-bench = "Synthetic GP"
-metric = "sd ratio $arrow.b$"
-paper = "≈1"
-orig = "1.24"
-ours = "1.82"
-orig_differs = false
-ours_differs = true
-note = "sd($M$=5) / sd(iid, $M$=40); surrogate not retrained"
+method="Active Testing"
+bench="Synthetic GP"
+metric="sd ratio $arrow.b$"
+paper="≈1"
+orig="1.24"
+ours="1.82"
+orig_differs=false
+ours_differs=true
+note="sd($M$=5) / sd(iid, $M$=40); surrogate not retrained"
 
 [[row]]
-method = "Confident Rankings"
-bench = "9 datasets"
-metric = "$tau$ $arrow.t$"
-paper = "0.73"
-orig = "0.716"
-orig_sd = "0.156"
-ours = "0.721"
-ours_sd = "0.122"
-orig_differs = false
-ours_differs = false
-note = "Calibration differs"
+method="Confident Rankings"
+bench="9 datasets"
+metric="$tau$ $arrow.t$"
+paper="0.73"
+orig="0.716"
+orig_sd="0.156"
+ours="0.721"
+ours_sd="0.122"
+orig_differs=false
+ours_differs=false
+note="Calibration differs"
 
 [[row]]
-method = "Arena-Lite"
-bench = "Arena-Hard (20 models)"
-metric = "$rho$ $arrow.t$"
-paper = "--"
-orig = "0.911"
-orig_sd = "0.040"
-ours = "0.963"
-ours_sd = "0.013"
-orig_differs = false
-ours_differs = true
-note = "$X = 50$; judge cache unreleased; no tournament"
+method="Arena-Lite"
+bench="Arena-Hard (20 models)"
+metric="$rho$ $arrow.t$"
+paper="--"
+orig="0.911"
+orig_sd="0.040"
+ours="0.963"
+ours_sd="0.013"
+orig_differs=false
+ours_differs=true
+note="$X=50$; judge cache unreleased; no tournament"
 
 [[row]]
-method = "Adaptive-Arena"
-bench = "Chatbot Arena"
-metric = "AUC $arrow.t$"
-paper = "--"
-orig = "0.821"
-orig_sd = "0.013"
-ours = "0.899"
-ours_sd = "0.014"
-orig_differs = false
-ours_differs = true
-note = "Diagonal A-optimality; orig. matches README"
+method="Adaptive-Arena"
+bench="Chatbot Arena"
+metric="AUC $arrow.t$"
+paper="--"
+orig="0.821"
+orig_sd="0.013"
+ours="0.899"
+ours_sd="0.014"
+orig_differs=false
+ours_differs=true
+note="Diagonal A-optimality; orig. matches README"
 
 [[row]]
-method = "Valid Best Model"
-bench = "MMLU, BBH (4 settings)"
-metric = "calls (k) $arrow.b$"
-paper = "86"
-orig = "71"
-ours = "107"
-orig_differs = true
-ours_differs = true
-note = "Until 95% top-1; high run-to-run variance"
+method="Valid Best Model"
+bench="MMLU, BBH (4 settings)"
+metric="calls (k) $arrow.b$"
+paper="86"
+orig="71"
+ours="107"
+orig_differs=true
+ours_differs=true
+note="Until 95% top-1; high run-to-run variance"
 
 [[row]]
-method = "Fluid Benchmarking"
-bench = "36 LM-benchmark pairs"
-metric = "MAE $arrow.b$"
-paper = "0.021"
-orig = "0.021"
-ours = "0.064"
-orig_differs = false
-ours_differs = true
-note = "$n = 100$; loop exact, heuristic IRT parameters"
+method="Fluid Benchmarking"
+bench="36 LM-benchmark pairs"
+metric="MAE $arrow.b$"
+paper="0.021"
+orig="0.021"
+ours="0.064"
+orig_differs=false
+ours_differs=true
+note="$n=100$; loop exact, heuristic IRT parameters"
 
 [[row]]
-method = "ATLAS"
-bench = "4 benchmarks"
-metric = "MAE $arrow.b$"
-paper = "0.038"
-orig = "0.038"
-orig_sd = "0.0003"
-ours = "0.036"
-ours_sd = "0.0001"
-orig_differs = false
-ours_differs = true
-note = "30 items; own 3PL fit; paper: released results"
+method="ATLAS"
+bench="4 benchmarks"
+metric="MAE $arrow.b$"
+paper="0.038"
+orig="0.038"
+orig_sd="0.0003"
+ours="0.036"
+ours_sd="0.0001"
+orig_differs=false
+ours_differs=true
+note="30 items; own 3PL fit; paper: released results"
 
 [[row]]
-method = "SySRs Bandit"
-bench = "15 datasets"
-metric = "top-1 acc. (%) $arrow.t$"
-paper = "83.5"
-orig = "83.5"
-ours = "78.7"
-orig_differs = false
-ours_differs = true
-note = "8% budget; argmax of estimates, not survivor"
+method="SySRs Bandit"
+bench="15 datasets"
+metric="top-1 acc. (%) $arrow.t$"
+paper="83.5"
+orig="83.5"
+ours="78.7"
+orig_differs=false
+ours_differs=true
+note="8% budget; argmax of estimates, not survivor"
 
 [[row]]
-method = "LLM-Selector"
-bench = "6 datasets"
-metric = "identification AUC $arrow.t$"
-paper = "--"
-orig = "0.945"
-orig_sd = "0.030"
-ours = "0.945"
-ours_sd = "0.030"
-orig_differs = false
-ours_differs = false
-note = ""
+method="LLM-Selector"
+bench="6 datasets"
+metric="identification AUC $arrow.t$"
+paper="--"
+orig="0.945"
+orig_sd="0.030"
+ours="0.945"
+ours_sd="0.030"
+orig_differs=false
+ours_differs=false
+note=""
 
 [[row]]
-method = "Active Evaluation"
-bench = "7 WMT sets"
-metric = "annotations $arrow.b$"
-paper = "2471"
-orig = "2569"
-ours = "2405"
-orig_differs = false
-ours_differs = false
-note = "RMED; item scores vs. duels, not comparable"
+method="Active Evaluation"
+bench="7 WMT sets"
+metric="annotations $arrow.b$"
+paper="2471"
+orig="2569"
+ours="2405"
+orig_differs=false
+ours_differs=false
+note="RMED; item scores vs. duels, not comparable"
 
 [[row]]
-method = "Anchor Points"
-bench = "GLUE (6 tasks)"
-metric = "weighted AUCC $arrow.t$"
-paper = "0.612"
-orig = "--"
-ours = "0.613"
-orig_differs = false
-ours_differs = false
-note = "Table 2"
+method="Anchor Points"
+bench="GLUE (6 tasks)"
+metric="weighted AUCC $arrow.t$"
+paper="0.612"
+orig="--"
+ours="0.613"
+orig_differs=false
+ours_differs=false
+note="Table 2"
 
 [[row]]
-method = "Optimal Eval Efficiency"
-bench = "3 benchmarks"
-metric = "claims vs. random"
-paper = "--"
-orig = "--"
-ours = "3/3"
-orig_differs = false
-ours_differs = false
-note = "Plot-only results; claims from the text"
+method="Optimal Eval Efficiency"
+bench="3 benchmarks"
+metric="claims vs. random"
+paper="--"
+orig="--"
+ours="3/3"
+orig_differs=false
+ours_differs=false
+note="Plot-only results; claims from the text"
 
 [[row]]
-method = "Thompson Sampling (APIs)"
-bench = "Synthetic ($K$ = 5, margin 0.05)"
-metric = "queries $arrow.b$"
-paper = "513"
-paper_sd = "46"
-orig = "--"
-ours = "411"
-ours_sd = "255"
-orig_differs = false
-ours_differs = false
-note = "Smaller margins miss"
+method="Thompson Sampling (APIs)"
+bench="Synthetic ($K$=5, margin 0.05)"
+metric="queries $arrow.b$"
+paper="513"
+paper_sd="46"
+orig="--"
+ours="411"
+ours_sd="255"
+orig_differs=false
+ours_differs=false
+note="Smaller margins miss"
 
 [[row]]
-method = "Cost-Aware Gittins"
-bench = "3 benchmarks"
-metric = "claims vs. uniform"
-paper = "--"
-orig = "--"
-ours = "9/11"
-orig_differs = false
-ours_differs = true
-note = "Plot-only results; claims from the text"
+method="Cost-Aware Gittins"
+bench="3 benchmarks"
+metric="claims vs. uniform"
+paper="--"
+orig="--"
+ours="9/11"
+orig_differs=false
+ours_differs=true
+note="Plot-only results; claims from the text"
 
 [[row]]
-method = "Scales++"
-bench = "Open LLM (6 tasks)"
-metric = "MAE (pp) at 1% $arrow.b$"
-paper = "1.9"
-orig = "--"
-ours = "1.35"
-ours_sd = "0.08"
-orig_differs = false
-ours_differs = true
-note = "Substitute item embeddings"
+method="Scales++"
+bench="Open LLM (6 tasks)"
+metric="MAE (pp) at 1% $arrow.b$"
+paper="1.9"
+orig="--"
+ours="1.35"
+ours_sd="0.08"
+orig_differs=false
+ours_differs=true
+note="Substitute item embeddings"
 
 [[row]]
-method = "Cost-Efficient Estimation"
-bench = "WILD (131 tasks)"
-metric = "MAE (%) at 16 items $arrow.b$"
-paper = "5.46"
-orig = "--"
-ours = "11.03"
-ours_sd = "0.50"
-orig_differs = false
-ours_differs = true
-note = "Worse than random"
+method="Cost-Efficient Estimation"
+bench="WILD (131 tasks)"
+metric="MAE (%) at 16 items $arrow.b$"
+paper="5.46"
+orig="--"
+ours="11.03"
+ours_sd="0.50"
+orig_differs=false
+ours_differs=true
+note="Worse than random"
 
 [[row]]
-method = "Select, Label, Evaluate"
-bench = "IMDB"
-metric = "estimation error at $B$ = 100 $arrow.b$"
-paper = "0.0075"
-paper_sd = "0.0062"
-orig = "--"
-ours = "0.0205"
-ours_sd = "0.0166"
-orig_differs = false
-ours_differs = true
-note = "Dataset unstated in paper"
+method="Select, Label, Evaluate"
+bench="IMDB"
+metric="estimation error at $B$=100 $arrow.b$"
+paper="0.007"
+paper_sd="0.006"
+orig="--"
+ours="0.021"
+ours_sd="0.017"
+orig_differs=false
+ours_differs=true
+note="Dataset unstated in paper"
 
 [[row]]
-method = "Just Enough Data"
-bench = "Open VLM (top-50 pairs)"
-metric = "separated (%) $arrow.t$"
-paper = "76"
-orig = "--"
-ours = "55.8"
-ours_sd = "0.5"
-orig_differs = false
-ours_differs = true
-note = "Unpaired test"
+method="Just Enough Data"
+bench="Open VLM (top-50 pairs)"
+metric="separated (%) $arrow.t$"
+paper="76"
+orig="--"
+ours="55.8"
+ours_sd="0.5"
+orig_differs=false
+ours_differs=true
+note="Unpaired test"
 
 [[row]]
-method = "SELECT-LLM"
-bench = "XSum"
-metric = "label efficiency (%) at $delta$ = 0.1% $arrow.t$"
-paper = "84.78"
-orig = "--"
-ours = "43.4"
-orig_differs = false
-ours_differs = true
-note = "Never uses labels"
+method="SELECT-LLM"
+bench="XSum"
+metric="label efficiency (%) at $delta$=0.1% $arrow.t$"
+paper="84.78"
+orig="--"
+ours="43.4"
+orig_differs=false
+ours_differs=true
+note="Never uses labels"
 
 [[row]]
-method = "DiffUse"
-bench = "CNN/DM"
-metric = "claims vs. random"
-paper = "--"
-orig = "--"
-ours = "0/3"
-orig_differs = false
-ours_differs = true
-note = "Loses to random at large $N$"
+method="DiffUse"
+bench="CNN/DM"
+metric="claims vs. random"
+paper="--"
+orig="--"
+ours="0/3"
+orig_differs=false
+ours_differs=true
+note="Loses to random at large $N$"
 
 [[row]]
-method = "CollabEval"
-bench = "MMLU"
-metric = "CI reduction (%) at rank 2 $arrow.t$"
-paper = "5.7"
-orig = "--"
-ours = "16.7"
-ours_sd = "9.0"
-orig_differs = false
-ours_differs = true
-note = "Anchors half observed"
+method="CollabEval"
+bench="MMLU"
+metric="CI reduction (%) at rank 2 $arrow.t$"
+paper="5.7"
+orig="--"
+ours="16.7"
+ours_sd="9.0"
+orig_differs=false
+ours_differs=true
+note="Anchors half observed"

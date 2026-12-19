@@ -334,28 +334,29 @@ Both are compatible with our formulation, as $pi$ ignores intermediate outcomes 
 = EfficientEvalBench: A controlled benchmark for efficient evaluation
 <sec:bench>
 
-Most meta-evaluations for efficient evaluation rely on data from existing evaluation runs (@sec:related_work), which is ecologically valid but the lack of control impedes stress-testing specific evaluation settings and isolating why methods fail.
-In other fields, researchers have tackled this hurdle via synthetic evaluations with adjustable difficulty knobs, like Needle-in-a-Haystack tasks with varying corpora length for long-context reasoning #citep(<hsieh2024ruler>).
-#text(fill: red)[Do we we need to mention this paper and task? Seems like you want to make a general statement?--MS]
+Most meta-evaluations for efficient evaluation rely on data from existing evaluation runs (@sec:related_work).
+While historical score matrices reflect real model behavior, they entangle multiple complications at once (such as small model pools, multi-task structure, and uneven noise) without exposing noiseless ground-truth expectations $v^*_(m,x)$, making it difficult to isolate why a method fails.
 
-
-//Extending this idea, w
-We release _EfficientEvalBench_: a large controlled evaluation benchmark spanning #data_results.at("Metric Variance").len() realistic evaluation scenarios.
-Each scenario specifies a sampling procedure configuration to emulate diverse evaluation conditions.
-We start with a base scenario grounded in common modeling assumptions, and then systematically vary our sampler to reflect real evaluation bottlenecks such as noisy annotations, limited model pools, and imperfect metrics.
-We describe them now, with full parameter values in @sec:scenarios_all and diagnostic profiles of real benchmarks in @sec:real_benchmarks.
+To separate these effects, we release _EfficientEvalBench_, a controlled evaluation benchmark spanning #n_scenarios realistic evaluation scenarios.
+Each scenario defines a generative data distribution with known ground-truth scores $v^*_(m,x)$.
+We start with an idealized base scenario grounded in standard additive measurement assumptions, and then vary one factor at a time to test how methods respond to limited model pools, multi-task structure, heteroscedastic noise, annotator drift, and noisy automated metrics.
+We summarize each factor below, with exact parameter values in @sec:scenarios_all and diagnostic profiles of real benchmarks in @sec:real_benchmarks.
 
 *Base scenario.*
-Inspired by common modeling assumptions in Item Response Theory #citep(<lord1968statistical>), we start with an additive generative process where model $m$'s clean score on item $x$ depends on model ability $theta_m$, item easiness $d_x$, and homoscedastic residual noise $epsilon_(m,x)$.
+Inspired by common modeling assumptions in Item Response Theory #citep(<lord1968statistical>), we start with an additive generative process clipped to $[0, 1]$, where model $m$'s clean score on item $x$ depends on model ability $theta_m$, item easiness $d_x$, and homoscedastic residual noise $epsilon_(m,x)$:
 $
   v^*_(m,x) &=
-    clr(cmodel, theta_m)
-    + clr(citem, d_x)
-    + epsilon_(m,x) \
+    "clip"(
+      clr(cmodel, theta_m)
+      + clr(citem, d_x)
+      + epsilon_(m,x),
+      0, 1
+    ) \
   epsilon_(m,x) &~ cal(N)(0, sigma_0^2)
 $<eq:base_scenario>
 
-where $sigma_0 = overline(theta)$ scales base noise to the mean model ability. Real benchmarks rarely follow this additive model exactly, so we treat it as a reference point: each scenario below introduces one realistic deviation from it, and @sec:real_benchmarks quantifies these deviations on real evaluation suites.
+where $sigma_0 = overline(theta)$ scales base noise to the mean model ability.
+Real benchmarks rarely follow this additive model exactly, so we treat it as a reference point: each scenario below introduces one realistic deviation from it (before clipping all scores to $[0, 1]$), and @sec:real_benchmarks quantifies these deviations on real evaluation suites.
 
 *Number of models.*
 While efficient evaluation methods often draw from measurement theory approaches with hundreds of test-takers @lord2012applications, model pools in AI evaluation are often much sparser.
@@ -395,7 +396,7 @@ We later show that these conditions challenge methods that assume items or model
 
 *Annotator bias and drift.*
 Many evaluations (e.g. Chatbot Arena) use human annotations #citep(<zheng2023judging>) as a target signal, which introduces variability over time: annotators can become more or less strict @wolfe1999detecting, or drop out and get replaced by less consistent annotators @mccaffrey2022best.
-To model these settings, we perturb the raw score before clipping with annotator-specific bias $b_(a_(m,x))$, time-dependent strictness $delta_"strict" t_x$, and time-dependent inconsistency noise $tau + delta_"incons" t_x$ to obtain the observed score $tilde(v)_(m,x)$:
+To model these settings, we perturb the raw score before clipping to $[0, 1]$ with annotator-specific bias $b_(a_(m,x))$, time-dependent strictness $delta_"strict" t_x$, and time-dependent inconsistency noise $sigma_"annot" + delta_"incons" t_x$ to obtain the observed score $tilde(v)_(m,x)$:
 
 $
   tilde(v)_(m,x) &=
@@ -414,7 +415,7 @@ $
     clr(cannot, cal(N)(
       0,
       underbrace(
-        (tau + delta_"incons" t_x)^2,
+        (sigma_"annot" + delta_"incons" t_x)^2,
         "annotator inconsistency"
       )
     ))
@@ -440,7 +441,8 @@ $<eq:metric>
 This condition allows us to assess the robustness of methods that rely on inexpensive proxy scores to select items or predict benchmark scores.
 
 *A suite of evaluation scenarios.*
-We vary one factor of our sampler at a time (number of models, #proposal[number of tasks,] item and model heteroscedasticity, annotator drift, and automated metric noise) while also providing model-free item embeddings projected from $d_x$, task indicators, and independent semantic features.
+We vary one factor of our sampler at a time (number of models, number of tasks, item and model heteroscedasticity, annotator drift, and automated metric noise) while also providing model-free item embeddings projected from $d_x$, task indicators, and independent semantic features.
+Real benchmarks where several of these factors co-occur are analyzed in @sec:real_benchmarks.
 The combined generative process is summarized in #ref(<fig:synth_data_gen>), with exact scenario parameters and budget protocol in @tab:scenarios (@sec:scenarios_all).
 
 
@@ -863,7 +865,7 @@ which we feel must be specifically highlighted here.
         dot clr(citem, underbrace(c_x e^(-gamma_"item" d_x), lbl("item hetero.")))
       )
       + clr(cannot, overbrace(b_(a_(m,x)) - delta_"strict" t_x, lbl("annotator bias & strictness")))
-      + clr(cannot, underbrace(cal(N)(0, (tau + delta_"incons" t_x)^2), lbl("annotator inconsistency")))
+      + clr(cannot, underbrace(cal(N)(0, (sigma_"annot" + delta_"incons" t_x)^2), lbl("annotator inconsistency")))
       \
       #v(6pt)
       limits(v)^"metric" #h(-8pt)_(m,x)
@@ -982,11 +984,11 @@ Each scenario is generated with 5 data seeds, each method is run with budgets of
     [Metric noise 0.5, 1.0, 2.0], [Noise of the automated metric $sigma$ = 0.5, 1, 2.],
     [Annot. strict 1, 2, 3], [Annotators get stricter over time, $delta_"strict"$ = 0.25, 0.5, 1.],
     [Annot. incons. 1, 2, 3], [Annotators get less consistent over time, $delta_"incons"$ = 0.5, 1, 2.],
-    [Annot. repl. 1, 2, 3], [Pool of 5 initially calibrated annotators; at each item an annotator is replaced with probability 0.005, 0.02, 0.10 by an uncalibrated annotator with bias $b tilde cal(N)(0, 0.25^2)$ and noise $tau tilde U(0.10, 0.40)$, drawn per item+model pair.],
+    [Annot. repl. 1, 2, 3], [Pool of 5 initially calibrated annotators; at each item an annotator is replaced with probability 0.005, 0.02, 0.10 by an uncalibrated annotator with bias $b tilde cal(N)(0, 0.25^2)$ and noise $sigma_"annot" tilde U(0.10, 0.40)$, drawn per item+model pair.],
     bottomrule(),
   ),
   placement: auto,
-  caption: [All _EfficientEvalBench_ scenarios. In the annotator scenarios, 5 annotators with noise $tau$ = 0.05 and no bias annotate items in dataset order unless stated otherwise.],
+  caption: [All _EfficientEvalBench_ scenarios. In the annotator scenarios, 5 annotators with noise $sigma_"annot"$ = 0.05 and no bias annotate items in dataset order unless stated otherwise.],
 )
 <tab:scenarios>]
 

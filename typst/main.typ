@@ -109,7 +109,7 @@
 
 Evaluating frontier generative models at scale is expensive, whether the bottleneck is inference compute across massive benchmarks @bommasani2023holistic @mcfadyen2026inference or the cost of human evaluation @snow2008cheap.
 To manage costs, methods for _efficient evaluation_ have been developed that work by estimating model scores and rankings from only a small fraction of all possible evaluations.
-However, despite promising budget reductions, these methods seem to have seen little adoption in practice, where evaluators still overwhelmingly rely on exhaustive evaluation or random subsampling to fit the evaluation budget.
+However, despite promising budget reductions, these methods seem to have seen little adoption in practice, where evaluators still overwhelmingly rely on exhaustive evaluation or random subsampling to fit the evaluation budget (@sec:real_world).
 This adoption gap likely stems from two concerns:
 (1) the engineering overhead of deploying complex efficient evaluation pipelines, and
 (2) a suspicion that the resulting estimates cannot be trusted.
@@ -1301,5 +1301,6 @@ We run the methods on these tasks with the same setup (10% to 50%) and find that
 
 
 = Efficient Evaluation in Real World
+<sec:real_world>
 
 #TODO[\@Ruchira]

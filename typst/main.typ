@@ -316,18 +316,18 @@ Disagreements among top-ranked models are penalized much more heavily than swaps
 
 == Categorization of Methods
 
-// across leading venues (ICML, ACL, NeurIPS, ICLR).]
-We run a systematic mapping study to identify #data_results.len() efficient evaluation methods from #data_papers.filter(x => x.Implemented).len() published papers. #text(fill: red)[Since you looked at specific papers, we can clearly cite them. Some mathematical exposition of the below might help--MS]
-We sort methods into five families based on how they instantiate $pi$ and $delta$ from @sec:problem.
-- _IRT & Adaptive Testing_, where $delta$ fits latent parameters for both models and items (e.g. ability, difficulty, and discrimination) to predict unobserved item+model scores, and $pi$ selects item+model pairs with high uncertainty or information gain under $delta$.
-- _Proxy Regression_, where $pi$ selects a small anchor subset of items upfront using automated proxy scores or item features, and $delta$ fits regression weights to predict benchmark scores directly from those anchor and proxy scores.
-- _Heuristic Filtering_, where $pi$ selects a fixed subset of hard, diverse, or high-variance items upfront, and $delta$ estimates each model's score as the unweighted average on that subset.
-- _Reweighted Coresets_, where $pi$ samples items via clustering, stratification, or importance probabilities, and $delta$ corrects for non-uniform selection using cluster weights, inverse inclusion probabilities, or human-minus-proxy residuals.
-- _Bandits & Arenas_, where $pi$ allocates budget sequentially across models or model pairs to focus on top contenders while sampling items at random, and $delta$ estimates model scores or rankings from per-model averages or pairwise win rates without fitting item parameters.
+We run a systematic mapping study across NLP and machine learning venues from 2017 to 2026 (including ACL, EMNLP, NAACL, TACL, ICML, ICLR, and COLM) to identify #n_methods efficient evaluation methods from #data_papers.filter(x => x.Implemented).len() published papers.
+We retain methods that estimate item scores, benchmark averages, or rankings on a fixed pool $(cal(M), cal(X))$ under an evaluation budget $B$, and compare them against two uniform random baselines (evaluating all models on a shared random item subset, or sampling item+model pairs independently).
 
-While some efficient evaluation methods adaptively select item+model pairs via ongoing evaluation results, others select them upfront.
-Both are compatible with our formulation, as $pi$ can ignore new evaluation results for the latter.
-See @sec:methods_description for full descriptions of all methods.
+We sort methods into five families based on how they instantiate $pi$ and $delta$ from @sec:problem (full per-method descriptions and all #data_papers.filter(x => x.Implemented).len() citations appear in @sec:methods_description):
+- _IRT & Adaptive Testing_, where $delta$ fits model latents $hat(theta)_m$ and item latents $hat(psi)_x$ (e.g. ability, difficulty, and discrimination) to predict $hat(v)_(m,x) = g(hat(theta)_m, hat(psi)_x)$, and $pi$ sequentially or upfront selects item+model pairs with high uncertainty or Fisher information under $delta$ @sedoc-ungar-2020-item @hofmann2025fluidlanguagemodelbenchmarking @li2026adaptivetestingllmevaluation @krumdick2026costefficientestimationgeneralabilities.
+- _Proxy Regression_, where $pi$ selects a small anchor subset $S subset.eq cal(X)$ upfront using automated proxy scores or item features, and $delta$ fits regression weights to predict $hat(v)_(m,x)$ or $hat(mu)_m = sum_(x in S) w_x v_(m,x) + w_0^top phi(v^"metric"_m)$ directly from those anchor and proxy scores without residual bias correction @pacchiardi2024100instancesneedpredicting @yuan-etal-2025-beyond-one @ICLR2026_b059de46 @bowyer2026efficientbenchmarkingjustfeature.
+- _Heuristic Filtering_, where $pi$ selects a fixed subset $S subset.eq cal(X)$ of hard, diverse, or high-variance items upfront, and $delta$ estimates each model's score as the unweighted average $hat(mu)_m = 1 / (|S|) sum_(x in S) v_(m,x)$ @perlitz-etal-2024-efficient @ashury-tahan-etal-2024-label @gupta-etal-2025-improving @zouhar-etal-2025-select.
+- _Reweighted Coresets_, where $pi$ samples items $S subset.eq cal(X)$ via clustering, stratification, or inclusion probabilities $p_x$, and $delta$ corrects for non-uniform selection using cluster or inverse-propensity weights ($hat(mu)_m = sum_(x in S) w_x v_(m,x)$ with $w_x prop 1 / p_x$) or proxy control-variate residuals ($hat(mu)_m = overline(f)_m + sum_(x in S) w_x (v_(m,x) - f_(m,x))$) @kossen2021activetestingsampleefficientmodel @polo2024tinybenchmarksevaluatingllmsfewer @vivek2024anchorpointsbenchmarkingmodels @zhang2026benchmarkpredictionfewerdata @fisch2026collabevalstatisticallyefficientcollaborative.
+- _Bandits & Arenas_, where $pi$ allocates budget sequentially across models $m_i$ or model pairs $(m_i, m'_i)$ to focus on top contenders while sampling items at random, and $delta$ estimates model scores or rankings from per-model averages or pairwise win-rate models (e.g. Bradley-Terry) without fitting item parameters @haffari-etal-2017-efficient @mohankumar2022activeevaluationefficientnlg @son-etal-2025-arena @zouhar-etal-2026-dynamically @ICLR2026_496cdedf.
+
+While some efficient evaluation methods adaptively select item+model pairs via ongoing evaluation results, others select a fixed subset upfront.
+Both are compatible with our formulation, as $pi$ ignores intermediate outcomes $D_(i-1)^pi$ for non-adaptive methods.
 
 
 

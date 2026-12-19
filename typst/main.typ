@@ -253,76 +253,66 @@ Further, our meta-evaluation spans a broad range of methods across adjacent lite
 == Formalization
 <sec:problem>
 
-Efficient evaluation approached comprise of two components: (1) a policy $pi$ that picks which item+model pairs to evaluate; and (2) an estimator $delta$ that uses these evaluations to predict item+model scores (@fig:efficient_eval_intro).
+An efficient evaluation method consists of two components (@fig:efficient_eval_intro): (1) a sampling policy $pi$ that chooses which item and model pairs to evaluate, and (2) an estimator $delta$ that uses the resulting observations to predict full-benchmark scores or rankings.
 
-// #block(inset: 4pt, fill: rgb("#efe").darken(10%), width: 100%)[
-Formally, let $cal(X)$ define a set of evaluation items and $m in cal(M)$ for evaluated models, where each model is a function from inputs to outputs $m: cal(X) arrow cal(Y)$.
-An evaluation function $"eval": cal(X) times cal(Y) arrow RR$ scores the quality of the model's output response.
-Both model and evaluation functions can be stochastic due to sampling, annotator noise, or numerical non-determinism.
-
-At each step $i$ we use our policy $pi$ to select an item $x_i in cal(X)$ and model $m_i in cal(M)$ to evaluate next:
-
+Let $cal(X)$ denote a finite set of evaluation items and $cal(M)$ a set of candidate models, where each model maps an item to an output distribution $m: cal(X) arrow cal(Y)$.
+An evaluation function $"eval": cal(X) times cal(Y) arrow RR$ assigns a quality score to a model output.
+Both model generation and scoring can be stochastic due to decoding randomness, annotator noise, or judge variability.
+We therefore define model $m$'s ground-truth score on item $x$ as its expected evaluation score $v^*_(m,x) = bb(E)_(y tilde m(x))["eval"(x, y)]$, and its ground-truth benchmark score as the average across all items,
 $
-x_i, m_i = pi(chevron.l x_i, y_i, m_i, v_i chevron.r_(<i), cal(X), cal(M))
+  mu_m = 1 / (|cal(X)|) sum_(x in cal(X)) v^*_(m,x).
 $
-#text(fill: red)[Maybe use j in the RHS $j<i$.--MS]
 
-For each $x_i, m_i$, we then sample output $y_i tilde m_i (x_i)$ and score it with our evaluation function $v_i tilde "eval"(x_i, y_i)$.
+Evaluation proceeds under a budget of $B$ target evaluations, typically with $B << |cal(M)| |cal(X)|$.
+At each step $i in {1, dots, B}$, given the history of previous observations $D_(i-1)^pi = {(x_j, m_j, y_j, v_j)}_(j=1)^(i-1)$ (with $D_0^pi = emptyset$), the policy selects the next item and model to evaluate:
+$
+  x_i, m_i = pi(D_(i-1)^pi, cal(X), cal(M)).
+$
+We then draw a model output $y_i tilde m_i (x_i)$ and observe a score $v_i tilde "eval"(x_i, y_i)$.
+After exhausting the budget $B$, the collected evaluation dataset is
+$
+  D_B^pi = {(x_1, m_1, y_1, v_1), dots, (x_B, m_B, y_B, v_B)}.
+$
+The budget $B$ counts only expensive target evaluations (e.g. human annotations or full model runs).
+When inexpensive side information is available upfront, such as item embeddings, automated proxy scores on $cal(X)$, or historical scores from earlier models, both $pi$ and $delta$ may condition on it at no budget cost.
 
-Given an evaluation budget $B$, let
-$
-  D_B^pi = chevron.l x_i, y_i, m_i, v_i chevron.r_(i <= B)
-$
-#text(fill: red)[There is some overload of $i$ and $<$ operator. I would just write the RHS as a set of things (item1)...(itemn) --MS]
-denote the evaluation dataset picked by $pi$ under $B$. The budget $B$ counts only target-signal evaluations (e.g. human annotations); proxy scores and historical model evaluations are assumed to be already available at no cost.
-An estimator $delta$ uses $D_B^pi$ to predict quantities
-of interest (scores, ranks), whose quality we measure via an objective
-function $"Objective"$.
-Efficient evaluation aims to jointly optimize
-the policy $pi$ and estimator $delta$ under budget $B$:
+From $D_B^pi$ (and any available side information), the estimator $delta$ outputs predicted item scores $hat(v)_(m,x)$ and predicted benchmark scores $hat(mu)_m$ for all $m in cal(M)$ and $x in cal(X)$.
+Given a meta-evaluation utility $"Objective"$ that measures agreement between these predictions and the full-benchmark ground truth, efficient evaluation seeks a policy and estimator that maximize expected utility under budget $B$:
 $
   pi^star, delta^star =
   limits(arg max)_(pi, delta) #h(4pt) bb(E)["Objective"(delta(D_B^pi))].
 $
-// ]
 
 == Evaluation Objectives
 <sec:objectives>
 
-There is no single goal of evaluation.
-Sometimes we care about ranking models, sometimes we care about how a specific model fares on specific items. #text(fill: red)[cite to provide context on which papers use these objectives--MS]
-We cover those with four distinct goals, which instantiate the above $"Objective"$ function.
-// : predicting item-level scores, model-level scores, and model rankings.
-#footnote[Some works search for evaluation items that maximally challenge models @proietti-etal-2025-estimating @xu2026searchinginternetchallengingbenchmarks.
-However, such methods are designed to shift evaluation into a specific capability territory, not minimize costs, leaving them outside of our scope.]
-// To study each use case, we vary the definition of $"Objective"$, described below.
+Evaluators adopt efficient benchmarking with different downstream decisions in mind: some audit where a model fails across individual prompts, whereas others only need an aggregate score or a leaderboard ordering.
+Because a method tailored to one goal can perform poorly on another, we instantiate $"Objective"$ through four distinct evaluation goals.#footnote[Some works search for evaluation items that maximally challenge models @proietti-etal-2025-estimating @xu2026searchinginternetchallengingbenchmarks.
+Such methods shift evaluation toward harder capability regimes rather than approximating an existing benchmark at lower cost, leaving them outside our scope.]
 
 #paragraph[Item-level score estimation]:
-Evaluates score estimation error across all item+model pairs using Item MAE:
-#text(fill: red)[undefined vars, not clear what this means--MS]
+Measures how accurately a method recovers the full $|cal(M)| times |cal(X)|$ matrix of ground-truth item scores $v^*_(m,x)$ via item-level mean absolute error (lower is better; $"Objective" = -limits("MAE")_"item"$):
 $
-limits("MAE")_"item" = 1 / (|cal(M)| |cal(X)|) sum_(m in cal(M)) sum_(x in cal(X)) |hat(v)_(m, x) -v_(m, x)|
-#h(10pt)
+  limits("MAE")_"item" = 1 / (|cal(M)| |cal(X)|) sum_(m in cal(M)) sum_(x in cal(X)) |hat(v)_(m, x) - v^*_(m, x)|.
 $
-
-Methods that excel here can separate evaluation items that models often fail or succeed on, which is useful for locating model failures and challenging data subsets.
-
+For methods whose estimator $delta$ outputs only model-level estimates $hat(mu)_m$ and observed subset scores, we set $hat(v)_(m,x)$ to the observed score on evaluated pairs and complete unobserved pairs via $hat(mu)_m$ plus item $x$'s mean residual across models that evaluated $x$.
+Low item error supports fine-grained error analysis and capability profiling across prompts @pacchiardi2024100instancesneedpredicting @fisch2026collabevalstatisticallyefficientcollaborative.
 
 #paragraph[Model-level score estimation]:
-Evaluates point-estimation error on overall model capability across the whole benchmark using Model MAE:
+Measures point-estimation error on each model's overall benchmark average $mu_m$ via model-level mean absolute error (lower is better; $"Objective" = -limits("MAE")_"model"$):
 $
-limits("MAE")_"model" = 1 / (|cal(M)|) sum_(m in cal(M)) |hat(mu)_m - mu_m|
+  limits("MAE")_"model" = 1 / (|cal(M)|) sum_(m in cal(M)) |hat(mu)_m - mu_m|.
 $
-#text(fill: red)[undefined vars, not clear what this means--MS]
-Methods that excel here can estimate the aggregate performance of new models without exhaustive evaluation, which enables cheaply deciding e.g. whether models pass quality thresholds.
+Low model error allows practitioners to track absolute progress across checkpoints or verify whether a candidate model clears a quality threshold without running the full benchmark @polo2024tinybenchmarksevaluatingllmsfewer @zhang2026benchmarkpredictionfewerdata @krumdick2026costefficientestimationgeneralabilities.
 
 #paragraph[Global model ranking]:
-Evaluates global pairwise ordering agreement between estimated and true model ranking using Kendall's $tau$ (akin to Spearman correlation).
-Methods that excel here can more cheaply predict model rankings, forming efficient leaderboards.
+Measures pairwise ordering agreement between the estimated benchmark scores ${hat(mu)_m}_(m in cal(M))$ and the true scores ${mu_m}_(m in cal(M))$ using Kendall's rank correlation $tau in [-1, 1]$ (higher is better).
+Note that a constant additive bias across models hurts $limits("MAE")_"model"$ while leaving $tau$ unchanged.
+Methods tuned for global ranking support low-cost general leaderboards @perlitz-etal-2024-efficient @vivek2024anchorpointsbenchmarkingmodels @bowyer2026efficientbenchmarkingjustfeature.
 
 #paragraph[Top-weighted model ranking]:
-As a variation of global model ranking, we assess ranking quality via Weighted Kendall's $tau_w$, which gives greater weight to agreement near the top of the leaderboard with weight $1/"rank"^2$.
-This variant favors methods that preserve the rankings of top-performing models, reflecting how practitioners consult leaderboards to select models to use.
+Measures ordering agreement via weighted Kendall's $tau_w$ @vigna2015weightedtau with hyperbolic rank weights $1 / "rank"^2$ on ${mu_m}_(m in cal(M))$ and ${hat(mu)_m}_(m in cal(M))$ (higher is better).
+Disagreements among top-ranked models are penalized much more heavily than swaps near the bottom, matching model-selection workflows where practitioners only deploy top contenders @mohankumar2022activeevaluationefficientnlg @zouhar-etal-2026-dynamically @tolochinsky2026validbestmodelidentificationllm.
 
 == Categorization of Methods
 

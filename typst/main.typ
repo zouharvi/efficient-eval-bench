@@ -138,7 +138,7 @@ Starting from an idealized additive baseline, each scenario isolates one real-wo
 
 Across scenarios (@sec:experiments), computational overhead is modest, yet very few methods outperform uniform random sampling on all four objectives (@fig:dist_global), and over half perform worse on model-level score estimation.
 Each method family breaks predictably once an evaluation constraint violates its modeling assumptions (@tab:susceptibility).
-Tracing these failure modes yields a concrete decision rule (@sec:which_to_use) that predicts the best-performing method family on #n_matched of #n_suites real evaluation suites (@sec:real_benchmarks), motivating the following recommendations:
+Tracing these failure modes yields a concrete decision rule (@sec:which_to_use) that predicts the best-performing method family on #n_matched of #n_suites real evaluation suites (@sec:real_benchmarks), motivating our recommendations:
 
 #block(inset: 4pt, fill: COL_GOOD_CELL.lighten(20%), width: 100%)[
 *Recommendation for developers of efficient evaluation methods:*
@@ -157,7 +157,7 @@ Refer to @tab:susceptibility for choosing the right method.
     set par(leading: 0.25em)
     table(
       columns: (auto,) + (1fr,) * 6,
-      rows: (21pt,) + (15pt,) * 5,
+      rows: (20pt,) + (13.8pt,) * 5,
       inset: (x: 1.5pt, y: 0pt),
       align: (left + horizon,) + (center + horizon,) * 6,
       toprule(),
@@ -258,26 +258,19 @@ An efficient evaluation method consists of two components (@fig:efficient_eval_i
 Let $cal(X)$ denote a finite set of evaluation items and $cal(M)$ a set of candidate models, where each model maps an item to an output distribution $m: cal(X) arrow cal(Y)$.
 An evaluation function $"eval": cal(X) times cal(Y) arrow RR$ assigns a quality score to a model output.
 Both model generation and scoring can be stochastic due to decoding randomness, annotator noise, or judge variability.
-We therefore define model $m$'s ground-truth score on item $x$ as its expected evaluation score $v^*_(m,x) = bb(E)_(y tilde m(x))["eval"(x, y)]$, and its ground-truth benchmark score as the average across all items,
-$
-  mu_m = 1 / (|cal(X)|) sum_(x in cal(X)) v^*_(m,x).
-$
+We therefore define model $m$'s ground-truth score on item $x$ as its expected evaluation score $v^*_(m,x) = bb(E)_(y tilde m(x))["eval"(x, y)]$, and its ground-truth benchmark score as the average across all items, $mu_m = 1 / (|cal(X)|) sum_(x in cal(X)) v^*_(m,x)$.
 
 Evaluation proceeds under a budget of $B$ target evaluations, typically with $B << |cal(M)| |cal(X)|$.
 At each step $i in {1, dots, B}$, given the history of previous observations $D_(i-1)^pi = {(x_j, m_j, y_j, v_j)}_(j=1)^(i-1)$ (with $D_0^pi = emptyset$), the policy selects the next item and model to evaluate:
 $
   x_i, m_i = pi(D_(i-1)^pi, cal(X), cal(M)).
 $
-We then draw a model output $y_i tilde m_i (x_i)$ and observe a score $v_i tilde "eval"(x_i, y_i)$.
-After exhausting the budget $B$, the collected evaluation dataset is
-$
-  D_B^pi = {(x_1, m_1, y_1, v_1), dots, (x_B, m_B, y_B, v_B)}.
-$
+We then draw an output $y_i tilde m_i (x_i)$ and observe a score $v_i tilde "eval"(x_i, y_i)$, yielding after $B$ steps the dataset $D_B^pi = {(x_1, m_1, y_1, v_1), dots, (x_B, m_B, y_B, v_B)}$.
 The budget $B$ counts only expensive target evaluations (e.g. human annotations or full model runs).
-When inexpensive side information is available upfront, such as item embeddings, automated proxy scores on $cal(X)$, or historical scores from earlier models, both $pi$ and $delta$ may condition on it at no budget cost.
+When inexpensive side information is available upfront, such as item embeddings, automated proxy scores on $cal(X)$, or historical scores from earlier models, both $pi$ and $delta$ may condition on it at no cost.
 
-From $D_B^pi$ (and any available side information), the estimator $delta$ outputs predicted item scores $hat(v)_(m,x)$ and predicted benchmark scores $hat(mu)_m$ for all $m in cal(M)$ and $x in cal(X)$.
-Given a meta-evaluation utility $"Objective"$ that measures agreement between these predictions and the full-benchmark ground truth, efficient evaluation seeks a policy and estimator that maximize expected utility under budget $B$:
+From $D_B^pi$ (and any side information), the estimator $delta$ outputs predicted item scores $hat(v)_(m,x)$ and predicted benchmark scores $hat(mu)_m$ for all $m in cal(M)$ and $x in cal(X)$.
+Given a meta-evaluation utility $"Objective"$ measuring agreement with the full-benchmark ground truth, efficient evaluation seeks a policy and estimator maximizing expected utility under budget $B$:
 $
   pi^star, delta^star =
   limits(arg max)_(pi, delta) #h(4pt) bb(E)["Objective"(delta(D_B^pi))].
@@ -286,28 +279,28 @@ $
 == Evaluation Objectives
 <sec:objectives>
 
-Evaluators adopt efficient benchmarking with different downstream decisions in mind: some audit where a model fails across individual prompts, whereas others only need an aggregate score or a leaderboard ordering.
+Evaluators adopt efficient benchmarking with different downstream decisions in mind: some audit where a model fails across prompts, whereas others only need an aggregate score or a leaderboard ordering.
 Because a method tailored to one goal can perform poorly on another, we instantiate $"Objective"$ through four distinct evaluation goals.#footnote[Some works search for evaluation items that maximally challenge models @proietti-etal-2025-estimating @xu2026searchinginternetchallengingbenchmarks.
 Such methods shift evaluation toward harder capability regimes rather than approximating an existing benchmark at lower cost, leaving them outside our scope.]
 
 #paragraph[Item-level score estimation]:
-Measures how accurately a method recovers the full $|cal(M)| times |cal(X)|$ matrix of ground-truth item scores $v^*_(m,x)$ via item-level mean absolute error (lower is better; $"Objective" = -limits("MAE")_"item"$):
+Measures how accurately a method recovers the $|cal(M)| times |cal(X)|$ matrix of ground-truth item scores $v^*_(m,x)$ via item-level mean absolute error (lower is better; $"Objective" = -"MAE"_"item"$):
 $
   limits("MAE")_"item" = 1 / (|cal(M)| |cal(X)|) sum_(m in cal(M)) sum_(x in cal(X)) |hat(v)_(m, x) - v^*_(m, x)|.
 $
 For methods whose estimator $delta$ outputs only model-level estimates $hat(mu)_m$ and observed subset scores, we set $hat(v)_(m,x)$ to the observed score on evaluated pairs and complete unobserved pairs via $hat(mu)_m$ plus item $x$'s mean residual across models that evaluated $x$.
-Low item error supports fine-grained error analysis and capability profiling across prompts @pacchiardi2024100instancesneedpredicting @fisch2026collabevalstatisticallyefficientcollaborative.
+Low item error supports fine-grained error analysis across prompts @pacchiardi2024100instancesneedpredicting @fisch2026collabevalstatisticallyefficientcollaborative.
 
 #paragraph[Model-level score estimation]:
-Measures point-estimation error on each model's overall benchmark average $mu_m$ via model-level mean absolute error (lower is better; $"Objective" = -limits("MAE")_"model"$):
+Measures point-estimation error on each model's benchmark average $mu_m$ via model-level mean absolute error (lower is better; $"Objective" = -"MAE"_"model"$):
 $
   limits("MAE")_"model" = 1 / (|cal(M)|) sum_(m in cal(M)) |hat(mu)_m - mu_m|.
 $
-Low model error allows practitioners to track absolute progress across checkpoints or verify whether a candidate model clears a quality threshold without running the full benchmark @polo2024tinybenchmarksevaluatingllmsfewer @zhang2026benchmarkpredictionfewerdata @krumdick2026costefficientestimationgeneralabilities.
+Low model error lets practitioners track absolute progress across checkpoints or verify whether a candidate model clears a quality threshold without exhaustive evaluation @polo2024tinybenchmarksevaluatingllmsfewer @zhang2026benchmarkpredictionfewerdata @krumdick2026costefficientestimationgeneralabilities.
 
 #paragraph[Global model ranking]:
 Measures pairwise ordering agreement between the estimated benchmark scores ${hat(mu)_m}_(m in cal(M))$ and the true scores ${mu_m}_(m in cal(M))$ using Kendall's rank correlation $tau in [-1, 1]$ (higher is better).
-Note that a constant additive bias across models hurts $limits("MAE")_"model"$ while leaving $tau$ unchanged.
+Note that a constant additive bias across models hurts $"MAE"_"model"$ while leaving $tau$ unchanged.
 Methods tuned for global ranking support low-cost general leaderboards @perlitz-etal-2024-efficient @vivek2024anchorpointsbenchmarkingmodels @bowyer2026efficientbenchmarkingjustfeature.
 
 #paragraph[Top-weighted model ranking]:
@@ -317,7 +310,7 @@ Disagreements among top-ranked models are penalized much more heavily than swaps
 == Categorization of Methods
 
 We run a systematic mapping study across NLP and machine learning venues from 2017 to 2026 (including ACL, EMNLP, NAACL, TACL, ICML, ICLR, and COLM) to identify #n_methods efficient evaluation methods from #data_papers.filter(x => x.Implemented).len() published papers.
-We retain methods that estimate item scores, benchmark averages, or rankings on a fixed pool $(cal(M), cal(X))$ under an evaluation budget $B$, and compare them against two uniform random baselines (evaluating all models on a shared random item subset, or sampling item+model pairs independently).
+We retain methods that estimate item scores, benchmark averages, or rankings on a fixed pool $(cal(M), cal(X))$ under a budget $B$, and compare them against two uniform random baselines (shared random item subset or independent item+model pairs).
 
 We sort methods into five families based on how they instantiate $pi$ and $delta$ from @sec:problem (full per-method descriptions and all #data_papers.filter(x => x.Implemented).len() citations appear in @sec:methods_description):
 - _IRT & Adaptive Testing_, where $delta$ fits model latents $hat(theta)_m$ and item latents $hat(psi)_x$ (e.g. ability, difficulty, and discrimination) to predict $hat(v)_(m,x) = g(hat(theta)_m, hat(psi)_x)$, and $pi$ sequentially or upfront selects item+model pairs with high uncertainty or Fisher information under $delta$ @sedoc-ungar-2020-item @hofmann2025fluidlanguagemodelbenchmarking @li2026adaptivetestingllmevaluation @krumdick2026costefficientestimationgeneralabilities.
@@ -375,7 +368,6 @@ Setting $K = 1$ recovers Equation @eq:base_scenario, while larger $K$ tests meth
 *Model and item heteroscedasticity.*
 Model capabilities are notoriously jagged #citep(<dell2026navigating>), so models may differ in their consistency across items (e.g. models may be more reliable in coding), while items may differ in their noise level (e.g. ambiguous prompts struggle to separate model ranks).
 To represent this, we relax the assumption of homogeneous variance $epsilon_(m,x)$:
-
 $
   epsilon_(m,x) ~ cal(N)\(
     0,
@@ -390,14 +382,12 @@ $
     ))
   )
 $<eq:hetero>
-
 where $z_m$ is standardized model ability and $c_m, c_x$ normalize each multiplier to unit mean so overall noise remains comparable to the base scenario.
 We later show that these conditions challenge methods that assume items or models share a uniform noise scale.
 
 *Annotator bias and drift.*
 Many evaluations (e.g. Chatbot Arena) use human annotations #citep(<zheng2023judging>) as a target signal, which introduces variability over time: annotators can become more or less strict @wolfe1999detecting, or drop out and get replaced by less consistent annotators @mccaffrey2022best.
 To model these settings, we perturb the raw score before clipping to $[0, 1]$ with annotator-specific bias $b_(a_(m,x))$, time-dependent strictness $delta_"strict" t_x$, and time-dependent inconsistency noise $sigma_"annot" + delta_"incons" t_x$ to obtain the observed score $tilde(v)_(m,x)$:
-
 $
   tilde(v)_(m,x) &=
     clr(cmodel, theta_m)#h(0pt)
@@ -420,7 +410,6 @@ $
       )
     ))
 $<eq:annotator>
-
 where $a_(m,x)$ denotes the assigned annotator and $t_x in [0,1]$ denotes normalized annotation time in dataset order.
 Clipping affects most clean scores, so the base scenario resembles benchmarks with largely binary correct/incorrect outcomes and a smaller share of partial-credit scores.
 Meta-evaluation always compares predictions against the clean ground-truth scores $v^*_(m,x)$.
@@ -428,22 +417,20 @@ Meta-evaluation always compares predictions against the clean ground-truth score
 *Noisy automated metrics.*
 Automated evaluation metrics are often used as inexpensive but noisy proxies for stronger signals like human judgments @rei2020comet.
 To simulate this noise, we perturb the clean score $v^*_(m,x)$ with adjustable Gaussian error and clip to $[0, 1]$:
-
 $
-  limits(v)^"metric" #h(-8pt)_(m,x)
+  v^"metric"_(m,x)
   = v^*_(m,x)
   + clr(cmetric, underbrace(
     cal(N)(0, sigma_"metric"^2),
     "metric noise"
   )).
 $<eq:metric>
-
 This condition allows us to assess the robustness of methods that rely on inexpensive proxy scores to select items or predict benchmark scores.
 
 *A suite of evaluation scenarios.*
 We vary one factor of our sampler at a time (number of models, number of tasks, item and model heteroscedasticity, annotator drift, and automated metric noise) while also providing model-free item embeddings projected from $d_x$, task indicators, and independent semantic features.
 Real benchmarks where several of these factors co-occur are analyzed in @sec:real_benchmarks.
-The combined generative process is summarized in #ref(<fig:synth_data_gen>), with exact scenario parameters and budget protocol in @tab:scenarios (@sec:scenarios_all).
+The combined generative process is summarized in @fig:synth_data_gen (@sec:scenarios_all), with exact scenario parameters and budget protocol in @tab:scenarios.
 
 
 
@@ -452,10 +439,11 @@ The combined generative process is summarized in #ref(<fig:synth_data_gen>), wit
 <sec:experiments>
 
 // Vilém: I think this subsection shouldn't be mixed up with the section above
+Using _EfficientEvalBench_, we evaluate all #n_methods methods across our #n_scenarios scenarios at budgets of 10%, 20%, 30%, 40%, and 50% of all $|cal(M)| |cal(X)|$ item+model pairs (each averaged over five data seeds), and then examine each realistic assumption violation in detail.
 
 == Aggregate results
 
-@fig:dist_global summarizes all methods, each averaged over the _EfficientEvalBench_ scenarios.
+@fig:dist_global summarizes all methods, each averaged over budgets and _EfficientEvalBench_ scenarios.
 Most methods improve over uniform random sampling on model ranking and item-level score prediction, especially when weighting the top of the leaderboard.
 Estimating overall model-level benchmark scores is harder: more than half of the methods perform worse than uniform random sampling.
 
@@ -480,7 +468,7 @@ Indeed, there is a general tradeoff between methods good for item-level predicti
     set par(leading: 0.25em)
     table(
       columns: (1fr,) + (38pt,) * 4,
-      rows: (21pt,) + (15pt,) * 4,
+      rows: (20pt,) + (13.8pt,) * 4,
       inset: (x: 3pt, y: 0pt),
       align: (left + horizon,) + (center + horizon,) * 4,
       toprule(),
@@ -513,7 +501,7 @@ Gains in ranking therefore do not imply gains in scoring, and the following subs
 While item-parametric methods in educational assessment assess scores using hundreds or thousands of students @lord2012applications, in practice, NLP benchmarks often assess only a handful of models.
 // @fig:model_count shows the consequence: w
 With only a few models, item-parametric methods incur substantially higher estimation error than random sampling.
-The gap narrows with more models, while random sampling (which does not model items) stays flat.
+The gap narrows as more models are evaluated, while uniform random sampling, which fits no item parameters, stays flat.
 
 This failure comes from an imbalance of benchmarks containing many items, but only a handful of models ($|cal(X)| >> |cal(M)|$).
 With budget $B$, each model is observed $B / (|cal(M)|)$ times on average, whereas each item is observed only $B / (|cal(X)|)$ times (and never more than $|cal(M)|$ times).
@@ -532,7 +520,7 @@ Non-parametric reweighted coresets and model bandits do not rely on high-varianc
     show table.cell: set text(size: 8.5pt)
     table(
       columns: (1fr,) + (32pt,) * 4,
-      rows: (14pt, 14pt) + (15pt,) * 6,
+      rows: (13.5pt, 13.5pt) + (13.8pt,) * 6,
       inset: (x: 3pt, y: 0pt),
       align: (left + horizon,) + (center + horizon,) * 4,
       toprule(),
@@ -574,15 +562,15 @@ Non-parametric reweighted coresets and model bandits do not rely on high-varianc
 // )
 // <fig:heterosc>
 
-Item selection methods often exploit "separability" by favoring items with high variance in model scores.
-However, we now show this approach fails when separability reflects item-specific (e.g., ambiguity) or model-specific (e.g., high sampling temperature) noise, not model abilities.
-Following Equation @eq:hetero, we manipualte item and model noise, exposing that they impair our model score estimation and ranking estimation goals, respectively.
+Item selection methods often exploit _separability_ by favoring items with high variance in model scores.
+However, we now show this approach fails when separability reflects item-specific (e.g. ambiguity) or model-specific (e.g. high sampling temperature) noise rather than differences in model abilities.
+Following Equation @eq:hetero, we vary item and model noise, exposing that they impair our model score estimation and ranking estimation goals, respectively.
 
 
 *Item heteroscedasticity* degrades model score estimation for Heuristic Filtering and Bandit \& Arena methods (@tab:hetero_families, left).
-Since Equation @eq:hetero adds noise $sigma_x$ to harder items---motivated by evidence that errors artificially lower model scores #citep(<gema-etal-2025-done>)---the expected cross-model sample variance on item $x$ becomes $EE[s_x^2] = s_theta^2 + sigma_x^2$, where $s_theta^2$ is the sample variance of model abilities.
-Heuristic filtering methods often exploit items with high $EE[s_x^2]$ and thus select harder items because they are noisier (i.e., high $sigma_x^2$), not because they separate model abilities (i.e., high $s_theta^2$).
-When the estimator $sigma$ averages selected scores without correcting for this shift, they bias benchmark score estimates downward, reflected in higher model MAE scores.
+Because Equation @eq:hetero assigns larger noise $sigma_x$ to harder items (reflecting benchmark errors and ambiguous prompts that lower model scores #citep(<gema-etal-2025-done>)), the expected cross-model sample variance on item $x$ becomes $EE[s_x^2] = s_theta^2 + sigma_x^2$, where $s_theta^2$ is the sample variance of model abilities.
+Heuristic filtering methods often exploit items with high $EE[s_x^2]$ and thus select harder items because they are noisier (high $sigma_x^2$) rather than because they separate model abilities (high $s_theta^2$).
+When the estimator $delta$ averages selected scores without correcting for this shift, it biases benchmark score estimates downward, reflected in higher model MAE scores.
 
 Conversely, *model heteroscedasticity* degrades ranking estimation in all method families, but Proxy Regression is most robust (@tab:hetero_families, right).
 To explain why, we note that in our simulation, stronger models have more variable scores (Equation @eq:hetero).
@@ -617,7 +605,7 @@ As such gains hinge on how well the automated metric mirrors the evaluation scor
     show table.cell: set text(size: 8.5pt)
     table(
       columns: (1fr,) + (32pt,) * 4,
-      rows: (14pt, 14pt) + (15pt,) * 6,
+      rows: (13.5pt, 13.5pt) + (13.8pt,) * 6,
       inset: (x: 2pt, y: 0pt),
       align: (left + horizon,) + (center + horizon,) * 4,
       toprule(),
@@ -647,7 +635,7 @@ As such gains hinge on how well the automated metric mirrors the evaluation scor
     )
   },
   placement: top,
-  caption: [Heteroscedasticity breaks different families depending on the objective. Item heteroscedasticity (_ItemH._) biases unweighted _Heuristic Filtering_ on Model MAE while _Reweighted Coresets_ remain unbiased. Model heteroscedasticity (_ModelH._) degrades top-weighted ranking for _IRT & Adaptive Testing_ and _Bandits & Arenas_.],
+  caption: [Heteroscedasticity breaks different families depending on the objective. Item heteroscedasticity (_ItemH._) biases unweighted _Heuristic Filtering_ on Model MAE while _Reweighted Coresets_ remain unbiased. Model heteroscedasticity (_ModelH._) degrades top-weighted ranking for _IRT & Adaptive_ and _Bandits & Arenas_.],
 )
 <tab:hetero_families>
 //]
@@ -663,24 +651,24 @@ As such gains hinge on how well the automated metric mirrors the evaluation scor
 
 Many methods use an automated metric as a cheap proxy in their policy or estimator.
 But in practice, such proxies, like COMET @rei2020comet or LLM-as-a-judge @zheng2023judging, are imperfect.
-#changed[
-We test metric degradation by increasing the Gaussian proxy noise $sigma$ in Equation @eq:metric.
+We test metric degradation by increasing the Gaussian proxy noise $sigma_"metric"$ in Equation @eq:metric.
 
-How a method responds follows directly from how its estimator uses the proxy prediction $f_x$.
-Uncorrected proxy regression predicts benchmark scores directly from $f_x$, passing proxy error straight into $hat(mu)_m$ so that estimation error grows as $cal(O)(sigma_"metric")$ and falls behind random sampling as metric noise grows (@tab:metric_noise).
-By contrast, debiased estimators subtract the proxy residual on the human-evaluated subset $S$, $hat(mu)_m = overline(f)_(cal(X)) + 1 / (|S|) sum_(x in S) (v_(m,x) - f_x)$, yielding zero bias and variance $approx (1 - r^2) sigma_v^2 / (|S|)$ for metric-human correlation $r$: as $r arrow 0$, error smoothly approaches random sampling from below without breaking.
+How a method responds follows directly from how its estimator uses the proxy prediction $f_(m,x)$.
+Uncorrected proxy regression predicts benchmark scores directly from $f_(m,x)$, passing proxy error straight into $hat(mu)_m$ so that estimation error grows as $cal(O)(sigma_"metric")$ and falls behind random sampling as metric noise grows (@tab:metric_noise).
+By contrast, debiased estimators subtract the proxy residual on the human-evaluated subset $S$, $hat(mu)_m = overline(f)_(m, cal(X)) + 1 / (|S|) sum_(x in S) (v_(m,x) - f_(m,x))$, yielding zero bias and variance $approx (1 - r^2) sigma_v^2 / (|S|)$ for metric-human correlation $r$: as $r arrow 0$, error smoothly approaches random sampling from below without breaking.
 Finally, unweighted methods that use the proxy only to select items actually _improve_ in Model MAE as metric noise increases, because noise washes out their selection skew and pushes selection closer to uniform random sampling.
 
 #figure(
   {
     show table.cell: set text(size: 8.5pt)
+    set par(leading: 0.25em)
     table(
       columns: (1fr,) + (32pt,) * 4,
-      rows: (15pt,) + (15pt,) * 6,
+      rows: (20pt,) + (13.8pt,) * 6,
       inset: (x: 3pt, y: 0pt),
       align: (left + horizon,) + (center + horizon,) * 4,
       toprule(),
-      strong[Proxy role], strong[Base], strong[$sigma$=0.5], strong[$sigma$=1.0], strong[$sigma$=2.0],
+      strong[Proxy role], strong[Base], strong[$sigma_"metric"$\ = 0.5], strong[$sigma_"metric"$\ = 1.0], strong[$sigma_"metric"$\ = 2.0],
       midrule(),
       [$r$ (metric, human)],
       ..("base", "Metric noise 0.5", "Metric noise 1.0", "Metric noise 2.0").map(sc => round(data_fam.metric_correlation.at(sc).r)),
@@ -701,10 +689,9 @@ Finally, unweighted methods that use the proxy only to select items actually _im
     )
   },
   placement: top,
-  caption: [Model MAE #sym.arrow.b across increasing automated metric noise ($sigma$). Uncorrected proxy regression excels with a clean proxy ($r approx 1$) but falls behind random sampling under metric noise, whereas debiased/reweighted estimators never fall behind random sampling.],
+  caption: [Model MAE #sym.arrow.b across increasing metric noise ($sigma_"metric"$). Uncorrected proxy regression excels with a clean proxy ($r approx 1$) but falls behind random sampling under metric noise, whereas debiased/reweighted estimators never fall behind random sampling.],
 )
 <tab:metric_noise>
-]
 
 == Annotator drift is a data-collection problem
 
@@ -718,7 +705,7 @@ Finally, unweighted methods that use the proxy only to select items actually _im
 // <fig:annot_drift>
 
 Many efficient evaluation methods assume that human annotations come from a stationary distribution, yet annotator behavior shifts over long sessions @kiritchenko-mohammad-2017-best @abercrombie-etal-2023-temporal (for example, due to priming effects @vriezen1995priming).
-We simulate three realistic forms of drift via Equation @eq:annotator: annotators becoming stricter over time, becoming less consistent over time, or dropping out and being replaced by uncalibrated annotators.
+We simulate three realistic forms of drift via Equation @eq:annotator: annotators becoming stricter over time, becoming less consistent over time, or being replaced by uncalibrated annotators.
 
 All three forms of annotator drift degrade every method family.
 None of our tested estimators $delta$ use annotator identity or annotation time as covariates, so if different models are evaluated at different time points or with different annotators, a drift in annotators can be mistaken for a difference in model abilities.
@@ -761,7 +748,7 @@ The most reliable method across all $K$ is reweighted coresets, which cluster it
     )
     table(
       columns: (1fr,) + (25pt,) * 5,
-      rows: (14pt, 14pt) + (14.5pt,) * 7,
+      rows: (13.5pt, 13.5pt) + (13.8pt,) * 7,
       inset: (x: 2pt, y: 0pt),
       align: (left + horizon,) + (center + horizon,) * 5,
       toprule(),
@@ -792,41 +779,126 @@ The most reliable method across all $K$ is reweighted coresets, which cluster it
 )
 <tab:multitask_families>
 
+#{
+  let short_fam(f) = {
+    if f == "IRT & Adaptive Testing" [IRT & Adaptive] else [#f]
+  }
+  let signed_num(x) = {
+    let v = float(x)
+    let s = round(calc.abs(v), digits: 2)
+    if v > 0.0001 [+#s] else if v < -0.0001 [#sym.minus#s] else [#hide[+]#s]
+  }
+  let lvl_fill(lvl) = {
+    if lvl == "bad" { COL_BAD_CELL }
+    else if lvl == "warn" { COL_WARN_CELL }
+    else if lvl == "good" { COL_GOOD_CELL }
+    else { COL_NEUTRAL_CELL }
+  }
+  let dcell(lvl, body) = table.cell(fill: lvl_fill(lvl), inset: (x: 1.5pt, y: 0pt), body)
+
+  let render_row(lbl, r) = {
+    let m_lvl = if r.n_models <= 8 { "bad" } else if r.n_models <= 20 { "warn" } else { "good" }
+    let gi_abs = calc.abs(r.gamma_item)
+    let gi_lvl = if gi_abs >= 0.55 { "bad" } else if gi_abs >= 0.22 { "warn" } else { "good" }
+    let gm_lvl = if r.gamma_model >= 0.40 { "bad" } else if calc.abs(r.gamma_model) >= 0.22 { "warn" } else { "good" }
+    let md_lvl = if r.multidim_pct >= 30.0 { "bad" } else if r.multidim_pct >= 15.0 { "warn" } else { "good" }
+
+    let pr_lvl = if not r.has_proxy { "neutral" } else if r.metric_r <= 0.40 { "bad" } else if r.metric_r < 0.70 { "warn" } else { "good" }
+    let pr_txt = if r.has_proxy { round(r.metric_r, digits: 2) } else [#sym.dash.en]
+
+    let dr_abs = calc.abs(r.delta_strict)
+    let dr_lvl = if not r.has_drift { "neutral" } else if dr_abs >= 0.15 { "bad" } else if dr_abs >= 0.045 { "warn" } else { "good" }
+    let dr_txt = if r.has_drift { signed_num(r.delta_strict) } else [#sym.dash.en]
+
+    let matched = r.predicted_family == r.best_family_top3
+    let act_lvl = if matched { "good" } else { "warn" }
+
+    (
+      emph(lbl),
+      dcell(m_lvl)[#r.n_models],
+      [#r.n_items],
+      dcell(gi_lvl, signed_num(r.gamma_item)),
+      dcell(gm_lvl, signed_num(r.gamma_model)),
+      dcell(md_lvl)[#round(r.multidim_pct, digits: 0)%],
+      dcell(pr_lvl, pr_txt),
+      dcell(dr_lvl, dr_txt),
+      short_fam(r.predicted_family),
+      dcell(act_lvl, short_fam(r.best_family_top3)),
+    )
+  }
+
+  figure(
+    scope: "parent",
+    placement: top,
+    caption: [
+      Diagnostic properties and best method family across synthetic scenarios (top) and #data_real.suite_order.len() real suites (bottom).
+      Shading runs from green (favorable) to red (@tab:susceptibility violated); #sym.dash.en marks inapplicable columns, and _Actual best_ is green when matching _Predicted_.
+    ],
+    {
+      show table.cell: set text(size: 7.3pt)
+      set par(leading: 0.22em)
+      let total_rows = data_real.synth_rows.len() + data_real.suite_order.len()
+      table(
+        columns: (1fr, 26pt, 30pt, 35pt, 35pt, 32pt, 32pt, 34pt, 86pt, 86pt),
+        rows: (15.5pt,) + (8.0pt,) * total_rows,
+        align: (left + horizon,) + (center + horizon,) * 9,
+        column-gutter: -1pt,
+        inset: (x: 1.5pt, y: 0pt),
+        toprule(),
+        strong[Scenario / Benchmark],
+        strong[$|cal(M)|$],
+        strong[$|cal(X)|$],
+        strong[Item\ hetero.],
+        strong[Model\ hetero.],
+        strong[Multi-\ dim.],
+        strong[Proxy\ $r$],
+        strong[Annot.\ drift],
+        strong[Predicted\ best],
+        strong[Actual\ best],
+        midrule(),
+        ..data_real.synth_rows.map(r => render_row(r.label, r)).flatten(),
+        midrule(),
+        ..data_real.suite_order.map(sk => render_row(sk, data_real.suites.at(sk))).flatten(),
+        bottomrule(),
+      )
+    }
+  )
+} <tab:real_benchmarks>
+
 == Stochasticity and statistical significance
 
 To separate reliable gains from randomness (pun not intended), we evaluate all methods across repeated random seeds on the base scenario and run paired significance tests against single-run uniform random sampling (@sec:stochasticity, @tab:stochasticity).
 Even in this favorable base setting, several methods remain statistically indistinguishable from random sampling, especially on top-weighted ranking where single-run variance is widest.
 Only a small handful of methods significantly outperform uniform random sampling across all four objectives simultaneously, while over half remain significantly worse on model-level score estimation.
-Across families, reweighted coresets keep run-to-run spread tight, whereas sequential bandits, arenas, and uncalibrated adaptive methods vary widely across seeds and frequently lose to a single random draw.
-
-#TODO[move real benchmarks (appendix E?) all the way up here. make more succint?]
+Across families, reweighted coresets keep run-to-run spread tight, whereas bandits, arenas, and uncalibrated adaptive methods vary widely across seeds and often lose to a random draw.
 
 = Which Efficient Evaluation Method?
 <sec:which_to_use>
 
 @tab:susceptibility (page 2) summarizes which method families break under each evaluation constraint.
-Every failure traces back to a specific assumption:
-learning latent item parameters fails with too few models, unweighted informative selection biases scores under item heteroscedasticity, uncorrected proxy predictors fail when metrics get noisier, and no estimator fixes temporal annotator drift.
-Practitioners can therefore choose a method by checking their setting against three evaluation objectives before committing their budget:
+Because every failure traces back to a verifiable modeling assumption, practitioners can choose a method by checking their setting against three evaluation objectives before committing their budget:
 
-- *Item-level score prediction:* With a large model pool or a historical calibration set, use calibrated adaptive testing (_Cost-Efficient Estimation_, _Fluid Benchmarking_).
-  With only a few models, avoid uncalibrated item-parametric fits (_IRT Chatbots_, _ATLAS_) and use matrix completion (_CollabEval_) or feature-based prediction (_100 Instances_ when an accurate proxy metric is available).
-- *Model-level benchmark score:* When a proxy metric correlates reliably with human scores across subdomains on a small pilot sample, use proxy regression (_SparseEval_, _mRMR_, _Optimal Eval Efficiency_).
+- *Item-level score prediction:* With a large model pool or historical calibration set, use calibrated adaptive testing (_Cost-Efficient Estimation_, _Fluid Benchmarking_).
+  With only a few models, avoid uncalibrated item-parametric fits (_IRT Chatbots_, _ATLAS_) and use matrix completion (_CollabEval_) or feature-based prediction (_100 Instances_ with a reliable proxy).
+- *Model-level benchmark score:* When a proxy metric correlates reliably with human scores on a pilot sample, use proxy regression (_SparseEval_, _mRMR_, _Optimal Eval Efficiency_).
   Otherwise, avoid unweighted filtering and use reweighted coresets (_Misses the Mark_, _Scales++_) or uniform random sampling.
-- *Model ranking:* When candidate models have comparable output variance, use proxy-guided selectors (_mRMR_, _Metric Consistency_) or multi-armed bandits (_UCB_) when no proxy is available.
+- *Model ranking:* When candidate models have comparable output variance, use proxy-guided selectors (_mRMR_, _Metric Consistency_) or multi-armed bandits (_UCB_) without a proxy.
   When top models have higher score variance, avoid pairwise arenas and single-noise CAT models in favor of reweighted coresets (_Anchor Points_, _Misses the Mark_) or uniform random sampling.
 
-The usefulness of this recommendation is demonstrated on real benchmarks in @sec:real_benchmarks.
+== Validation on real benchmarks
+<sec:real_benchmarks>
+
+To test whether these single-factor findings hold when complications co-occur, we profile #data_real.n_matrices_total score matrices across #n_suites real evaluation suites (@tab:real_benchmarks), spanning human judgments and automated benchmarks (references and diagnostic estimators in @sec:real_benchmarks_details).
+For each suite, we estimate item and model heteroscedasticity ($hat(gamma)_"item"$, $hat(gamma)_"model"$), multi-dimensionality (predictable score variance beyond rank one), proxy correlation $r$, and within-session strictness drift $hat(delta)_"strict"$.
+Real suites often violate several assumptions at once, such as small model pools paired with strong item heteroscedasticity and multi-dimensionality.
+Under the same 10% to 50% budget protocol, ranking families by the mean rank of their top three methods across objectives, our recommendation above matches the actual best family on #n_matched of #n_suites suites.
 
 = Conclusion
 
-Practitioners have been slow to adopt efficient evaluation methods over exhaustive evaluation or random sampling, and our results across four objectives show that this caution is warranted.
-Most methods beat random sampling by only a slim margin in favorable settings and fall behind it once an implicit assumption about the model pool, noise structure, proxy metric, or annotation process no longer holds.
-Methods of efficient evaluation are therefore not yet a drop-in replacement for full benchmarks.
-Practitioners must match the policy and estimator to assumptions they can check upfront, and method developers should stress-test new methods.
-
-Future work can extend our diagnostic profiling of real suites (@sec:real_benchmarks) with controlled interventions on live leaderboards.
-Another direction is designing estimators that check their assumptions on a pilot sample and fall back to uniform or debiased sampling, or that take annotator behavior into account.
+Practitioners have been slow to adopt efficient evaluation over exhaustive evaluation or random sampling, and our results across four objectives show that this caution is warranted.
+Most methods outperform random sampling by only a slim margin in favorable settings and fall behind it once an assumption about the model pool, task structure, noise distribution, proxy metric, or annotation process fails.
+Efficient evaluation is therefore not yet a drop-in replacement for full benchmarks: practitioners must match the policy and estimator to checkable assumptions, and method developers should stress-test new methods across objectives and failure regimes.
+Future work can extend our diagnostic profiling (@sec:real_benchmarks) with live leaderboard interventions and estimators that account for annotator drift or fall back to debiased sampling.
 
 #heading(numbering: none)[AI Disclosure Statement]
 
@@ -845,7 +917,6 @@ which we feel must be specifically highlighted here.
 
 
 #figure(
-  kind: math.equation,
   scope: "parent",
   placement: top,
   caption: [
@@ -868,7 +939,7 @@ which we feel must be specifically highlighted here.
       + clr(cannot, underbrace(cal(N)(0, (sigma_"annot" + delta_"incons" t_x)^2), lbl("annotator inconsistency")))
       \
       #v(6pt)
-      limits(v)^"metric" #h(-8pt)_(m,x)
+      v^"metric"_(m,x)
       &= v_(m,x)^*
       + clr(cmetric, overbrace(cal(N)(0, sigma_"metric"^2), lbl("automated metric noise")))
     $
@@ -969,6 +1040,7 @@ The base scenario has 16 models ($theta_m tilde "clip"(cal(N)(0.70, 0.25^2), 0, 
 Each item also receives a 64-dimensional unit embedding projected from eight item-intrinsic latent features ($d_x$, an optional task cluster profile, and independent standard normal semantic dimensions) with small isotropic noise ($0.05$), without using any model scores.
 Each other scenario changes one factor of the base scenario (@tab:scenarios).
 Each scenario is generated with 5 data seeds, each method is run with budgets of 10%, 20%, 30%, 40%, and 50% of all item+model pairs, and reported numbers average over budgets and data seeds.
+The public leaderboard website also supports inspecting results separately at each evaluation budget. #TODO[website: support browsing individual evaluation budgets]
 
 #box[#figure(
   table(
@@ -1206,98 +1278,11 @@ For each objective, we test paired per-seed differences against _Random (uniform
 Most methods significantly beat random sampling on item-level score estimation and roughly half beat it on model ranking, whereas over half perform worse on model-level score estimation and very few win across all four objectives (@tab:stochasticity).
 
 
-= Real Evaluation Benchmarks
-<sec:real_benchmarks>
+= Real Evaluation Benchmark Details
+<sec:real_benchmarks_details>
 
-We profile #data_real.n_matrices_total score matrices across #n_suites real evaluation suites (@tab:real_benchmarks), with human judgments @zheng2023judging @fabbri2021summeval @kocmi-etal-2022-findings @kocmi-etal-2023-findings @kocmi-etal-2024-findings @kocmi-etal-2024-error @kocmi-etal-2025-findings @zouhar-etal-2024-fine and automated metrics @bommasani2023holistic @bee2023openllm @tinybenchmarks @dubois2024length @duan2024vlmevalkit @jimenez2024swebench @white2025livebench @desai2025what @krumdick2026costefficientestimationgeneralabilities.
-For each benchmark, we estimate heteroscedasticity ($hat(gamma)_"item"$, $hat(gamma)_"model"$), multi-dimensionality as the share of predictable variance beyond one dimension, proxy correlation $r$, and within-session human strictness drift $hat(delta)_"strict"$.
-
-We run the methods on these tasks with the same setup (10% to 50%) and find that our prediction of efficient evaluation method (from @sec:which_to_use) is the best in #n_matched out of #n_suites benchmarks.
-
-#{
-  let short_fam(f) = {
-    if f == "IRT & Adaptive Testing" [IRT & Adaptive] else [#f]
-  }
-  let signed_num(x) = {
-    let v = float(x)
-    let s = round(calc.abs(v), digits: 2)
-    if v > 0.0001 [+#s] else if v < -0.0001 [#sym.minus#s] else [#hide[+]#s]
-  }
-  let lvl_fill(lvl) = {
-    if lvl == "bad" { COL_BAD_CELL }
-    else if lvl == "warn" { COL_WARN_CELL }
-    else if lvl == "good" { COL_GOOD_CELL }
-    else { COL_NEUTRAL_CELL }
-  }
-  let dcell(lvl, body) = table.cell(fill: lvl_fill(lvl), inset: (x: 1.5pt, y: 0pt), body)
-
-  let render_row(lbl, r) = {
-    let m_lvl = if r.n_models <= 8 { "bad" } else if r.n_models <= 20 { "warn" } else { "good" }
-    let gi_abs = calc.abs(r.gamma_item)
-    let gi_lvl = if gi_abs >= 0.55 { "bad" } else if gi_abs >= 0.22 { "warn" } else { "good" }
-    let gm_lvl = if r.gamma_model >= 0.40 { "bad" } else if calc.abs(r.gamma_model) >= 0.22 { "warn" } else { "good" }
-    let md_lvl = if r.multidim_pct >= 30.0 { "bad" } else if r.multidim_pct >= 15.0 { "warn" } else { "good" }
-
-    let pr_lvl = if not r.has_proxy { "neutral" } else if r.metric_r <= 0.40 { "bad" } else if r.metric_r < 0.70 { "warn" } else { "good" }
-    let pr_txt = if r.has_proxy { round(r.metric_r, digits: 2) } else [#sym.dash.en]
-
-    let dr_abs = calc.abs(r.delta_strict)
-    let dr_lvl = if not r.has_drift { "neutral" } else if dr_abs >= 0.15 { "bad" } else if dr_abs >= 0.045 { "warn" } else { "good" }
-    let dr_txt = if r.has_drift { signed_num(r.delta_strict) } else [#sym.dash.en]
-
-    let matched = r.predicted_family == r.best_family_top3
-    let act_lvl = if matched { "good" } else { "warn" }
-
-    (
-      emph(lbl),
-      dcell(m_lvl)[#r.n_models],
-      [#r.n_items],
-      dcell(gi_lvl, signed_num(r.gamma_item)),
-      dcell(gm_lvl, signed_num(r.gamma_model)),
-      dcell(md_lvl)[#round(r.multidim_pct, digits: 0)%],
-      dcell(pr_lvl, pr_txt),
-      dcell(dr_lvl, dr_txt),
-      short_fam(r.predicted_family),
-      dcell(act_lvl, short_fam(r.best_family_top3)),
-    )
-  }
-
-  figure(
-    scope: "parent",
-    placement: none,
-    caption: [
-      Diagnostic properties and top-performing method family across representative _EfficientEvalBench_ scenarios (top) and #data_real.suite_order.len() real evaluation suites (bottom).
-      Entries are shaded from green in favorable regimes to red where an assumption from @tab:susceptibility fails, #sym.dash.en indicates inapplicable properties, and _Actual best_ is shaded green when it matches _Predicted best_.
-    ],
-    {
-      set par(leading: 0.3em)
-      let total_rows = data_real.synth_rows.len() + data_real.suite_order.len()
-      table(
-        columns: (1fr, 26pt, 30pt, 35pt, 35pt, 32pt, 32pt, 34pt, 88pt, 88pt),
-        rows: (20pt,) + (12.6pt,) * total_rows,
-        align: (left + horizon,) + (center + horizon,) * 9,
-        column-gutter: -1pt,
-        inset: (x: 1.5pt, y: 0pt),
-        toprule(),
-        strong[Scenario / Benchmark],
-        strong[$|cal(M)|$],
-        strong[$|cal(X)|$],
-        strong[Item\ hetero.],
-        strong[Model\ hetero.],
-        strong[Multi-\ dim.],
-        strong[Proxy\ $r$],
-        strong[Annot.\ drift],
-        strong[Predicted\ best],
-        strong[Actual\ best],
-        midrule(),
-        ..data_real.synth_rows.map(r => render_row(r.label, r)).flatten(),
-        midrule(),
-        ..data_real.suite_order.map(sk => render_row(sk, data_real.suites.at(sk))).flatten(),
-        bottomrule(),
-      )
-    }
-  )
-} <tab:real_benchmarks>
+@tab:real_benchmarks (@sec:real_benchmarks) profiles #data_real.n_matrices_total score matrices across #n_suites real evaluation suites covering human judgments (_MT-Bench_ @zheng2023judging, _SummEval_ @fabbri2021summeval, _BioMQM_ @zouhar-etal-2024-fine, and _WMT22_ through _WMT26 cESA_ @kocmi-etal-2022-findings @kocmi-etal-2023-findings @kocmi-etal-2024-findings @kocmi-etal-2024-error @kocmi-etal-2025-findings) and automated metrics (_HELM Lite_ @bommasani2023holistic, _OpenLLM_ @bee2023openllm @tinybenchmarks, _AlpacaEval v2_ @dubois2024length, _OpenVLM_ @duan2024vlmevalkit, _SWE-bench_ @jimenez2024swebench, _LiveBench_ @white2025livebench, _ICL Templates_ and _Desai et al._ @desai2025what, and _WILD_ @krumdick2026costefficientestimationgeneralabilities).
+For each score matrix, we jointly estimate additive latent abilities, item easiness, and heteroscedasticity parameters ($hat(gamma)_"item"$, $hat(gamma)_"model"$) via censored or probit maximum likelihood under the generative model of @fig:synth_data_gen, compute multi-dimensionality via bi-cross-validated singular value decomposition @owen2009bi as the fraction of predictable variance beyond rank one, measure Pearson correlation $r$ between paired automated proxy and human scores where available, and estimate within-session strictness drift $hat(delta)_"strict"$ from temporal score trends across annotation order.
 
 
 = Efficient Evaluation in Real World

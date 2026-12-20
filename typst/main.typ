@@ -251,33 +251,30 @@ Further, our meta-evaluation spans a broad range of methods across adjacent lite
 
 = Efficient Evaluation
 
+Evaluating every candidate model in $cal(M)$ on every benchmark item in $cal(X)$ requires $|cal(M)| times |cal(X)|$ evaluations, which is often too costly.
+Efficient evaluation instead uses a smaller budget of $B << |cal(M)| |cal(X)|$ evaluations to approximate the full-benchmark results (see @fig:efficient_eval_intro).
+Each method pairs (1) a _sampling policy_ $pi$ that chooses which item and model pairs to evaluate with (2) an _estimator_ $delta$ that predicts full-benchmark scores or rankings from the observed scores.
+
 == Formalization
 <sec:problem>
 
-An efficient evaluation method consists of two components (see @fig:efficient_eval_intro): (1) a sampling policy $pi$ that chooses which item and model pairs to evaluate, and (2) an estimator $delta$ that uses the resulting observations to predict full-benchmark scores or rankings.
+Let $cal(X)$ denote a finite set of evaluation items and $cal(M)$ a set of candidate models, where each model maps an item to an output $m: cal(X) arrow cal(Y)$.
+An evaluation function $"eval": cal(X) times cal(Y) arrow RR$ scores a model output, giving model $m$'s ground-truth score $v^*_(m,x) = "eval"(x, m(x))$ on item $x$ and its overall benchmark score $mu_m = 1 / (|cal(X)|) sum_(x in cal(X)) v^*_(m,x)$.
 
-Let $cal(X)$ denote a finite set of evaluation items and $cal(M)$ a set of candidate models, where each model maps an item to an output distribution $m: cal(X) arrow cal(Y)$.
-An evaluation function $"eval": cal(X) times cal(Y) arrow RR$ assigns a quality score to a model output.
-Both model generation and scoring can be stochastic due to decoding randomness, annotator noise, or judge variability.
-We therefore define a model $m$'s ground-truth score on item $x$ as its expected evaluation score $v^*_(m,x) = bb(E)_(y tilde m(x))["eval"(x, y)]$, and its ground-truth benchmark score as the average across all items, $mu_m = 1 / (|cal(X)|) sum_(x in cal(X)) v^*_(m,x)$. #mrinmaya[Not clear what we mean by ground-truth score and what the expectation is over?]
-
-#mrinmaya[This needs to be written more cleanly. Why are we considering a budget, etc. What does the budget mean? Why at each step of the budget,... (we need better supporting text in addition to the math, we also need a informal discussion of the setup of efficient eval before 3.1)]
-Evaluation proceeds under a budget of $B$ target evaluations, typically with $B << |cal(M)| |cal(X)|$.
-At each step $i in {1, dots, B}$, given the history of previous observations $D_(i-1)^pi = {(x_j, m_j, y_j, v_j)}_(j=1)^(i-1)$ (with $D_0^pi = emptyset$), the policy selects the next item and model to evaluate:
+Under a budget of $B$ item-model evaluations, we write selection over steps $i = 1, dots, B$ so the same notation covers static methods that pick all pairs upfront and adaptive methods that condition on earlier scores.
+At step $i$, given previous observations $D_(i-1)^pi = {(x_j, m_j, y_j, v_j) : 1 <= j < i}$ (with $D_0^pi = emptyset$, ignored by static policies), the policy selects the next item and model:
 $
   x_i, m_i = pi(D_(i-1)^pi, cal(X), cal(M)).
 $
-We then draw an output $y_i tilde m_i (x_i)$ and observe a score $v_i tilde "eval"(x_i, y_i)$, yielding after $B$ steps the dataset $D_B^pi = {(x_1, m_1, y_1, v_1), dots, (x_B, m_B, y_B, v_B)}$.
-The budget $B$ counts only expensive target evaluations (e.g. human annotations or full model runs). #mrinmaya[Is this necessary? This seems like a matter of choice.]
-When inexpensive side information is available upfront, such as item embeddings, automated proxy scores on $cal(X)$, or historical scores from earlier models, both $pi$ and $delta$ may condition on it at no cost. #mrinmaya[We could remove these unnecessary "by-the-way" statements that are detracting from making the main point, or move them somewhere else like experimental setup if needed there.]
+Evaluating model $m_i$ on item $x_i$ yields output $y_i = m_i (x_i)$ and score $v_i = "eval"(x_i, y_i)$, forming after $B$ steps the dataset $D_B^pi = {(x_i, m_i, y_i, v_i) : 1 <= i <= B}$.
 
-From $D_B^pi$ (and any side information), the estimator $delta$ outputs predicted item scores $hat(v)_(m,x)$ and predicted benchmark scores $hat(mu)_m$ for all $m in cal(M)$ and $x in cal(X)$.
-Given a meta-evaluation utility $"Objective"$ measuring agreement with the full-benchmark ground truth, efficient evaluation seeks a policy and estimator maximizing expected utility under budget $B$:
+From $D_B^pi$, the estimator $delta$ outputs predicted item scores $hat(v)_(m,x)$ and predicted benchmark scores $hat(mu)_m$ for all $m in cal(M)$ and $x in cal(X)$.
+To judge a method, an $"Objective"$ (@sec:objectives) compares these predictions $delta(D_B^pi)$ against the full-benchmark ground truth $v^*$ (e.g. via rank correlation or negative prediction error).
+Efficient evaluation seeks a policy and estimator maximizing the expected objective under budget $B$:
 $
   pi^star, delta^star =
-  limits(arg max)_(pi, delta) #h(4pt) bb(E)["Objective"(delta(D_B^pi))].
+  limits(arg max)_(pi, delta) #h(4pt) bb(E)_(D_B^pi)["Objective"(delta(D_B^pi), v^*)].
 $
-#mrinmaya[This is confusing, what is "meta-evaluation utility objective"? I think an informal problem statement before 3.1 can also help with this]
 
 == Evaluation Objectives
 <sec:objectives>
@@ -287,20 +284,19 @@ Because a method tailored to one goal can perform poorly on another, we instanti
 Such methods shift evaluation toward harder capability regimes rather than approximating an existing benchmark at lower cost, leaving them outside our scope.]
 
 #paragraph[Item-level score estimation]:
-Measures how accurately a method recovers the $|cal(M)| times |cal(X)|$ matrix of ground-truth item scores $v^*_(m,x)$ via item-level mean absolute error (lower is better; $"Objective" = -"MAE"_"item"$):
+Measures how accurately a method recovers the $|cal(M)| times |cal(X)|$ matrix of ground-truth item scores $v^*_(m,x)$ via item-level mean absolute error (lower is better):
 $
-  limits("MAE")_"item" = 1 / (|cal(M)| |cal(X)|) sum_(m in cal(M)) sum_(x in cal(X)) |hat(v)_(m, x) - v^*_(m, x)|.
+  "MAE"_"item" = 1 / (|cal(M)| |cal(X)|) sum_(m in cal(M)) sum_(x in cal(X)) |hat(v)_(m, x) - v^*_(m, x)|.
 $
-For methods whose estimator $delta$ outputs only model-level estimates $hat(mu)_m$ and observed subset scores, we set $hat(v)_(m,x)$ to the observed score on evaluated pairs and complete unobserved pairs via $hat(mu)_m$ plus item $x$'s mean residual across models that evaluated $x$.
+When an estimator outputs only overall model scores $hat(mu)_m$ (@sec:categorization), we use the observed score $v_(m,x)$ on evaluated pairs and predict unevaluated pairs as $hat(v)_(m,x) = hat(mu)_m + hat(b)_x$, where $hat(b)_x$ is item $x$'s average offset $v_(m',x) - hat(mu)_(m')$ across the models $m'$ that evaluated $x$.
 Low item error supports fine-grained error analysis across prompts @pacchiardi2024100instancesneedpredicting @fisch2026collabevalstatisticallyefficientcollaborative.
-#mrinmaya[Cant understand this para -- unclear. Which methods are these]
 
 #paragraph[Model-level score estimation]:
-Measures point-estimation error on each model's benchmark average $mu_m$ #mrinmaya[write formula for mu_m and hat my_m. Not super clear]
-via model-level mean absolute error (lower is better; $"Objective" = -"MAE"_"model"$):
+Measures point-estimation error on each model's benchmark average $mu_m$ via model-level mean absolute error (lower is better):
 $
-  limits("MAE")_"model" = 1 / (|cal(M)|) sum_(m in cal(M)) |hat(mu)_m - mu_m|.
+  "MAE"_"model" = 1 / (|cal(M)|) sum_(m in cal(M)) |hat(mu)_m - mu_m|.
 $
+Here $mu_m = 1 / (|cal(X)|) sum_(x in cal(X)) v^*_(m,x)$, while $hat(mu)_m$ is either the mean of predicted item scores $1 / (|cal(X)|) sum_(x in cal(X)) hat(v)_(m,x)$ or a direct subset estimate such as $sum_(x in S_m) w_x v_(m,x)$ (@sec:categorization).
 Low model error lets practitioners track absolute progress over checkpoints or test whether a candidate model clears a quality threshold without exhaustive evaluation @polo2024tinybenchmarksevaluatingllmsfewer @zhang2026benchmarkpredictionfewerdata @krumdick2026costefficientestimationgeneralabilities.
 
 #paragraph[Global model ranking]:
@@ -313,6 +309,7 @@ Measures ordering agreement via weighted Kendall's $tau_w$ @vigna2015weightedtau
 Disagreements among top-ranked models are penalized more heavily than swaps near the bottom, matching model-selection workflows where practitioners only deploy top contenders @mohankumar2022activeevaluationefficientnlg @zouhar-etal-2026-dynamically @tolochinsky2026validbestmodelidentificationllm.
 
 == Categorization of Methods
+<sec:categorization>
 
 We run a systematic mapping study across AI venues from 2017--2026 (e.g., ICML, ICLR, ACL, EMNLP, NAACL, TACL, and COLM) to find #n_methods efficient evaluation methods from #data_papers.filter(x => x.Implemented).len() published papers.
 We retain methods that estimate item scores, benchmark averages, or rankings on a fixed pool $(cal(M), cal(X))$ under a budget $B$, and compare them against two uniform random baselines (shared random item subset or independent item+model pairs).
@@ -323,9 +320,6 @@ We sort methods into five families based on how they instantiate $pi$ and $delta
 - _Heuristic Filtering_, where $pi$ selects a fixed subset $S subset.eq cal(X)$ of hard, diverse, or high-variance items upfront, and $delta$ estimates each model's score as the unweighted average $hat(mu)_m = 1 / (|S|) sum_(x in S) v_(m,x)$ @perlitz-etal-2024-efficient @ashury-tahan-etal-2024-label @gupta-etal-2025-improving @zouhar-etal-2025-select.
 - _Reweighted Coresets_, where $pi$ samples items $S subset.eq cal(X)$ via clustering, stratification, or inclusion probabilities $p_x$, and $delta$ corrects for non-uniform selection using cluster or inverse-propensity weights ($hat(mu)_m = sum_(x in S) w_x v_(m,x)$ with $w_x prop 1 / p_x$) or proxy control-variate residuals ($hat(mu)_m = overline(f)_m + sum_(x in S) w_x (v_(m,x) - f_(m,x))$) @kossen2021activetestingsampleefficientmodel @polo2024tinybenchmarksevaluatingllmsfewer @vivek2024anchorpointsbenchmarkingmodels @zhang2026benchmarkpredictionfewerdata @fisch2026collabevalstatisticallyefficientcollaborative.
 - _Bandits & Arenas_, where $pi$ allocates budget sequentially across models $m_i$ or model pairs $(m_i, m'_i)$ to focus on top contenders while sampling items at random, and $delta$ estimates model scores or rankings from per-model averages or pairwise win-rate models (e.g. Bradley-Terry) without fitting item parameters @haffari-etal-2017-efficient @mohankumar2022activeevaluationefficientnlg @son-etal-2025-arena @zouhar-etal-2026-dynamically @ICLR2026_496cdedf.
-
-While some efficient evaluation methods adaptively select item+model pairs via ongoing evaluation results, others select a fixed subset upfront.
-Both are compatible with our formulation, as $pi$ ignores intermediate outcomes $D_(i-1)^pi$ for non-adaptive methods.
 
 
 

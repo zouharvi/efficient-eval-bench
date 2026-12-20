@@ -26,6 +26,7 @@
 }).len()
 
 #let nishant = x => text(fill: green.mix(black), [Nishant: ] + x)
+#let mrinmaya = x => text(fill: rgb("#f51"), [Mrinmaya: ] + x)
 
 #let cmodel = rgb("#1b5e20")
 #let citem = rgb("#0d47a1")
@@ -40,7 +41,7 @@
 #let citep = cite.with()
 
 // #page(height: auto, margin: 1cm)[
-//   #set text(fill: red)
+//   #set mrinmaya
 //   = Writing
 //   - Write in textbook, not paper style. Don't add extra statements just to defend from reviewers.\ Remember to *#underline[KISSS]*: Keep it simple, short, and stupid. It's fine to sacrifice some accuracy in favor of enjoyable-to-read text.
 //   - Use one sentence per line in code.
@@ -89,7 +90,7 @@
 )
 
 #show: icml2027.with(
-  title: [When and How Efficient Benchmarking Fails],
+  title: [When and How Efficient Benchmarking Fails?],
   authors: (authors, affls),
   abstract: [
     Efficient evaluation methods promise accurate model score predictions and rankings at a fraction of the full cost, yet practitioners still largely rely on exhaustive evaluation or uniform random sampling from large benchmarks.
@@ -130,15 +131,15 @@ This adoption gap likely stems from two concerns:
 
 
 
-Existing methods come from largely separate literatures, including psychometric adaptive testing @polo2024tinybenchmarksevaluatingllmsfewer @hofmann2025fluidlanguagemodelbenchmarking, proxy regression @pacchiardi2024100instancesneedpredicting @bowyer2026efficientbenchmarkingjustfeature, active testing @kossen2021activetestingsampleefficientmodel @zhang2026benchmarkpredictionfewerdata, and bandit or arena allocation @mohankumar2022activeevaluationefficientnlg @son-etal-2025-arena.
+Existing methods come from largely separate literatures, including psychometric adaptive testing  @hofmann2025fluidlanguagemodelbenchmarking, proxy regression @pacchiardi2024100instancesneedpredicting @bowyer2026efficientbenchmarkingjustfeature, active testing @kossen2021activetestingsampleefficientmodel @zhang2026benchmarkpredictionfewerdata, and bandit or arena allocation @mohankumar2022activeevaluationefficientnlg @son-etal-2025-arena.
 Most papers compare only against baselines from their own sub-area, report a single meta-evaluation metric, and test on historical leaderboards where confounding factors cannot be varied independently.
 
 We introduce _EfficientEvalBench_ (@sec:bench), a controlled benchmark comparing #n_methods published methods from five method families across #n_scenarios scenarios and four practical evaluation objectives (@sec:objectives): _item-level score estimation_ (locating prompt-level failures), _model-level score estimation_ (checking aggregate quality thresholds), _global model ranking_ (maintaining leaderboards), and _top-weighted model ranking_ (selecting the strongest models to deploy).
-Starting from an idealized additive baseline, each scenario isolates one real-world complication: evaluating only a handful of models @lord2012applications, bundling multiple tasks @srivastava2023beyond, facing uneven item noise @gema-etal-2025-done or uneven model noise @dell2026navigating, relying on imperfect automated metrics @rei2020comet @zheng2023judging, and encountering temporal annotator drift @abercrombie-etal-2023-temporal.
+Starting from an idealized additive baseline, each scenario isolates real-world challenges one-by-one: evaluating only a handful of models @lord2012applications, bundling multiple tasks @srivastava2023beyond, facing uneven item noise @gema-etal-2025-done or uneven model noise @dell2026navigating, relying on imperfect automated metrics @rei2020comet @zheng2023judging, and encountering temporal annotator drift @abercrombie-etal-2023-temporal.
 
-Across scenarios (@sec:experiments), computational overhead is modest, yet very few methods outperform uniform random sampling on all four objectives (@fig:dist_global), and over half perform worse on model-level score estimation.
+Across scenarios (@sec:experiments), computational overhead is modest, yet few methods outperform uniform random sampling on all objectives (@fig:dist_global), and over half perform worse on model-level score estimation.
 Each method family breaks predictably once an evaluation constraint violates its modeling assumptions (@tab:susceptibility).
-Tracing these failure modes yields a concrete decision rule (@sec:which_to_use) that predicts the best-performing method family on #n_matched of #n_suites real evaluation suites (@sec:real_benchmarks), motivating our recommendations:
+Tracing these failures yields a concrete decision rule (@sec:which_to_use) that predicts the best-performing method family on #n_matched of #n_suites real evaluation suites (@sec:real_benchmarks), motivating our recommendations:
 
 #block(inset: 4pt, fill: COL_GOOD_CELL.lighten(20%), width: 100%)[
 *Recommendation for developers of efficient evaluation methods:*
@@ -193,7 +194,7 @@ Refer to @tab:susceptibility for choosing the right method.
       table.cell(fill: COL_GOOD_CELL)[Safe],
       table.cell(fill: COL_BAD_CELL)[Breaks],
 
-      [Reweighted Coresets],
+      [Reweighted Cores.],
       table.cell(fill: COL_GOOD_CELL)[Safe],
       table.cell(fill: COL_GOOD_CELL)[Safe],
       table.cell(fill: COL_GOOD_CELL)[Safe],
@@ -253,21 +254,22 @@ Further, our meta-evaluation spans a broad range of methods across adjacent lite
 == Formalization
 <sec:problem>
 
-An efficient evaluation method consists of two components (@fig:efficient_eval_intro): (1) a sampling policy $pi$ that chooses which item and model pairs to evaluate, and (2) an estimator $delta$ that uses the resulting observations to predict full-benchmark scores or rankings.
+An efficient evaluation method consists of two components (see @fig:efficient_eval_intro): (1) a sampling policy $pi$ that chooses which item and model pairs to evaluate, and (2) an estimator $delta$ that uses the resulting observations to predict full-benchmark scores or rankings.
 
 Let $cal(X)$ denote a finite set of evaluation items and $cal(M)$ a set of candidate models, where each model maps an item to an output distribution $m: cal(X) arrow cal(Y)$.
 An evaluation function $"eval": cal(X) times cal(Y) arrow RR$ assigns a quality score to a model output.
 Both model generation and scoring can be stochastic due to decoding randomness, annotator noise, or judge variability.
-We therefore define model $m$'s ground-truth score on item $x$ as its expected evaluation score $v^*_(m,x) = bb(E)_(y tilde m(x))["eval"(x, y)]$, and its ground-truth benchmark score as the average across all items, $mu_m = 1 / (|cal(X)|) sum_(x in cal(X)) v^*_(m,x)$.
+We therefore define a model $m$'s ground-truth score on item $x$ as its expected evaluation score $v^*_(m,x) = bb(E)_(y tilde m(x))["eval"(x, y)]$, and its ground-truth benchmark score as the average across all items, $mu_m = 1 / (|cal(X)|) sum_(x in cal(X)) v^*_(m,x)$. #mrinmaya[Not clear what we mean by ground-truth score and what the expectation is over?]
 
+#mrinmaya[This needs to be written more cleanly. Why are we considering a budget, etc. What does the budget mean? Why at each step of the budget,... (we need better supporting text in addition to the math, we also need a informal discussion of the setup of efficient eval before 3.1)]
 Evaluation proceeds under a budget of $B$ target evaluations, typically with $B << |cal(M)| |cal(X)|$.
 At each step $i in {1, dots, B}$, given the history of previous observations $D_(i-1)^pi = {(x_j, m_j, y_j, v_j)}_(j=1)^(i-1)$ (with $D_0^pi = emptyset$), the policy selects the next item and model to evaluate:
 $
   x_i, m_i = pi(D_(i-1)^pi, cal(X), cal(M)).
 $
 We then draw an output $y_i tilde m_i (x_i)$ and observe a score $v_i tilde "eval"(x_i, y_i)$, yielding after $B$ steps the dataset $D_B^pi = {(x_1, m_1, y_1, v_1), dots, (x_B, m_B, y_B, v_B)}$.
-The budget $B$ counts only expensive target evaluations (e.g. human annotations or full model runs).
-When inexpensive side information is available upfront, such as item embeddings, automated proxy scores on $cal(X)$, or historical scores from earlier models, both $pi$ and $delta$ may condition on it at no cost.
+The budget $B$ counts only expensive target evaluations (e.g. human annotations or full model runs). #mrinmaya[Is this necessary? This seems like a matter of choice.]
+When inexpensive side information is available upfront, such as item embeddings, automated proxy scores on $cal(X)$, or historical scores from earlier models, both $pi$ and $delta$ may condition on it at no cost. #mrinmaya[We could remove these unnecessary "by-the-way" statements that are detracting from making the main point, or move them somewhere else like experimental setup if needed there.]
 
 From $D_B^pi$ (and any side information), the estimator $delta$ outputs predicted item scores $hat(v)_(m,x)$ and predicted benchmark scores $hat(mu)_m$ for all $m in cal(M)$ and $x in cal(X)$.
 Given a meta-evaluation utility $"Objective"$ measuring agreement with the full-benchmark ground truth, efficient evaluation seeks a policy and estimator maximizing expected utility under budget $B$:
@@ -275,6 +277,7 @@ $
   pi^star, delta^star =
   limits(arg max)_(pi, delta) #h(4pt) bb(E)["Objective"(delta(D_B^pi))].
 $
+#mrinmaya[This is confusing, what is "meta-evaluation utility objective"? I think an informal problem statement before 3.1 can also help with this]
 
 == Evaluation Objectives
 <sec:objectives>
@@ -290,13 +293,15 @@ $
 $
 For methods whose estimator $delta$ outputs only model-level estimates $hat(mu)_m$ and observed subset scores, we set $hat(v)_(m,x)$ to the observed score on evaluated pairs and complete unobserved pairs via $hat(mu)_m$ plus item $x$'s mean residual across models that evaluated $x$.
 Low item error supports fine-grained error analysis across prompts @pacchiardi2024100instancesneedpredicting @fisch2026collabevalstatisticallyefficientcollaborative.
+#mrinmaya[Cant understand this para -- unclear. Which methods are these]
 
 #paragraph[Model-level score estimation]:
-Measures point-estimation error on each model's benchmark average $mu_m$ via model-level mean absolute error (lower is better; $"Objective" = -"MAE"_"model"$):
+Measures point-estimation error on each model's benchmark average $mu_m$ #mrinmaya[write formula for mu_m and hat my_m. Not super clear]
+via model-level mean absolute error (lower is better; $"Objective" = -"MAE"_"model"$):
 $
   limits("MAE")_"model" = 1 / (|cal(M)|) sum_(m in cal(M)) |hat(mu)_m - mu_m|.
 $
-Low model error lets practitioners track absolute progress across checkpoints or verify whether a candidate model clears a quality threshold without exhaustive evaluation @polo2024tinybenchmarksevaluatingllmsfewer @zhang2026benchmarkpredictionfewerdata @krumdick2026costefficientestimationgeneralabilities.
+Low model error lets practitioners track absolute progress over checkpoints or test whether a candidate model clears a quality threshold without exhaustive evaluation @polo2024tinybenchmarksevaluatingllmsfewer @zhang2026benchmarkpredictionfewerdata @krumdick2026costefficientestimationgeneralabilities.
 
 #paragraph[Global model ranking]:
 Measures pairwise ordering agreement between the estimated benchmark scores ${hat(mu)_m}_(m in cal(M))$ and the true scores ${mu_m}_(m in cal(M))$ using Kendall's rank correlation $tau in [-1, 1]$ (higher is better).
@@ -305,11 +310,11 @@ Methods tuned for global ranking support low-cost general leaderboards @perlitz-
 
 #paragraph[Top-weighted model ranking]:
 Measures ordering agreement via weighted Kendall's $tau_w$ @vigna2015weightedtau with hyperbolic rank weights $1 / "rank"^2$ on ${mu_m}_(m in cal(M))$ and ${hat(mu)_m}_(m in cal(M))$ (higher is better).
-Disagreements among top-ranked models are penalized much more heavily than swaps near the bottom, matching model-selection workflows where practitioners only deploy top contenders @mohankumar2022activeevaluationefficientnlg @zouhar-etal-2026-dynamically @tolochinsky2026validbestmodelidentificationllm.
+Disagreements among top-ranked models are penalized more heavily than swaps near the bottom, matching model-selection workflows where practitioners only deploy top contenders @mohankumar2022activeevaluationefficientnlg @zouhar-etal-2026-dynamically @tolochinsky2026validbestmodelidentificationllm.
 
 == Categorization of Methods
 
-We run a systematic mapping study across NLP and machine learning venues from 2017 to 2026 (including ACL, EMNLP, NAACL, TACL, ICML, ICLR, and COLM) to identify #n_methods efficient evaluation methods from #data_papers.filter(x => x.Implemented).len() published papers.
+We run a systematic mapping study across AI venues from 2017--2026 (e.g., ICML, ICLR, ACL, EMNLP, NAACL, TACL, and COLM) to find #n_methods efficient evaluation methods from #data_papers.filter(x => x.Implemented).len() published papers.
 We retain methods that estimate item scores, benchmark averages, or rankings on a fixed pool $(cal(M), cal(X))$ under a budget $B$, and compare them against two uniform random baselines (shared random item subset or independent item+model pairs).
 
 We sort methods into five families based on how they instantiate $pi$ and $delta$ from @sec:problem (full per-method descriptions and all #data_papers.filter(x => x.Implemented).len() citations appear in @sec:methods_description):
@@ -427,7 +432,7 @@ $
 $<eq:metric>
 This condition allows us to assess the robustness of methods that rely on inexpensive proxy scores to select items or predict benchmark scores.
 
-*A suite of evaluation scenarios.*
+*Evaluation scenarios.*
 We vary one factor of our sampler at a time (number of models, number of tasks, item and model heteroscedasticity, annotator drift, and automated metric noise) while also providing model-free item embeddings projected from $d_x$, task indicators, and independent semantic features.
 Real benchmarks where several of these factors co-occur are analyzed in @sec:real_benchmarks.
 The combined generative process is summarized in @fig:synth_data_gen (@sec:scenarios_all), with exact scenario parameters and budget protocol in @tab:scenarios.
@@ -439,12 +444,12 @@ The combined generative process is summarized in @fig:synth_data_gen (@sec:scena
 <sec:experiments>
 
 // Vilém: I think this subsection shouldn't be mixed up with the section above
-Using _EfficientEvalBench_, we evaluate all #n_methods methods across our #n_scenarios scenarios at budgets of 10%, 20%, 30%, 40%, and 50% of all $|cal(M)| |cal(X)|$ item+model pairs (each averaged over five data seeds), and then examine each realistic assumption violation in detail.
+We use _EfficientEvalBench_ to test all #n_methods methods across our #n_scenarios scenarios at 10--50% budgets (in 10% increments) of all $|cal(M)| |cal(X)|$ item+model pairs (each averaged over five seeds), and then study each realistic assumption violation in detail.
 
 == Aggregate results
 
-@fig:dist_global summarizes all methods, each averaged over budgets and _EfficientEvalBench_ scenarios.
-Most methods improve over uniform random sampling on model ranking and item-level score prediction, especially when weighting the top of the leaderboard.
+@fig:dist_global summarizes all methods averaged over budgets and _EfficientEvalBench_ scenarios.
+Most methods surpass uniform random sampling on model ranking and item-level score prediction, especially when weighting the top of the leaderboard.
 Estimating overall model-level benchmark scores is harder: more than half of the methods perform worse than uniform random sampling.
 
 Different objectives require different methods and there is no clear winner.
@@ -486,8 +491,8 @@ Indeed, there is a general tradeoff between methods good for item-level predicti
 )
 <tab:results_meta_meta>
 
-Very few methods beat random sampling across all four objectives simultaneously, and even then only by a slim margin.
-Gains in ranking therefore do not imply gains in scoring, and the following subsections show that which method wins depends on the scenario.
+Very few methods beat random sampling across all four objectives jointly, and even then only barely.
+Gains in ranking thus do not imply gains in scoring, and the ensuing subsections show the method that wins depends on the scenario.
 
 == Item-parametric methods fail with few models
 
@@ -832,18 +837,18 @@ The most reliable method across all $K$ is reweighted coresets, which cluster it
     placement: top,
     caption: [
       Diagnostic properties and best method family across synthetic scenarios (top) and #data_real.suite_order.len() real suites (bottom).
-      Shading runs from green (favorable) to red (@tab:susceptibility violated); #sym.dash.en marks inapplicable columns, and _Actual best_ is green when matching _Predicted_.
+      Shading runs from green (favorable) to red (@tab:susceptibility violated), and _Actual best_ is green when matching _Predicted_.
     ],
     {
       show table.cell: set text(size: 7.3pt)
-      set par(leading: 0.22em)
+      set par(leading: 0.2em)
       let total_rows = data_real.synth_rows.len() + data_real.suite_order.len()
       table(
         columns: (1fr, 26pt, 30pt, 35pt, 35pt, 32pt, 32pt, 34pt, 86pt, 86pt),
-        rows: (15.5pt,) + (8.0pt,) * total_rows,
+        rows: (17.5pt,) + (9pt,) * total_rows,
         align: (left + horizon,) + (center + horizon,) * 9,
         column-gutter: -1pt,
-        inset: (x: 1.5pt, y: 0pt),
+        inset: (x: 1.5pt, y: 1.5pt),
         toprule(),
         strong[Scenario / Benchmark],
         strong[$|cal(M)|$],

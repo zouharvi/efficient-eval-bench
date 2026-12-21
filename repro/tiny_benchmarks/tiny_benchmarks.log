@@ -1,0 +1,104 @@
+/home/ec2-user/workplace/efficient-eval-really-main/repro/tiny_benchmarks/run_orig.py:25: DeprecationWarning: numpy.core.numeric is deprecated and has been renamed to numpy._core.numeric. The numpy._core namespace contains private NumPy internals and its use is discouraged, as NumPy internals can change without warning in any release. In practice, most real-world usage of numpy.core is to access functionality in the public NumPy API. If that is the case, use the public NumPy API. If not, you are using NumPy internals. If you would still like to access an internal attribute, use numpy._core.numeric._frombuffer.
+  data = pickle.load(f)
+orig irt       seed=42 harness_truthfulqa_mc_0   mae_w=0.0190 mae_unw=0.0317
+orig irt       seed=42 gsm8k                     mae_w=0.0255 mae_unw=0.0256
+orig irt       seed=42 winogrande                mae_w=0.0263 mae_unw=0.0762
+orig irt       seed=42 arc                       mae_w=0.0177 mae_unw=0.0307
+orig irt       seed=42 hellaswag                 mae_w=0.0117 mae_unw=0.1436
+orig irt       seed=42 mmlu                      mae_w=0.0223 mae_unw=0.0483
+orig irt       seed= 0 harness_truthfulqa_mc_0   mae_w=0.0139 mae_unw=0.0213
+orig irt       seed= 0 gsm8k                     mae_w=0.0281 mae_unw=0.0276
+orig irt       seed= 0 winogrande                mae_w=0.0218 mae_unw=0.0853
+orig irt       seed= 0 arc                       mae_w=0.0181 mae_unw=0.0451
+orig irt       seed= 0 hellaswag                 mae_w=0.0103 mae_unw=0.1341
+orig irt       seed= 0 mmlu                      mae_w=0.0220 mae_unw=0.0544
+orig irt       seed= 1 harness_truthfulqa_mc_0   mae_w=0.0150 mae_unw=0.0293
+orig irt       seed= 1 gsm8k                     mae_w=0.0366 mae_unw=0.0327
+orig irt       seed= 1 winogrande                mae_w=0.0202 mae_unw=0.0915
+orig irt       seed= 1 arc                       mae_w=0.0157 mae_unw=0.0383
+orig irt       seed= 1 hellaswag                 mae_w=0.0114 mae_unw=0.1392
+orig irt       seed= 1 mmlu                      mae_w=0.0202 mae_unw=0.0672
+orig irt       seed= 2 harness_truthfulqa_mc_0   mae_w=0.0158 mae_unw=0.0178
+orig irt       seed= 2 gsm8k                     mae_w=0.0302 mae_unw=0.0262
+orig irt       seed= 2 winogrande                mae_w=0.0167 mae_unw=0.0916
+orig irt       seed= 2 arc                       mae_w=0.0205 mae_unw=0.0548
+orig irt       seed= 2 hellaswag                 mae_w=0.0131 mae_unw=0.1165
+orig irt       seed= 2 mmlu                      mae_w=0.0226 mae_unw=0.0400
+orig irt       seed= 3 harness_truthfulqa_mc_0   mae_w=0.0157 mae_unw=0.0247
+orig irt       seed= 3 gsm8k                     mae_w=0.0329 mae_unw=0.0461
+orig irt       seed= 3 winogrande                mae_w=0.0175 mae_unw=0.0778
+orig irt       seed= 3 arc                       mae_w=0.0221 mae_unw=0.0240
+orig irt       seed= 3 hellaswag                 mae_w=0.0116 mae_unw=0.1354
+orig irt       seed= 3 mmlu                      mae_w=0.0224 mae_unw=0.0292
+orig correct.  seed=42 harness_truthfulqa_mc_0   mae_w=0.0142 mae_unw=0.0406
+orig correct.  seed=42 gsm8k                     mae_w=0.0439 mae_unw=0.1598
+orig correct.  seed=42 winogrande                mae_w=0.0226 mae_unw=0.1911
+orig correct.  seed=42 arc                       mae_w=0.0292 mae_unw=0.0593
+orig correct.  seed=42 hellaswag                 mae_w=0.0126 mae_unw=0.1330
+orig correct.  seed=42 mmlu                      mae_w=0.0189 mae_unw=0.0316
+orig correct.  seed= 0 harness_truthfulqa_mc_0   mae_w=0.0157 mae_unw=0.0499
+orig correct.  seed= 0 gsm8k                     mae_w=0.0441 mae_unw=0.1396
+orig correct.  seed= 0 winogrande                mae_w=0.0317 mae_unw=0.1824
+orig correct.  seed= 0 arc                       mae_w=0.0314 mae_unw=0.0658
+orig correct.  seed= 0 hellaswag                 mae_w=0.0105 mae_unw=0.1876
+orig correct.  seed= 0 mmlu                      mae_w=0.0158 mae_unw=0.0631
+orig correct.  seed= 1 harness_truthfulqa_mc_0   mae_w=0.0161 mae_unw=0.0407
+orig correct.  seed= 1 gsm8k                     mae_w=0.0402 mae_unw=0.1590
+orig correct.  seed= 1 winogrande                mae_w=0.0285 mae_unw=0.1785
+orig correct.  seed= 1 arc                       mae_w=0.0262 mae_unw=0.0668
+orig correct.  seed= 1 hellaswag                 mae_w=0.0114 mae_unw=0.1281
+orig correct.  seed= 1 mmlu                      mae_w=0.0164 mae_unw=0.0778
+orig correct.  seed= 2 harness_truthfulqa_mc_0   mae_w=0.0167 mae_unw=0.0374
+orig correct.  seed= 2 gsm8k                     mae_w=0.0362 mae_unw=0.1685
+orig correct.  seed= 2 winogrande                mae_w=0.0288 mae_unw=0.1770
+orig correct.  seed= 2 arc                       mae_w=0.0274 mae_unw=0.0552
+orig correct.  seed= 2 hellaswag                 mae_w=0.0121 mae_unw=0.1482
+orig correct.  seed= 2 mmlu                      mae_w=0.0169 mae_unw=0.0301
+orig correct.  seed= 3 harness_truthfulqa_mc_0   mae_w=0.0157 mae_unw=0.0370
+orig correct.  seed= 3 gsm8k                     mae_w=0.0502 mae_unw=0.1507
+orig correct.  seed= 3 winogrande                mae_w=0.0286 mae_unw=0.1795
+orig correct.  seed= 3 arc                       mae_w=0.0283 mae_unw=0.0532
+orig correct.  seed= 3 hellaswag                 mae_w=0.0125 mae_unw=0.1512
+orig correct.  seed= 3 mmlu                      mae_w=0.0198 mae_unw=0.0327
+ours seed=42 harness_truthfulqa_mc_0   helpers_unweighted=0.0401 full_all_models=0.0434 full_test_models=0.0440
+ours seed= 0 harness_truthfulqa_mc_0   helpers_unweighted=0.0499 full_all_models=0.0449 full_test_models=0.0536
+ours seed= 1 harness_truthfulqa_mc_0   helpers_unweighted=0.0407 full_all_models=0.0558 full_test_models=0.0434
+ours seed= 2 harness_truthfulqa_mc_0   helpers_unweighted=0.0378 full_all_models=0.0497 full_test_models=0.0441
+ours seed= 3 harness_truthfulqa_mc_0   helpers_unweighted=0.0370 full_all_models=0.0451 full_test_models=0.0545
+ours seed=42 gsm8k                     helpers_unweighted=0.1473 full_all_models=0.0951 full_test_models=0.0458
+ours seed= 0 gsm8k                     helpers_unweighted=0.1396 full_all_models=0.1287 full_test_models=0.0374
+ours seed= 1 gsm8k                     helpers_unweighted=0.1536 full_all_models=0.1349 full_test_models=0.0447
+ours seed= 2 gsm8k                     helpers_unweighted=0.1685 full_all_models=0.1246 full_test_models=0.0403
+ours seed= 3 gsm8k                     helpers_unweighted=0.1507 full_all_models=0.1492 full_test_models=0.0334
+ours seed=42 winogrande                helpers_unweighted=0.2052 full_all_models=0.1975 full_test_models=0.2112
+ours seed= 0 winogrande                helpers_unweighted=0.1887 full_all_models=0.1864 full_test_models=0.1864
+ours seed= 1 winogrande                helpers_unweighted=0.1694 full_all_models=0.1888 full_test_models=0.2048
+ours seed= 2 winogrande                helpers_unweighted=0.1594 full_all_models=0.1936 full_test_models=0.2190
+ours seed= 3 winogrande                helpers_unweighted=0.1795 full_all_models=0.1889 full_test_models=0.2007
+ours seed=42 arc                       helpers_unweighted=0.0593 full_all_models=0.0804 full_test_models=0.0790
+ours seed= 0 arc                       helpers_unweighted=0.0658 full_all_models=0.0837 full_test_models=0.0914
+ours seed= 1 arc                       helpers_unweighted=0.0623 full_all_models=0.0784 full_test_models=0.0857
+ours seed= 2 arc                       helpers_unweighted=0.0552 full_all_models=0.0770 full_test_models=0.0875
+ours seed= 3 arc                       helpers_unweighted=0.0711 full_all_models=0.0812 full_test_models=0.0827
+ours seed=42 hellaswag                 helpers_unweighted=0.1330 full_all_models=0.1853 full_test_models=0.2231
+ours seed= 0 hellaswag                 helpers_unweighted=0.1876 full_all_models=0.2018 full_test_models=0.2093
+ours seed= 1 hellaswag                 helpers_unweighted=0.1281 full_all_models=0.2138 full_test_models=0.1886
+ours seed= 2 hellaswag                 helpers_unweighted=0.1482 full_all_models=0.1941 full_test_models=0.2054
+ours seed= 3 hellaswag                 helpers_unweighted=0.1609 full_all_models=0.1799 full_test_models=0.2379
+ours seed=42 mmlu                      helpers_unweighted=0.0561 full_all_models=0.0713 full_test_models=0.1147
+ours seed= 0 mmlu                      helpers_unweighted=0.0453 full_all_models=0.0611 full_test_models=0.0809
+ours seed= 1 mmlu                      helpers_unweighted=0.0589 full_all_models=0.0721 full_test_models=0.0866
+ours seed= 2 mmlu                      helpers_unweighted=0.0690 full_all_models=0.0526 full_test_models=0.0907
+ours seed= 3 mmlu                      helpers_unweighted=0.0535 full_all_models=0.0699 full_test_models=0.0935
+# tinyBenchmarks: blocked
+
+env_ok=False (original pipeline reproduces notebook MAE within 0.003)
+
+| scenario | notebook (irt) | orig irt | orig correct. weighted | orig correct. unweighted | ours helpers | ours full (all models) | ours full (test models) | anchor jaccard |
+|---|---|---|---|---|---|---|---|---|
+| harness_truthfulqa_mc_0 | 0.016 | 0.0190 | 0.0157±0.0008 | 0.0411±0.0047 | 0.0411±0.0046 | 0.0478±0.0045 | 0.0479±0.0050 | 0.98 |
+| gsm8k | 0.019 | 0.0255 | 0.0429±0.0046 | 0.1555±0.0098 | 0.1519±0.0095 | 0.1265±0.0178 | 0.0403±0.0046 | 0.40 |
+| winogrande | 0.024 | 0.0263 | 0.0281±0.0030 | 0.1817±0.0050 | 0.1805±0.0158 | 0.1911±0.0040 | 0.2044±0.0109 | 0.43 |
+| arc | 0.023 | 0.0177 | 0.0285±0.0017 | 0.0601±0.0055 | 0.0628±0.0055 | 0.0801±0.0023 | 0.0853±0.0042 | 1.00 |
+| hellaswag | 0.020 | 0.0117 | 0.0118±0.0008 | 0.1496±0.0209 | 0.1516±0.0214 | 0.1950±0.0120 | 0.2128±0.0167 | 1.00 |
+| mmlu | 0.028 | 0.0223 | 0.0176±0.0015 | 0.0470±0.0197 | 0.0566±0.0077 | 0.0654±0.0075 | 0.0933±0.0115 | 0.17 |

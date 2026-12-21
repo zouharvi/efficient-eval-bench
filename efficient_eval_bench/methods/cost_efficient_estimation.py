@@ -100,7 +100,9 @@ def cost_efficient_estimation_budgets(
                 K_x = K[best_item]
                 theta = theta + C @ (a_x * (y_obs - p_x) * K_x)
 
-            model_scores[m] = [data[i]["scores"][m] for i in administered]
+            pred = scipy.special.expit(np.clip(alpha * (K @ theta - delta), -20.0, 20.0))
+            pred[administered] = [data[i]["scores"][m] for i in administered]
+            model_scores[m] = pred.tolist()
 
         results_map[budget] = model_scores
 

@@ -1,6 +1,6 @@
 import numpy as np
 
-from efficient_eval_bench.methods import Budgets, Data, ModelScoresAtBudget
+from efficient_eval_bench.methods import Budgets, Data, ModelScoresAtBudget, subset_scores
 
 
 def efficient_benchmarking_apis_budgets(
@@ -58,9 +58,9 @@ def efficient_benchmarking_apis_budgets(
 
             c = counts[avail]
             means = sums[avail] / c
-            var = np.maximum(1e-8, (sum_sqs[avail] - (sums[avail] ** 2) / c) / np.maximum(1, c - 1))
-            stds = np.where(c > 1, np.sqrt(var), 0.2)
-            sems = np.maximum(1e-4, stds / np.sqrt(c))
+            # one pseudo-observation with variance 0.25 keeps the posterior from collapsing on identical outcomes
+            var = (sum_sqs[avail] - (sums[avail] ** 2) / c + 0.25) / c
+            sems = np.sqrt(var / c)
 
             batch_limit = min(BATCH_SIZE, int(budget - cost) + 1)
             samples = rng.normal(loc=means, scale=sems, size=(batch_limit, len(avail)))
@@ -83,6 +83,7 @@ def efficient_benchmarking_apis_budgets(
             if added == 0:
                 break
 
-        results_map[budget] = {models[i]: list(model_scores[i]) for i in range(n_models)}
+        # each model's items are a prefix of the data order
+        results_map[budget] = {models[i]: subset_scores(data, models[i], range(item_indices[i])) for i in range(n_models)}
 
     return [results_map[b] for b in budgets]

@@ -1,0 +1,2431 @@
+[families."IRT & Adaptive Testing"]
+count = 9
+methods = [ "IRT Chatbots", "ATLAS (CAT)", "Fluid Benchmarking (CAT)", "Confident Rankings (Continuous CAT)", "Lost in Benchmarks (PSN-IRT)", "Lost in Benchmarks (4PL Baseline)", "Cost-Efficient Estimation (OED)", "Scaling Law IRT Recovery", "IQ Test for LLMs (Factor Analysis)",]
+
+[families."Proxy Regression"]
+count = 5
+methods = [ "SparseEval", "mRMR", "100 Instances", "Tailored Benchmarks", "Optimal Eval Efficiency",]
+
+[families."Heuristic Filtering"]
+count = 6
+methods = [ "Metric Variance", "Metric Average (difficulty)", "Metric Consistency", "SMART Filtering", "DiffUse", "Efficient Benchmarking (Greedy)",]
+
+[families."Reweighted Coresets"]
+count = 14
+methods = [ "Scales++", "Tiny Benchmarks (IRT)", "Tiny Benchmarks (clustering)", "Anchor Points", "Bias Bounded (Submodular)", "Neyman Allocation (proxy)", "Neyman Allocation (oracle)", "Neyman Allocation (proportional)", "Active Testing (LURE)", "Select Label Evaluate", "Misses the Mark (AIPW)", "HASE", "CollabEval", "FAQ",]
+
+[families."Bandits & Arenas"]
+count = 14
+methods = [ "UCB", "Weighted Sampling", "Weighted Sampling w/ Priors", "Weighted Sampling w/ Priors Corrected", "Thompson Sampling (APIs)", "SySRs Bandit", "Cost-Aware Gittins", "LLM-Selector", "SELECT-LLM", "Just Enough Data (GST)", "Valid Best Model (PULSE)", "Arena-Lite", "Adaptive-Arena", "Active Evaluation (Beat-the-Mean)",]
+
+[metric_correlation.base]
+r = 0.9962631907321384
+
+[metric_correlation."Metric noise 0.5"]
+r = 0.6757970425649933
+
+[metric_correlation."Metric noise 1.0"]
+r = 0.3752186897566977
+
+[metric_correlation."Metric noise 2.0"]
+r = 0.18597410819392005
+
+[calibration_41b_family."IRT & Adaptive Testing".4]
+corr_tau = 0.7718518518518519
+corr_wtau = 0.7801120144534779
+mae_model = 0.09162223571313671
+mae_item = 0.19280253781957038
+
+[calibration_41b_family."IRT & Adaptive Testing".16]
+corr_tau = 0.8948148148148147
+corr_wtau = 0.9069846431797652
+mae_model = 0.051915806392708846
+mae_item = 0.18231680965392874
+
+[calibration_41b_family."IRT & Adaptive Testing".64]
+corr_tau = 0.8622222222222222
+corr_wtau = 0.9010803974706414
+mae_model = 0.033953992746591284
+mae_item = 0.17650511682355044
+
+[calibration_41b_family."IRT & Adaptive Testing".256]
+corr_tau = 0.8370370370370371
+corr_wtau = 0.8311038843721771
+mae_model = 0.032320544587337935
+mae_item = 0.17717466388773825
+
+[calibration_41b_family."Proxy Regression".4]
+corr_tau = 0.8933333333333333
+corr_wtau = 0.8847089430894309
+mae_model = 0.013713868857960262
+mae_item = 0.22615817963469506
+
+[calibration_41b_family."Proxy Regression".16]
+corr_tau = 0.9653333333333334
+corr_wtau = 0.9648780487804878
+mae_model = 0.007279704584781417
+mae_item = 0.21524015496202678
+
+[calibration_41b_family."Proxy Regression".64]
+corr_tau = 0.9386666666666666
+corr_wtau = 0.9547056910569106
+mae_model = 0.01640394874197233
+mae_item = 0.22160190981439168
+
+[calibration_41b_family."Proxy Regression".256]
+corr_tau = 0.8346666666666668
+corr_wtau = 0.857769105691057
+mae_model = 0.03735446786207494
+mae_item = 0.24387479392364578
+
+[calibration_41b_family."Heuristic Filtering".4]
+corr_tau = 0.8949746950833908
+corr_wtau = 0.9142587568346215
+mae_model = 0.14316843802973933
+mae_item = 0.31898607999049244
+
+[calibration_41b_family."Heuristic Filtering".16]
+corr_tau = 0.9044444444444445
+corr_wtau = 0.9321951219512195
+mae_model = 0.1255181163836195
+mae_item = 0.31663465043727873
+
+[calibration_41b_family."Heuristic Filtering".64]
+corr_tau = 0.8733333333333334
+corr_wtau = 0.9163468834688347
+mae_model = 0.11249532021328719
+mae_item = 0.31677697712092767
+
+[calibration_41b_family."Heuristic Filtering".256]
+corr_tau = 0.8577777777777778
+corr_wtau = 0.8742872628726287
+mae_model = 0.11358804258735515
+mae_item = 0.31761050678703007
+
+[calibration_41b_family."Reweighted Coresets".4]
+corr_tau = 0.8266666666666668
+corr_wtau = 0.8429500580720093
+mae_model = 0.02946881333809213
+mae_item = 0.29046348341873557
+
+[calibration_41b_family."Reweighted Coresets".16]
+corr_tau = 0.8161904761904761
+corr_wtau = 0.8477119628339141
+mae_model = 0.026196300943520132
+mae_item = 0.28183759550212356
+
+[calibration_41b_family."Reweighted Coresets".64]
+corr_tau = 0.8219047619047621
+corr_wtau = 0.8486875725900117
+mae_model = 0.026428717433726382
+mae_item = 0.28104722915820546
+
+[calibration_41b_family."Reweighted Coresets".256]
+corr_tau = 0.8009523809523811
+corr_wtau = 0.8530731707317073
+mae_model = 0.029232901811831028
+mae_item = 0.2805981416521076
+
+[calibration_41b_family."Bandits & Arenas".4]
+corr_tau = 0.6865007065317625
+corr_wtau = 0.7230563134132313
+mae_model = 0.047744606449998984
+mae_item = 0.27335378967573976
+
+[calibration_41b_family."Bandits & Arenas".16]
+corr_tau = 0.6865007065317625
+corr_wtau = 0.7230563134132313
+mae_model = 0.04774460644999897
+mae_item = 0.27335378967573976
+
+[calibration_41b_family."Bandits & Arenas".64]
+corr_tau = 0.6865007065317625
+corr_wtau = 0.7230563134132313
+mae_model = 0.047744606449998984
+mae_item = 0.27335378967573976
+
+[calibration_41b_family."Bandits & Arenas".256]
+corr_tau = 0.6865007065317625
+corr_wtau = 0.7230563134132313
+mae_model = 0.047744606449998984
+mae_item = 0.27335378967573976
+
+[calibration_41b_family."Random (uniform)".4]
+corr_tau = 0.6755555555555557
+corr_wtau = 0.7286937669376694
+mae_model = 0.02530100997797912
+mae_item = 0.28423032197948617
+
+[calibration_41b_family."Random (uniform)".16]
+corr_tau = 0.6755555555555557
+corr_wtau = 0.7286937669376694
+mae_model = 0.02530100997797912
+mae_item = 0.28423032197948617
+
+[calibration_41b_family."Random (uniform)".64]
+corr_tau = 0.6755555555555557
+corr_wtau = 0.7286937669376694
+mae_model = 0.02530100997797912
+mae_item = 0.28423032197948617
+
+[calibration_41b_family."Random (uniform)".256]
+corr_tau = 0.6755555555555557
+corr_wtau = 0.7286937669376694
+mae_model = 0.025301009977979128
+mae_item = 0.28423032197948617
+
+[calibration_41b_method."Metric Variance".4]
+corr_tau = 0.9733333333333334
+corr_wtau = 0.9891382113821138
+mae_model = 0.09426439396370623
+mae_item = 0.2950222633592646
+
+[calibration_41b_method."Metric Variance".16]
+corr_tau = 0.9466666666666669
+corr_wtau = 0.9869918699186992
+mae_model = 0.07701229868853153
+mae_item = 0.2971259871917487
+
+[calibration_41b_method."Metric Variance".64]
+corr_tau = 0.9066666666666666
+corr_wtau = 0.9658536585365856
+mae_model = 0.06099261923252243
+mae_item = 0.29881006632903917
+
+[calibration_41b_method."Metric Variance".256]
+corr_tau = 0.8933333333333333
+corr_wtau = 0.8898211382113821
+mae_model = 0.06362849640840221
+mae_item = 0.29983553279158875
+
+[calibration_41b_method."Metric Average (difficulty)".4]
+corr_tau = 0.6498481705003446
+corr_wtau = 0.7221704271865912
+mae_model = 0.4394411879447457
+mae_item = 0.4501476592187587
+
+[calibration_41b_method."Metric Average (difficulty)".16]
+corr_tau = 0.7466666666666667
+corr_wtau = 0.776
+mae_model = 0.41311560587212404
+mae_item = 0.43090663600456525
+
+[calibration_41b_method."Metric Average (difficulty)".64]
+corr_tau = 0.7733333333333334
+corr_wtau = 0.831609756097561
+mae_model = 0.40611028707272007
+mae_item = 0.4262053398484954
+
+[calibration_41b_method."Metric Average (difficulty)".256]
+corr_tau = 0.7466666666666667
+corr_wtau = 0.7948617886178863
+mae_model = 0.4055032218131881
+mae_item = 0.4255721588286998
+
+[calibration_41b_method."Metric Consistency".4]
+corr_tau = 1.0
+corr_wtau = 1.0
+mae_model = 0.10481017354811314
+mae_item = 0.29237707201390994
+
+[calibration_41b_method."Metric Consistency".16]
+corr_tau = 0.9600000000000002
+corr_wtau = 0.9665691056910569
+mae_model = 0.08586382154814216
+mae_item = 0.29224965525929675
+
+[calibration_41b_method."Metric Consistency".64]
+corr_tau = 0.9066666666666666
+corr_wtau = 0.9395121951219512
+mae_model = 0.059068152769301795
+mae_item = 0.29243617015764356
+
+[calibration_41b_method."Metric Consistency".256]
+corr_tau = 0.8933333333333333
+corr_wtau = 0.9165528455284553
+mae_model = 0.061868911871729285
+mae_item = 0.2949776798774472
+
+[calibration_41b_method.UCB.4]
+corr_tau = 0.6533333333333334
+corr_wtau = 0.5992195121951219
+mae_model = 0.027229955796772686
+mae_item = 0.28378221484763627
+
+[calibration_41b_method.UCB.16]
+corr_tau = 0.6533333333333334
+corr_wtau = 0.5992195121951219
+mae_model = 0.027229955796772686
+mae_item = 0.28378221484763627
+
+[calibration_41b_method.UCB.64]
+corr_tau = 0.6533333333333334
+corr_wtau = 0.5992195121951219
+mae_model = 0.027229955796772686
+mae_item = 0.28378221484763627
+
+[calibration_41b_method.UCB.256]
+corr_tau = 0.6533333333333334
+corr_wtau = 0.5992195121951219
+mae_model = 0.027229955796772686
+mae_item = 0.28378221484763627
+
+[calibration_41b_method."Tailored Benchmarks".4]
+corr_tau = 0.48000000000000015
+corr_wtau = 0.42679674796747963
+mae_model = 0.052218204285341706
+mae_item = 0.24737035511143052
+
+[calibration_41b_method."Tailored Benchmarks".16]
+corr_tau = 0.8533333333333333
+corr_wtau = 0.8510569105691058
+mae_model = 0.019794996456060178
+mae_item = 0.19067354059644487
+
+[calibration_41b_method."Tailored Benchmarks".64]
+corr_tau = 0.8666666666666668
+corr_wtau = 0.8859186991869921
+mae_model = 0.018207933681308935
+mae_item = 0.16724528643364056
+
+[calibration_41b_method."Tailored Benchmarks".256]
+corr_tau = 0.7866666666666668
+corr_wtau = 0.7970731707317075
+mae_model = 0.024266472578882845
+mae_item = 0.15920090499589704
+
+[calibration_41b_method."Anchor Points".4]
+corr_tau = 0.8933333333333333
+corr_wtau = 0.8770731707317072
+mae_model = 0.021285125251579523
+mae_item = 0.2845840992683154
+
+[calibration_41b_method."Anchor Points".16]
+corr_tau = 0.8400000000000001
+corr_wtau = 0.8500162601626016
+mae_model = 0.016320355561189274
+mae_item = 0.2821302856554895
+
+[calibration_41b_method."Anchor Points".64]
+corr_tau = 0.8266666666666668
+corr_wtau = 0.8652357723577238
+mae_model = 0.020869169210802722
+mae_item = 0.28144960838879624
+
+[calibration_41b_method."Anchor Points".256]
+corr_tau = 0.8133333333333335
+corr_wtau = 0.8558048780487806
+mae_model = 0.030756013866208964
+mae_item = 0.2805786397180331
+
+[calibration_41b_method."Tiny Benchmarks (clustering)".4]
+corr_tau = 0.8000000000000002
+corr_wtau = 0.8328455284552845
+mae_model = 0.026033547337603703
+mae_item = 0.3923947243235394
+
+[calibration_41b_method."Tiny Benchmarks (clustering)".16]
+corr_tau = 0.7466666666666668
+corr_wtau = 0.7559674796747968
+mae_model = 0.01755649660603542
+mae_item = 0.2913242497204986
+
+[calibration_41b_method."Tiny Benchmarks (clustering)".64]
+corr_tau = 0.8133333333333335
+corr_wtau = 0.7853008130081301
+mae_model = 0.01981675789278614
+mae_item = 0.2943968183527246
+
+[calibration_41b_method."Tiny Benchmarks (clustering)".256]
+corr_tau = 0.7466666666666667
+corr_wtau = 0.7598048780487805
+mae_model = 0.032123288749195615
+mae_item = 0.2970234901890648
+
+[calibration_41b_method."Tiny Benchmarks (IRT)".4]
+corr_tau = 0.9066666666666666
+corr_wtau = 0.8921626016260162
+mae_model = 0.010488835871740173
+mae_item = 0.2825259635083288
+
+[calibration_41b_method."Tiny Benchmarks (IRT)".16]
+corr_tau = 0.8800000000000001
+corr_wtau = 0.8795447154471544
+mae_model = 0.01344691861351337
+mae_item = 0.28997254045841436
+
+[calibration_41b_method."Tiny Benchmarks (IRT)".64]
+corr_tau = 0.8533333333333333
+corr_wtau = 0.8212682926829269
+mae_model = 0.020598383748836664
+mae_item = 0.28460221992601314
+
+[calibration_41b_method."Tiny Benchmarks (IRT)".256]
+corr_tau = 0.7733333333333334
+corr_wtau = 0.8991219512195121
+mae_model = 0.026511384997196713
+mae_item = 0.2809599545250253
+
+[calibration_41b_method.mRMR.4]
+corr_tau = 1.0
+corr_wtau = 1.0
+mae_model = 0.0020215693050638873
+mae_item = 0.2868762122993025
+
+[calibration_41b_method.mRMR.16]
+corr_tau = 1.0
+corr_wtau = 1.0
+mae_model = 0.001644459409015307
+mae_item = 0.2890752614895675
+
+[calibration_41b_method.mRMR.64]
+corr_tau = 0.9866666666666667
+corr_wtau = 0.9765853658536585
+mae_model = 0.00406014180533462
+mae_item = 0.29257903563175336
+
+[calibration_41b_method.mRMR.256]
+corr_tau = 0.9466666666666667
+corr_wtau = 0.9505691056910569
+mae_model = 0.007001241936849124
+mae_item = 0.2918162519670157
+
+[calibration_41b_method."Lost in Benchmarks (PSN-IRT)".4]
+corr_tau = 0.8133333333333332
+corr_wtau = 0.8264715447154473
+mae_model = 0.1131970425596994
+mae_item = 0.3034279283608841
+
+[calibration_41b_method."Lost in Benchmarks (PSN-IRT)".16]
+corr_tau = 0.8400000000000001
+corr_wtau = 0.9057560975609757
+mae_model = 0.08889958853125583
+mae_item = 0.2933461921477126
+
+[calibration_41b_method."Lost in Benchmarks (PSN-IRT)".64]
+corr_tau = 0.8133333333333335
+corr_wtau = 0.8869593495934961
+mae_model = 0.088640966615242
+mae_item = 0.2986418370210006
+
+[calibration_41b_method."Lost in Benchmarks (PSN-IRT)".256]
+corr_tau = 0.8933333333333333
+corr_wtau = 0.9332032520325203
+mae_model = 0.07591349457910052
+mae_item = 0.29720523264254994
+
+[calibration_41b_method."Lost in Benchmarks (4PL Baseline)".4]
+corr_tau = 0.8400000000000001
+corr_wtau = 0.8803252032520325
+mae_model = 0.1349994248253522
+mae_item = 0.3060981296690364
+
+[calibration_41b_method."Lost in Benchmarks (4PL Baseline)".16]
+corr_tau = 0.9199999999999999
+corr_wtau = 0.912130081300813
+mae_model = 0.08884491750115582
+mae_item = 0.29729157081009416
+
+[calibration_41b_method."Lost in Benchmarks (4PL Baseline)".64]
+corr_tau = 0.9199999999999999
+corr_wtau = 0.9497886178861789
+mae_model = 0.06001647401632939
+mae_item = 0.2955213100724796
+
+[calibration_41b_method."Lost in Benchmarks (4PL Baseline)".256]
+corr_tau = 0.8800000000000001
+corr_wtau = 0.9176585365853658
+mae_model = 0.06253940921084818
+mae_item = 0.2955704345585661
+
+[calibration_41b_method."Neyman Allocation (proxy)".4]
+corr_tau = 0.7733333333333334
+corr_wtau = 0.7719674796747966
+mae_model = 0.026856044818026847
+mae_item = 0.2835895425048342
+
+[calibration_41b_method."Neyman Allocation (proxy)".16]
+corr_tau = 0.8400000000000002
+corr_wtau = 0.8579512195121952
+mae_model = 0.02569768443781712
+mae_item = 0.2834899473032725
+
+[calibration_41b_method."Neyman Allocation (proxy)".64]
+corr_tau = 0.8133333333333332
+corr_wtau = 0.8334308943089432
+mae_model = 0.028635967566145802
+mae_item = 0.2838161871459016
+
+[calibration_41b_method."Neyman Allocation (proxy)".256]
+corr_tau = 0.8933333333333333
+corr_wtau = 0.9529756097560977
+mae_model = 0.026127132518414347
+mae_item = 0.28362493136801653
+
+[calibration_41b_method."Neyman Allocation (oracle)".4]
+corr_tau = 0.8266666666666668
+corr_wtau = 0.8647804878048782
+mae_model = 0.025137262992565718
+mae_item = 0.2826011231892984
+
+[calibration_41b_method."Neyman Allocation (oracle)".16]
+corr_tau = 0.8000000000000002
+corr_wtau = 0.8262764227642277
+mae_model = 0.022972548915503075
+mae_item = 0.28273441779809055
+
+[calibration_41b_method."Neyman Allocation (oracle)".64]
+corr_tau = 0.7466666666666668
+corr_wtau = 0.7765203252032521
+mae_model = 0.022324632263866145
+mae_item = 0.28290463721520964
+
+[calibration_41b_method."Neyman Allocation (oracle)".256]
+corr_tau = 0.8800000000000001
+corr_wtau = 0.8939837398373985
+mae_model = 0.02588955620770672
+mae_item = 0.28236869891663313
+
+[calibration_41b_method."Neyman Allocation (proportional)".4]
+corr_tau = 0.8266666666666668
+corr_wtau = 0.8411056910569105
+mae_model = 0.021936997404715268
+mae_item = 0.28347163711311973
+
+[calibration_41b_method."Neyman Allocation (proportional)".16]
+corr_tau = 0.8133333333333332
+corr_wtau = 0.832650406504065
+mae_model = 0.02752958861602451
+mae_item = 0.28382708665228695
+
+[calibration_41b_method."Neyman Allocation (proportional)".64]
+corr_tau = 0.8800000000000001
+corr_wtau = 0.9120000000000001
+mae_model = 0.025567764834329078
+mae_item = 0.28330605805166514
+
+[calibration_41b_method."Neyman Allocation (proportional)".256]
+corr_tau = 0.8666666666666666
+corr_wtau = 0.8828617886178861
+mae_model = 0.02607087938562123
+mae_item = 0.28312217502715015
+
+[calibration_41b_method."Optimal Eval Efficiency".4]
+corr_tau = 1.0
+corr_wtau = 1.0
+mae_model = 0.0020987588304895457
+mae_item = 0.28306852005265426
+
+[calibration_41b_method."Optimal Eval Efficiency".16]
+corr_tau = 1.0
+corr_wtau = 1.0
+mae_model = 0.0026543922576699095
+mae_item = 0.2823213179693115
+
+[calibration_41b_method."Optimal Eval Efficiency".64]
+corr_tau = 0.9733333333333334
+corr_wtau = 0.9899837398373984
+mae_model = 0.004416141778160713
+mae_item = 0.2831549941088986
+
+[calibration_41b_method."Optimal Eval Efficiency".256]
+corr_tau = 0.9200000000000002
+corr_wtau = 0.9129756097560975
+mae_model = 0.0077677817165932705
+mae_item = 0.28211526227002115
+
+[calibration_41b_method."IRT Chatbots".4]
+corr_tau = -0.04000000000000003
+corr_wtau = -0.12891056910569093
+mae_model = 0.35515459398200777
+mae_item = 0.35713403045200565
+
+[calibration_41b_method."IRT Chatbots".16]
+corr_tau = 0.8933333333333333
+corr_wtau = 0.8863089430894309
+mae_model = 0.09456856129236522
+mae_item = 0.20204042535950012
+
+[calibration_41b_method."IRT Chatbots".64]
+corr_tau = 0.8666666666666668
+corr_wtau = 0.8596422764227641
+mae_model = 0.022282914740311292
+mae_item = 0.15467937794793704
+
+[calibration_41b_method."IRT Chatbots".256]
+corr_tau = 0.7333333333333334
+corr_wtau = 0.6613333333333333
+mae_model = 0.02065988481345729
+mae_item = 0.16234043013974078
+
+[calibration_41b_method."SySRs Bandit".4]
+corr_tau = 0.7733333333333333
+corr_wtau = 0.8746016260162601
+mae_model = 0.026025147364493385
+mae_item = 0.27307956165399033
+
+[calibration_41b_method."SySRs Bandit".16]
+corr_tau = 0.7733333333333333
+corr_wtau = 0.8746016260162601
+mae_model = 0.026025147364493385
+mae_item = 0.27307956165399033
+
+[calibration_41b_method."SySRs Bandit".64]
+corr_tau = 0.7733333333333333
+corr_wtau = 0.8746016260162601
+mae_model = 0.02602514736449339
+mae_item = 0.27307956165399033
+
+[calibration_41b_method."SySRs Bandit".256]
+corr_tau = 0.7733333333333333
+corr_wtau = 0.8746016260162601
+mae_model = 0.026025147364493385
+mae_item = 0.27307956165399033
+
+[calibration_41b_method."Active Testing (LURE)".4]
+corr_tau = 0.8666666666666668
+corr_wtau = 0.8872195121951221
+mae_model = 0.08810441450771242
+mae_item = 0.29539497496775047
+
+[calibration_41b_method."Active Testing (LURE)".16]
+corr_tau = 0.8666666666666668
+corr_wtau = 0.912260162601626
+mae_model = 0.07855020540681694
+mae_item = 0.29194717725392294
+
+[calibration_41b_method."Active Testing (LURE)".64]
+corr_tau = 0.8666666666666668
+corr_wtau = 0.8920975609756097
+mae_model = 0.0639397464096203
+mae_item = 0.2901827318551628
+
+[calibration_41b_method."Active Testing (LURE)".256]
+corr_tau = 0.8666666666666668
+corr_wtau = 0.9060813008130081
+mae_model = 0.05202250272033091
+mae_item = 0.2873942544997693
+
+[calibration_41b_method."ATLAS (CAT)".4]
+corr_tau = 0.8
+corr_wtau = 0.8757723577235772
+mae_model = 0.06262977076299102
+mae_item = 0.11893978304205759
+
+[calibration_41b_method."ATLAS (CAT)".16]
+corr_tau = 0.9333333333333333
+corr_wtau = 0.8829268292682926
+mae_model = 0.06220683861405758
+mae_item = 0.1505236256869047
+
+[calibration_41b_method."ATLAS (CAT)".64]
+corr_tau = 0.9200000000000002
+corr_wtau = 0.9594146341463414
+mae_model = 0.031313568667155275
+mae_item = 0.14537725088242393
+
+[calibration_41b_method."ATLAS (CAT)".256]
+corr_tau = 0.8533333333333335
+corr_wtau = 0.8340162601626016
+mae_model = 0.021706058265897065
+mae_item = 0.13782678822986666
+
+[calibration_41b_method."Just Enough Data (GST)".4]
+corr_tau = 0.8133333333333332
+corr_wtau = 0.8922276422764227
+mae_model = 0.02471330751423038
+mae_item = 0.28374927108811254
+
+[calibration_41b_method."Just Enough Data (GST)".16]
+corr_tau = 0.8133333333333332
+corr_wtau = 0.8922276422764227
+mae_model = 0.02471330751423038
+mae_item = 0.28374927108811254
+
+[calibration_41b_method."Just Enough Data (GST)".64]
+corr_tau = 0.8133333333333332
+corr_wtau = 0.8922276422764227
+mae_model = 0.02471330751423038
+mae_item = 0.28374927108811254
+
+[calibration_41b_method."Just Enough Data (GST)".256]
+corr_tau = 0.8133333333333332
+corr_wtau = 0.8922276422764227
+mae_model = 0.02471330751423038
+mae_item = 0.28374927108811254
+
+[calibration_41b_method."Misses the Mark (AIPW)".4]
+corr_tau = 0.9333333333333333
+corr_wtau = 0.9495284552845529
+mae_model = 0.008923966485557665
+mae_item = 0.2829392286076748
+
+[calibration_41b_method."Misses the Mark (AIPW)".16]
+corr_tau = 0.9066666666666666
+corr_wtau = 0.9395121951219512
+mae_model = 0.008680476213149001
+mae_item = 0.2829021872848851
+
+[calibration_41b_method."Misses the Mark (AIPW)".64]
+corr_tau = 0.9200000000000002
+corr_wtau = 0.9427642276422764
+mae_model = 0.010240181841237279
+mae_item = 0.2831415579000492
+
+[calibration_41b_method."Misses the Mark (AIPW)".256]
+corr_tau = 0.8666666666666668
+corr_wtau = 0.9157073170731709
+mae_model = 0.013055740172059896
+mae_item = 0.2832649139205231
+
+[calibration_41b_method."Confident Rankings (Continuous CAT)".4]
+corr_tau = 0.9200000000000002
+corr_wtau = 0.9629268292682926
+mae_model = 0.060928940727935546
+mae_item = 0.1526098543620233
+
+[calibration_41b_method."Confident Rankings (Continuous CAT)".16]
+corr_tau = 0.9066666666666666
+corr_wtau = 0.9364552845528455
+mae_model = 0.034515844967789366
+mae_item = 0.12623549511376447
+
+[calibration_41b_method."Confident Rankings (Continuous CAT)".64]
+corr_tau = 0.8933333333333333
+corr_wtau = 0.9538211382113821
+mae_model = 0.010302577882663023
+mae_item = 0.1181308946738386
+
+[calibration_41b_method."Confident Rankings (Continuous CAT)".256]
+corr_tau = 0.9066666666666666
+corr_wtau = 0.9386666666666666
+mae_model = 0.011552366821481879
+mae_item = 0.11956381673467967
+
+[calibration_41b_method."Valid Best Model (PULSE)".4]
+corr_tau = 0.7333333333333334
+corr_wtau = 0.8833170731707318
+mae_model = 0.030533728969016554
+mae_item = 0.27535374947843366
+
+[calibration_41b_method."Valid Best Model (PULSE)".16]
+corr_tau = 0.7333333333333334
+corr_wtau = 0.8833170731707318
+mae_model = 0.030533728969016554
+mae_item = 0.27535374947843366
+
+[calibration_41b_method."Valid Best Model (PULSE)".64]
+corr_tau = 0.7333333333333334
+corr_wtau = 0.8833170731707318
+mae_model = 0.03053372896901655
+mae_item = 0.27535374947843366
+
+[calibration_41b_method."Valid Best Model (PULSE)".256]
+corr_tau = 0.7333333333333334
+corr_wtau = 0.8833170731707318
+mae_model = 0.030533728969016554
+mae_item = 0.27535374947843366
+
+[calibration_41b_method."Bias Bounded (Submodular)".4]
+corr_tau = 1.0
+corr_wtau = 1.0
+mae_model = 0.002203664808838216
+mae_item = 0.2933553758104318
+
+[calibration_41b_method."Bias Bounded (Submodular)".16]
+corr_tau = 0.9200000000000002
+corr_wtau = 0.8998373983739839
+mae_model = 0.009350737177728144
+mae_item = 0.2903283991823501
+
+[calibration_41b_method."Bias Bounded (Submodular)".64]
+corr_tau = 0.9733333333333334
+corr_wtau = 0.9864715447154472
+mae_model = 0.01652834690865376
+mae_item = 0.2925874086322082
+
+[calibration_41b_method."Bias Bounded (Submodular)".256]
+corr_tau = 0.68
+corr_wtau = 0.7900487804878049
+mae_model = 0.029139958502968764
+mae_item = 0.295840631468296
+
+[calibration_41b_method."IQ Test for LLMs (Factor Analysis)".4]
+corr_tau = 0.8666666666666668
+corr_wtau = 0.8095609756097562
+mae_model = 0.013219846781749483
+mae_item = 0.08163819255442588
+
+[calibration_41b_method."IQ Test for LLMs (Factor Analysis)".16]
+corr_tau = 0.7866666666666668
+corr_wtau = 0.784
+mae_model = 0.03781303542117183
+mae_item = 0.14878796963886734
+
+[calibration_41b_method."IQ Test for LLMs (Factor Analysis)".64]
+corr_tau = 0.6799999999999999
+corr_wtau = 0.687479674796748
+mae_model = 0.03532001295776725
+mae_item = 0.155870377563794
+
+[calibration_41b_method."IQ Test for LLMs (Factor Analysis)".256]
+corr_tau = 0.6266666666666667
+corr_wtau = 0.5577235772357725
+mae_model = 0.036926630064089444
+mae_item = 0.16415134104201526
+
+[calibration_41b_method."Thompson Sampling (APIs)".4]
+corr_tau = 0.49576765581113413
+corr_wtau = 0.6178255399500622
+mae_model = 0.08098093631719146
+mae_item = 0.26348666470817117
+
+[calibration_41b_method."Thompson Sampling (APIs)".16]
+corr_tau = 0.49576765581113413
+corr_wtau = 0.6178255399500622
+mae_model = 0.08098093631719146
+mae_item = 0.26348666470817117
+
+[calibration_41b_method."Thompson Sampling (APIs)".64]
+corr_tau = 0.49576765581113413
+corr_wtau = 0.6178255399500622
+mae_model = 0.08098093631719146
+mae_item = 0.26348666470817117
+
+[calibration_41b_method."Thompson Sampling (APIs)".256]
+corr_tau = 0.49576765581113413
+corr_wtau = 0.6178255399500622
+mae_model = 0.08098093631719146
+mae_item = 0.26348666470817117
+
+[calibration_41b_method."Scales++".4]
+corr_tau = 0.6533333333333334
+corr_wtau = 0.7436747967479675
+mae_model = 0.02467014009558616
+mae_item = 0.282393043273826
+
+[calibration_41b_method."Scales++".16]
+corr_tau = 0.6533333333333334
+corr_wtau = 0.7436747967479675
+mae_model = 0.02467014009558616
+mae_item = 0.28239304327382597
+
+[calibration_41b_method."Scales++".64]
+corr_tau = 0.6533333333333334
+corr_wtau = 0.7436747967479675
+mae_model = 0.02467014009558616
+mae_item = 0.28239304327382597
+
+[calibration_41b_method."Scales++".256]
+corr_tau = 0.6533333333333334
+corr_wtau = 0.7436747967479675
+mae_model = 0.02467014009558616
+mae_item = 0.28239304327382597
+
+[calibration_41b_method."SMART Filtering".4]
+corr_tau = 0.9733333333333334
+corr_wtau = 0.9891382113821138
+mae_model = 0.09458226429565035
+mae_item = 0.2950249914272696
+
+[calibration_41b_method."SMART Filtering".16]
+corr_tau = 0.9333333333333333
+corr_wtau = 0.983739837398374
+mae_model = 0.07688029937276868
+mae_item = 0.2969258786664548
+
+[calibration_41b_method."SMART Filtering".64]
+corr_tau = 0.9200000000000002
+corr_wtau = 0.9691056910569106
+mae_model = 0.062269663022887486
+mae_item = 0.29897899284689433
+
+[calibration_41b_method."SMART Filtering".256]
+corr_tau = 0.8933333333333333
+corr_wtau = 0.8898211382113821
+mae_model = 0.06306108434757104
+mae_item = 0.2996830530409801
+
+[calibration_41b_method.DiffUse.4]
+corr_tau = 0.8266666666666668
+corr_wtau = 0.8077398373983741
+mae_model = 0.034640076173678286
+mae_item = 0.2848478041707174
+
+[calibration_41b_method.DiffUse.16]
+corr_tau = 0.9200000000000002
+corr_wtau = 0.9072520325203252
+mae_model = 0.031374632369800176
+mae_item = 0.28579360682272303
+
+[calibration_41b_method.DiffUse.64]
+corr_tau = 0.8533333333333333
+corr_wtau = 0.838829268292683
+mae_model = 0.027396984886032406
+mae_item = 0.28565813747415836
+
+[calibration_41b_method.DiffUse.256]
+corr_tau = 0.8400000000000002
+corr_wtau = 0.8487804878048781
+mae_model = 0.024651126028736432
+mae_item = 0.2855951133060601
+
+[calibration_41b_method."Select Label Evaluate".4]
+corr_tau = 0.8666666666666666
+corr_wtau = 0.8219186991869918
+mae_model = 0.07440487008700146
+mae_item = 0.29408142492370376
+
+[calibration_41b_method."Select Label Evaluate".16]
+corr_tau = 0.8933333333333335
+corr_wtau = 0.9196097560975609
+mae_model = 0.04053594445414449
+mae_item = 0.2888974459700715
+
+[calibration_41b_method."Select Label Evaluate".64]
+corr_tau = 0.7733333333333333
+corr_wtau = 0.7802926829268294
+mae_model = 0.044453472497659005
+mae_item = 0.2891990799282296
+
+[calibration_41b_method."Select Label Evaluate".256]
+corr_tau = 0.8533333333333335
+corr_wtau = 0.9230569105691057
+mae_model = 0.044590545502646864
+mae_item = 0.28954136272103637
+
+[calibration_41b_method.SparseEval.4]
+corr_tau = 1.0
+corr_wtau = 1.0
+mae_model = 0.008193233440865838
+mae_item = 0.29679241492545083
+
+[calibration_41b_method.SparseEval.16]
+corr_tau = 1.0
+corr_wtau = 1.0
+mae_model = 0.002297460749151771
+mae_item = 0.29221548441269385
+
+[calibration_41b_method.SparseEval.64]
+corr_tau = 1.0
+corr_wtau = 1.0
+mae_model = 0.0038594062957709035
+mae_item = 0.2928253210915803
+
+[calibration_41b_method.SparseEval.256]
+corr_tau = 0.9466666666666667
+corr_wtau = 0.9764552845528456
+mae_model = 0.007278728890889277
+mae_item = 0.29310119384621547
+
+[calibration_41b_method."Cost-Aware Gittins".4]
+corr_tau = 0.6666666666666669
+corr_wtau = 0.7217560975609756
+mae_model = 0.048898297209769855
+mae_item = 0.235335827739575
+
+[calibration_41b_method."Cost-Aware Gittins".16]
+corr_tau = 0.6666666666666669
+corr_wtau = 0.7217560975609756
+mae_model = 0.048898297209769855
+mae_item = 0.235335827739575
+
+[calibration_41b_method."Cost-Aware Gittins".64]
+corr_tau = 0.6666666666666669
+corr_wtau = 0.7217560975609756
+mae_model = 0.048898297209769855
+mae_item = 0.235335827739575
+
+[calibration_41b_method."Cost-Aware Gittins".256]
+corr_tau = 0.6666666666666669
+corr_wtau = 0.7217560975609756
+mae_model = 0.048898297209769855
+mae_item = 0.235335827739575
+
+[calibration_41b_method."Cost-Efficient Estimation (OED)".4]
+corr_tau = 1.0
+corr_wtau = 1.0
+mae_model = 0.01266833744520927
+mae_item = 0.055169930127652214
+
+[calibration_41b_method."Cost-Efficient Estimation (OED)".16]
+corr_tau = 0.96
+corr_wtau = 0.9665691056910569
+mae_model = 0.020871845889139144
+mae_item = 0.10851658934130373
+
+[calibration_41b_method."Cost-Efficient Estimation (OED)".64]
+corr_tau = 0.8800000000000001
+corr_wtau = 0.9141463414634146
+mae_model = 0.02342118681460086
+mae_item = 0.12470264764980679
+
+[calibration_41b_method."Cost-Efficient Estimation (OED)".256]
+corr_tau = 0.8800000000000001
+corr_wtau = 0.8405203252032521
+mae_model = 0.02628077144117851
+mae_item = 0.1263303268108671
+
+[calibration_41b_method.FAQ.4]
+corr_tau = 0.7600000000000001
+corr_wtau = 0.7972032520325203
+mae_model = 0.029167623460245096
+mae_item = 0.2590901238468006
+
+[calibration_41b_method.FAQ.16]
+corr_tau = 0.7600000000000001
+corr_wtau = 0.8072845528455286
+mae_model = 0.034646711952582086
+mae_item = 0.25836425189957113
+
+[calibration_41b_method.FAQ.64]
+corr_tau = 0.7333333333333336
+corr_wtau = 0.8012357723577237
+mae_model = 0.033799592532284296
+mae_item = 0.26008584651763256
+
+[calibration_41b_method.FAQ.256]
+corr_tau = 0.68
+corr_wtau = 0.7142113821138212
+mae_model = 0.03424857903633406
+mae_item = 0.2598678927885657
+
+[calibration_41b_method.Arena-Lite.4]
+corr_tau = 0.6546059348668045
+corr_wtau = 0.6042016751394621
+mae_model = 0.02878650959209299
+mae_item = 0.283928537861398
+
+[calibration_41b_method.Arena-Lite.16]
+corr_tau = 0.6546059348668045
+corr_wtau = 0.6042016751394621
+mae_model = 0.02878650959209299
+mae_item = 0.283928537861398
+
+[calibration_41b_method.Arena-Lite.64]
+corr_tau = 0.6546059348668045
+corr_wtau = 0.6042016751394621
+mae_model = 0.02878650959209299
+mae_item = 0.28392853786139804
+
+[calibration_41b_method.Arena-Lite.256]
+corr_tau = 0.6546059348668045
+corr_wtau = 0.6042016751394621
+mae_model = 0.02878650959209299
+mae_item = 0.283928537861398
+
+[calibration_41b_method.Adaptive-Arena.4]
+corr_tau = 0.6606363007667356
+corr_wtau = 0.611850603590024
+mae_model = 0.029098733085101535
+mae_item = 0.28370780968454945
+
+[calibration_41b_method.Adaptive-Arena.16]
+corr_tau = 0.6606363007667356
+corr_wtau = 0.611850603590024
+mae_model = 0.029098733085101535
+mae_item = 0.28370780968454945
+
+[calibration_41b_method.Adaptive-Arena.64]
+corr_tau = 0.6606363007667356
+corr_wtau = 0.611850603590024
+mae_model = 0.029098733085101535
+mae_item = 0.28370780968454945
+
+[calibration_41b_method.Adaptive-Arena.256]
+corr_tau = 0.6606363007667356
+corr_wtau = 0.611850603590024
+mae_model = 0.029098733085101535
+mae_item = 0.28370780968454945
+
+[calibration_41b_method.CollabEval.4]
+corr_tau = 0.6666666666666667
+corr_wtau = 0.7144065040650407
+mae_model = 0.031205475324644398
+mae_item = 0.26692784607704184
+
+[calibration_41b_method.CollabEval.16]
+corr_tau = 0.6933333333333336
+corr_wtau = 0.7959024390243903
+mae_model = 0.02800677047872572
+mae_item = 0.25443543850416434
+
+[calibration_41b_method.CollabEval.64]
+corr_tau = 0.8533333333333335
+corr_wtau = 0.936130081300813
+mae_model = 0.01978889781006568
+mae_item = 0.24363412170817217
+
+[calibration_41b_method.CollabEval.256]
+corr_tau = 0.8000000000000002
+corr_wtau = 0.8346016260162603
+mae_model = 0.026325739348749655
+mae_item = 0.2392424737763522
+
+[calibration_41b_method."100 Instances".4]
+corr_tau = 0.9866666666666667
+corr_wtau = 0.9967479674796749
+mae_model = 0.004037578428040331
+mae_item = 0.01668339578463718
+
+[calibration_41b_method."100 Instances".16]
+corr_tau = 0.9733333333333334
+corr_wtau = 0.9733333333333334
+mae_model = 0.010007214052009918
+mae_item = 0.02191517034211629
+
+[calibration_41b_method."100 Instances".64]
+corr_tau = 0.8666666666666668
+corr_wtau = 0.9210406504065041
+mae_model = 0.051476120149286465
+mae_item = 0.07220491180608542
+
+[calibration_41b_method."100 Instances".256]
+corr_tau = 0.5733333333333335
+corr_wtau = 0.6517723577235772
+mae_model = 0.1404581141871602
+mae_item = 0.19314035653907974
+
+[calibration_41b_method.LLM-Selector.4]
+corr_tau = 0.5333333333333334
+corr_wtau = 0.454439024390244
+mae_model = 0.07773637195735998
+mae_item = 0.292245777476393
+
+[calibration_41b_method.LLM-Selector.16]
+corr_tau = 0.5333333333333334
+corr_wtau = 0.454439024390244
+mae_model = 0.07773637195735998
+mae_item = 0.292245777476393
+
+[calibration_41b_method.LLM-Selector.64]
+corr_tau = 0.5333333333333334
+corr_wtau = 0.454439024390244
+mae_model = 0.07773637195735998
+mae_item = 0.292245777476393
+
+[calibration_41b_method.LLM-Selector.256]
+corr_tau = 0.5333333333333334
+corr_wtau = 0.454439024390244
+mae_model = 0.07773637195735998
+mae_item = 0.292245777476393
+
+[calibration_41b_method.SELECT-LLM.4]
+corr_tau = 0.9600000000000002
+corr_wtau = 0.9823739837398374
+mae_model = 0.12789507624663948
+mae_item = 0.30824636551813983
+
+[calibration_41b_method.SELECT-LLM.16]
+corr_tau = 0.9600000000000002
+corr_wtau = 0.9823739837398374
+mae_model = 0.12789507624663948
+mae_item = 0.30824636551813983
+
+[calibration_41b_method.SELECT-LLM.64]
+corr_tau = 0.9600000000000002
+corr_wtau = 0.9823739837398374
+mae_model = 0.12789507624663948
+mae_item = 0.30824636551813983
+
+[calibration_41b_method.SELECT-LLM.256]
+corr_tau = 0.9600000000000002
+corr_wtau = 0.9823739837398374
+mae_model = 0.12789507624663948
+mae_item = 0.30824636551813983
+
+[calibration_41b_method."Active Evaluation (Beat-the-Mean)".4]
+corr_tau = 0.7066666666666668
+corr_wtau = 0.678439024390244
+mae_model = 0.0874784856000069
+mae_item = 0.2706545515846037
+
+[calibration_41b_method."Active Evaluation (Beat-the-Mean)".16]
+corr_tau = 0.7066666666666668
+corr_wtau = 0.6784390243902438
+mae_model = 0.08747848560000689
+mae_item = 0.2706545515846037
+
+[calibration_41b_method."Active Evaluation (Beat-the-Mean)".64]
+corr_tau = 0.7066666666666668
+corr_wtau = 0.6784390243902438
+mae_model = 0.08747848560000689
+mae_item = 0.2706545515846037
+
+[calibration_41b_method."Active Evaluation (Beat-the-Mean)".256]
+corr_tau = 0.7066666666666668
+corr_wtau = 0.6784390243902438
+mae_model = 0.08747848560000689
+mae_item = 0.2706545515846037
+
+[calibration_41b_method."Fluid Benchmarking (CAT)".4]
+corr_tau = 0.9733333333333334
+corr_wtau = 0.9891382113821138
+mae_model = 0.031150051986924644
+mae_item = 0.1379752706584042
+
+[calibration_41b_method."Fluid Benchmarking (CAT)".16]
+corr_tau = 0.9333333333333333
+corr_wtau = 0.9802276422764228
+mae_model = 0.022065960249837736
+mae_item = 0.14310927572562968
+
+[calibration_41b_method."Fluid Benchmarking (CAT)".64]
+corr_tau = 0.9066666666666666
+corr_wtau = 0.9693658536585366
+mae_model = 0.01682010282289535
+mae_item = 0.1445052144767946
+
+[calibration_41b_method."Fluid Benchmarking (CAT)".256]
+corr_tau = 0.9200000000000002
+corr_wtau = 0.9603252032520325
+mae_model = 0.016673782673825622
+mae_item = 0.14511439365743656
+
+[calibration_41b_method."Efficient Benchmarking (Greedy)".4]
+corr_tau = 0.9466666666666667
+corr_wtau = 0.9773658536585366
+mae_model = 0.09127253225254232
+mae_item = 0.29649668975303445
+
+[calibration_41b_method."Efficient Benchmarking (Greedy)".16]
+corr_tau = 0.9200000000000002
+corr_wtau = 0.9726178861788618
+mae_model = 0.06886204045035034
+mae_item = 0.2968061386788839
+
+[calibration_41b_method."Efficient Benchmarking (Greedy)".64]
+corr_tau = 0.8800000000000001
+corr_wtau = 0.953170731707317
+mae_model = 0.059134214296259
+mae_item = 0.2985731560693349
+
+[calibration_41b_method."Efficient Benchmarking (Greedy)".256]
+corr_tau = 0.8800000000000001
+corr_wtau = 0.9058861788617886
+mae_model = 0.0628154150545038
+mae_item = 0.29999950287740446
+
+[calibration_41b_method."Scaling Law IRT Recovery".4]
+corr_tau = 0.7733333333333334
+corr_wtau = 0.8057235772357725
+mae_model = 0.040652112346360965
+mae_item = 0.22222972114964418
+
+[calibration_41b_method."Scaling Law IRT Recovery".16]
+corr_tau = 0.8800000000000001
+corr_wtau = 0.9084878048780489
+mae_model = 0.017455665067607044
+mae_item = 0.1710001430615818
+
+[calibration_41b_method."Scaling Law IRT Recovery".64]
+corr_tau = 0.8800000000000001
+corr_wtau = 0.9291056910569108
+mae_model = 0.017468130202357084
+mae_item = 0.1511171411238788
+
+[calibration_41b_method."Scaling Law IRT Recovery".256]
+corr_tau = 0.8400000000000001
+corr_wtau = 0.8364878048780489
+mae_model = 0.01863250341616289
+mae_item = 0.14646921117392234
+
+[calibration_41b_method."Weighted Sampling".4]
+corr_tau = 0.6622222222222222
+corr_wtau = 0.7440433604336043
+mae_model = 0.026208293920534316
+mae_item = 0.25908321128277984
+
+[calibration_41b_method."Weighted Sampling".16]
+corr_tau = 0.6622222222222222
+corr_wtau = 0.7440433604336043
+mae_model = 0.026208293920534316
+mae_item = 0.25908321128277984
+
+[calibration_41b_method."Weighted Sampling".64]
+corr_tau = 0.6622222222222222
+corr_wtau = 0.7440433604336043
+mae_model = 0.026208293920534316
+mae_item = 0.25908321128277984
+
+[calibration_41b_method."Weighted Sampling".256]
+corr_tau = 0.6622222222222222
+corr_wtau = 0.7440433604336043
+mae_model = 0.026208293920534316
+mae_item = 0.25908321128277984
+
+[calibration_41b_method."Weighted Sampling w/ Priors".4]
+corr_tau = 0.6622222222222222
+corr_wtau = 0.7440433604336043
+mae_model = 0.026208293920534316
+mae_item = 0.25908321128277984
+
+[calibration_41b_method."Weighted Sampling w/ Priors".16]
+corr_tau = 0.6622222222222222
+corr_wtau = 0.7440433604336043
+mae_model = 0.02620829392053431
+mae_item = 0.25908321128277984
+
+[calibration_41b_method."Weighted Sampling w/ Priors".64]
+corr_tau = 0.6622222222222222
+corr_wtau = 0.7440433604336043
+mae_model = 0.026208293920534316
+mae_item = 0.25908321128277984
+
+[calibration_41b_method."Weighted Sampling w/ Priors".256]
+corr_tau = 0.6622222222222222
+corr_wtau = 0.7440433604336043
+mae_model = 0.026208293920534316
+mae_item = 0.25908321128277984
+
+[calibration_41b_method."Weighted Sampling w/ Priors Corrected".4]
+corr_tau = 0.6355555555555557
+corr_wtau = 0.714449864498645
+mae_model = 0.026631352806241793
+mae_item = 0.25521630125379396
+
+[calibration_41b_method."Weighted Sampling w/ Priors Corrected".16]
+corr_tau = 0.6355555555555557
+corr_wtau = 0.714449864498645
+mae_model = 0.026631352806241793
+mae_item = 0.25521630125379396
+
+[calibration_41b_method."Weighted Sampling w/ Priors Corrected".64]
+corr_tau = 0.6355555555555557
+corr_wtau = 0.714449864498645
+mae_model = 0.026631352806241793
+mae_item = 0.25521630125379396
+
+[calibration_41b_method."Weighted Sampling w/ Priors Corrected".256]
+corr_tau = 0.6355555555555557
+corr_wtau = 0.714449864498645
+mae_model = 0.026631352806241793
+mae_item = 0.25521630125379396
+
+[calibration_41b_method."Random (uniform)".4]
+corr_tau = 0.6755555555555557
+corr_wtau = 0.7286937669376694
+mae_model = 0.02530100997797912
+mae_item = 0.28423032197948617
+
+[calibration_41b_method."Random (uniform)".16]
+corr_tau = 0.6755555555555557
+corr_wtau = 0.7286937669376694
+mae_model = 0.02530100997797912
+mae_item = 0.28423032197948617
+
+[calibration_41b_method."Random (uniform)".64]
+corr_tau = 0.6755555555555557
+corr_wtau = 0.7286937669376694
+mae_model = 0.02530100997797912
+mae_item = 0.28423032197948617
+
+[calibration_41b_method."Random (uniform)".256]
+corr_tau = 0.6755555555555557
+corr_wtau = 0.7286937669376694
+mae_model = 0.025301009977979128
+mae_item = 0.28423032197948617
+
+[calibration_41b_method.HASE.4]
+corr_tau = 0.8
+corr_wtau = 0.8074146341463415
+mae_model = 0.02214541828747324
+mae_item = 0.2831396604476327
+
+[calibration_41b_method.HASE.16]
+corr_tau = 0.8133333333333332
+corr_wtau = 0.8474796747967479
+mae_model = 0.01878363468046656
+mae_item = 0.28297986607288544
+
+[calibration_41b_method.HASE.64]
+corr_tau = 0.8
+corr_wtau = 0.8052032520325202
+mae_model = 0.018768990460296266
+mae_item = 0.28296188931928573
+
+[calibration_41b_method.HASE.256]
+corr_tau = 0.8400000000000002
+corr_wtau = 0.8710894308943089
+mae_model = 0.017729164262614533
+mae_item = 0.2831515209372147
+
+[family_scenarios."IRT & Adaptive Testing".base]
+corr_tau = 0.8014814814814816
+corr_wtau = 0.8038152018821266
+mae_model = 0.08165462387612582
+mae_item = 0.19971876782324788
+
+[family_scenarios."IRT & Adaptive Testing"."4 models"]
+corr_tau = 0.7718518518518519
+corr_wtau = 0.7801120144534779
+mae_model = 0.09162223571313671
+mae_item = 0.19280253781957038
+
+[family_scenarios."IRT & Adaptive Testing"."64 models"]
+corr_tau = 0.8366225749559083
+corr_wtau = 0.9082776460181508
+mae_model = 0.04090209043285922
+mae_item = 0.17448008672177984
+
+[family_scenarios."IRT & Adaptive Testing"."256 models"]
+corr_tau = 0.8314484333813296
+corr_wtau = 0.9105294014772964
+mae_model = 0.032573674822116
+mae_item = 0.1769922532288833
+
+[family_scenarios."IRT & Adaptive Testing"."Item heteroscedasticity 1"]
+corr_tau = 0.8412592592592592
+corr_wtau = 0.8265313740106417
+mae_model = 0.08539542019767672
+mae_item = 0.18160271413041298
+
+[family_scenarios."IRT & Adaptive Testing"."Item heteroscedasticity 2"]
+corr_tau = 0.8263703703703703
+corr_wtau = 0.7985116079014163
+mae_model = 0.08388916689739992
+mae_item = 0.15704039161589783
+
+[family_scenarios."IRT & Adaptive Testing"."Item heteroscedasticity 3"]
+corr_tau = 0.8438518518518519
+corr_wtau = 0.8168462536494521
+mae_model = 0.07964656124074337
+mae_item = 0.1502409993314828
+
+[family_scenarios."IRT & Adaptive Testing"."Model heteroscedasticity 1"]
+corr_tau = 0.7386666666666666
+corr_wtau = 0.7201090689687434
+mae_model = 0.10711188620047257
+mae_item = 0.2098499870376444
+
+[family_scenarios."IRT & Adaptive Testing"."Model heteroscedasticity 2"]
+corr_tau = 0.6786666666666666
+corr_wtau = 0.6268560466541921
+mae_model = 0.10603463393485474
+mae_item = 0.20272444002250467
+
+[family_scenarios."IRT & Adaptive Testing"."Model heteroscedasticity 3"]
+corr_tau = 0.7205185185185186
+corr_wtau = 0.6746218917410908
+mae_model = 0.10760145351997619
+mae_item = 0.19617977222200736
+
+[family_scenarios."IRT & Adaptive Testing"."Metric noise 0.5"]
+corr_tau = 0.8064444444444445
+corr_wtau = 0.8366628272066892
+mae_model = 0.07945905144700353
+mae_item = 0.22574687343976432
+
+[family_scenarios."IRT & Adaptive Testing"."Metric noise 1.0"]
+corr_tau = 0.7709629629629628
+corr_wtau = 0.7744998162877278
+mae_model = 0.091882830841385
+mae_item = 0.25368878984307186
+
+[family_scenarios."IRT & Adaptive Testing"."Metric noise 2.0"]
+corr_tau = 0.7782962962962963
+corr_wtau = 0.8160884080898877
+mae_model = 0.0705481410140471
+mae_item = 0.26124357950468896
+
+[family_scenarios."IRT & Adaptive Testing"."Annotator strict 2"]
+corr_tau = 0.787037037037037
+corr_wtau = 0.7847845948242266
+mae_model = 0.17377653591410042
+mae_item = 0.2707197643509073
+
+[family_scenarios."IRT & Adaptive Testing"."Annotator inconsistency 2"]
+corr_tau = 0.6661481481481482
+corr_wtau = 0.7208614060399101
+mae_model = 0.08257922383784305
+mae_item = 0.2783702456379307
+
+[family_scenarios."IRT & Adaptive Testing"."Annotator replacement 2"]
+corr_tau = 0.7646666666666666
+corr_wtau = 0.7627008646090827
+mae_model = 0.08823698172969557
+mae_item = 0.24010890425940346
+
+[family_scenarios."IRT & Adaptive Testing"."Multitask 2"]
+corr_tau = 0.645111111111111
+corr_wtau = 0.7286977680425046
+mae_model = 0.09316869945658983
+mae_item = 0.2299657345479092
+
+[family_scenarios."IRT & Adaptive Testing"."Multitask 4"]
+corr_tau = 0.6163703703703703
+corr_wtau = 0.6855454671085366
+mae_model = 0.08656762575429383
+mae_item = 0.24599824831431036
+
+[family_scenarios."IRT & Adaptive Testing"."Multitask 8"]
+corr_tau = 0.625925925925926
+corr_wtau = 0.7213209827273185
+mae_model = 0.08653185285510201
+mae_item = 0.259539484721414
+
+[family_scenarios."IRT & Adaptive Testing"."Multitask 16"]
+corr_tau = 0.6443703703703704
+corr_wtau = 0.7114024836608208
+mae_model = 0.07000369643580046
+mae_item = 0.26436228672738793
+
+[family_scenarios."Proxy Regression".base]
+corr_tau = 0.9236000000000001
+corr_wtau = 0.9444010787261622
+mae_model = 0.007815746663908016
+mae_item = 0.2153075064153011
+
+[family_scenarios."Proxy Regression"."4 models"]
+corr_tau = 0.8933333333333333
+corr_wtau = 0.8847089430894309
+mae_model = 0.013713868857960262
+mae_item = 0.22615817963469503
+
+[family_scenarios."Proxy Regression"."64 models"]
+corr_tau = 0.8911507936507939
+corr_wtau = 0.9410745464199316
+mae_model = 0.017861258747159242
+mae_item = 0.221731183035275
+
+[family_scenarios."Proxy Regression"."256 models"]
+corr_tau = 0.8295793359088945
+corr_wtau = 0.920276281652737
+mae_model = 0.03714130031420519
+mae_item = 0.24430125840588052
+
+[family_scenarios."Proxy Regression"."Item heteroscedasticity 1"]
+corr_tau = 0.9216000000000001
+corr_wtau = 0.9347654061030296
+mae_model = 0.010053881074770538
+mae_item = 0.20120769774905417
+
+[family_scenarios."Proxy Regression"."Item heteroscedasticity 2"]
+corr_tau = 0.9558666666666665
+corr_wtau = 0.9601979208544152
+mae_model = 0.008862963368668125
+mae_item = 0.17995668037554452
+
+[family_scenarios."Proxy Regression"."Item heteroscedasticity 3"]
+corr_tau = 0.9551308028248288
+corr_wtau = 0.9389318518596035
+mae_model = 0.012468778391806072
+mae_item = 0.1883514212407308
+
+[family_scenarios."Proxy Regression"."Model heteroscedasticity 1"]
+corr_tau = 0.9022666666666666
+corr_wtau = 0.9085361750659973
+mae_model = 0.007315164004595009
+mae_item = 0.21094133773389942
+
+[family_scenarios."Proxy Regression"."Model heteroscedasticity 2"]
+corr_tau = 0.9157333333333334
+corr_wtau = 0.9281826773769859
+mae_model = 0.0060627679496177865
+mae_item = 0.20571589484614217
+
+[family_scenarios."Proxy Regression"."Model heteroscedasticity 3"]
+corr_tau = 0.9457333333333333
+corr_wtau = 0.9483985212770326
+mae_model = 0.005955551312837261
+mae_item = 0.20110875896602579
+
+[family_scenarios."Proxy Regression"."Metric noise 0.5"]
+corr_tau = 0.7716
+corr_wtau = 0.788345510383426
+mae_model = 0.04157705288262954
+mae_item = 0.25865498458031755
+
+[family_scenarios."Proxy Regression"."Metric noise 1.0"]
+corr_tau = 0.7325333333333333
+corr_wtau = 0.7789556145599836
+mae_model = 0.045605210937804494
+mae_item = 0.278722478435935
+
+[family_scenarios."Proxy Regression"."Metric noise 2.0"]
+corr_tau = 0.6968
+corr_wtau = 0.7384994956973168
+mae_model = 0.041707549512569206
+mae_item = 0.2907595985303023
+
+[family_scenarios."Proxy Regression"."Annotator strict 2"]
+corr_tau = 0.8710666666666667
+corr_wtau = 0.8985854257181065
+mae_model = 0.13574272110473395
+mae_item = 0.30608217590978404
+
+[family_scenarios."Proxy Regression"."Annotator inconsistency 2"]
+corr_tau = 0.6548
+corr_wtau = 0.7190933275475531
+mae_model = 0.04098910809344852
+mae_item = 0.30816929842410956
+
+[family_scenarios."Proxy Regression"."Annotator replacement 2"]
+corr_tau = 0.8089333333333333
+corr_wtau = 0.8486998781941338
+mae_model = 0.03568085182026795
+mae_item = 0.26348663052378163
+
+[family_scenarios."Proxy Regression"."Multitask 2"]
+corr_tau = 0.9245333333333333
+corr_wtau = 0.9550832306778242
+mae_model = 0.007019213496095383
+mae_item = 0.21482478314625442
+
+[family_scenarios."Proxy Regression"."Multitask 4"]
+corr_tau = 0.9354666666666667
+corr_wtau = 0.9467818088202392
+mae_model = 0.007619871516358273
+mae_item = 0.218944528497721
+
+[family_scenarios."Proxy Regression"."Multitask 8"]
+corr_tau = 0.9274666666666667
+corr_wtau = 0.965905693846636
+mae_model = 0.0073609603305977685
+mae_item = 0.221997732618338
+
+[family_scenarios."Proxy Regression"."Multitask 16"]
+corr_tau = 0.9194666666666667
+corr_wtau = 0.9454711183040935
+mae_model = 0.00839000385857638
+mae_item = 0.22736176088259522
+
+[family_scenarios."Heuristic Filtering".base]
+corr_tau = 0.8418207894397073
+corr_wtau = 0.8653710017127039
+mae_model = 0.11945392460316694
+mae_item = 0.31825581348567383
+
+[family_scenarios."Heuristic Filtering"."4 models"]
+corr_tau = 0.8949746950833909
+corr_wtau = 0.9142587568346215
+mae_model = 0.14316843802973933
+mae_item = 0.31898607999049244
+
+[family_scenarios."Heuristic Filtering"."64 models"]
+corr_tau = 0.8481176016450619
+corr_wtau = 0.9262728950892613
+mae_model = 0.11616045496416356
+mae_item = 0.3188164527013401
+
+[family_scenarios."Heuristic Filtering"."256 models"]
+corr_tau = 0.8433398902296071
+corr_wtau = 0.916906278968308
+mae_model = 0.11113096763781057
+mae_item = 0.31893484265534305
+
+[family_scenarios."Heuristic Filtering"."Item heteroscedasticity 1"]
+corr_tau = 0.828
+corr_wtau = 0.8539164523949051
+mae_model = 0.20811021532632465
+mae_item = 0.32811120354252116
+
+[family_scenarios."Heuristic Filtering"."Item heteroscedasticity 2"]
+corr_tau = 0.866
+corr_wtau = 0.8868993848394834
+mae_model = 0.23981809672104912
+mae_item = 0.3397305059082409
+
+[family_scenarios."Heuristic Filtering"."Item heteroscedasticity 3"]
+corr_tau = 0.9554018306173395
+corr_wtau = 0.9616157721514685
+mae_model = 0.1537687910768673
+mae_item = 0.3394274061643592
+
+[family_scenarios."Heuristic Filtering"."Model heteroscedasticity 1"]
+corr_tau = 0.8132892223591988
+corr_wtau = 0.7784219994140159
+mae_model = 0.15733703610784586
+mae_item = 0.3308550336904628
+
+[family_scenarios."Heuristic Filtering"."Model heteroscedasticity 2"]
+corr_tau = 0.7739875255929892
+corr_wtau = 0.7261659627800773
+mae_model = 0.1524041810233345
+mae_item = 0.33124277724723034
+
+[family_scenarios."Heuristic Filtering"."Model heteroscedasticity 3"]
+corr_tau = 0.7888178442135069
+corr_wtau = 0.7285526921145297
+mae_model = 0.1419494996876451
+mae_item = 0.32977447983511515
+
+[family_scenarios."Heuristic Filtering"."Metric noise 0.5"]
+corr_tau = 0.8245555555555555
+corr_wtau = 0.8732949207911206
+mae_model = 0.10562252203185431
+mae_item = 0.3141837036374211
+
+[family_scenarios."Heuristic Filtering"."Metric noise 1.0"]
+corr_tau = 0.8165555555555556
+corr_wtau = 0.8443331347999207
+mae_model = 0.08067138283654961
+mae_item = 0.3034612159309014
+
+[family_scenarios."Heuristic Filtering"."Metric noise 2.0"]
+corr_tau = 0.8046666666666665
+corr_wtau = 0.8371706633432736
+mae_model = 0.056181938369192934
+mae_item = 0.2925877429013757
+
+[family_scenarios."Heuristic Filtering"."Annotator strict 2"]
+corr_tau = 0.831
+corr_wtau = 0.8603220924848557
+mae_model = 0.24713105280994743
+mae_item = 0.3865561888139483
+
+[family_scenarios."Heuristic Filtering"."Annotator inconsistency 2"]
+corr_tau = 0.6945555555555556
+corr_wtau = 0.746422045362325
+mae_model = 0.0906943589600147
+mae_item = 0.37718656808245754
+
+[family_scenarios."Heuristic Filtering"."Annotator replacement 2"]
+corr_tau = 0.8011111111111111
+corr_wtau = 0.8384689994452584
+mae_model = 0.11134238822545424
+mae_item = 0.3503936498426767
+
+[family_scenarios."Heuristic Filtering"."Multitask 2"]
+corr_tau = 0.6447777777777778
+corr_wtau = 0.7324886317957321
+mae_model = 0.11105336023932821
+mae_item = 0.3030277366799337
+
+[family_scenarios."Heuristic Filtering"."Multitask 4"]
+corr_tau = 0.564
+corr_wtau = 0.6502105652819824
+mae_model = 0.10722633979376457
+mae_item = 0.29801368020501323
+
+[family_scenarios."Heuristic Filtering"."Multitask 8"]
+corr_tau = 0.633
+corr_wtau = 0.7094016725241165
+mae_model = 0.08678274769284865
+mae_item = 0.2923884031101827
+
+[family_scenarios."Heuristic Filtering"."Multitask 16"]
+corr_tau = 0.6747777777777778
+corr_wtau = 0.7638351843884433
+mae_model = 0.07369344570930624
+mae_item = 0.2883343392852992
+
+[family_scenarios."Reweighted Coresets".base]
+corr_tau = 0.8083333333333333
+corr_wtau = 0.8506940729581446
+mae_model = 0.026184175702691107
+mae_item = 0.2787305447605547
+
+[family_scenarios."Reweighted Coresets"."4 models"]
+corr_tau = 0.8266666666666668
+corr_wtau = 0.8429500580720093
+mae_model = 0.02946881333809213
+mae_item = 0.2904634834187356
+
+[family_scenarios."Reweighted Coresets"."64 models"]
+corr_tau = 0.8053826530612246
+corr_wtau = 0.889833136243427
+mae_model = 0.02640886667865509
+mae_item = 0.2756858710464701
+
+[family_scenarios."Reweighted Coresets"."256 models"]
+corr_tau = 0.7831171218487396
+corr_wtau = 0.8942226013745148
+mae_model = 0.028534941655457374
+mae_item = 0.27594839076961847
+
+[family_scenarios."Reweighted Coresets"."Item heteroscedasticity 1"]
+corr_tau = 0.8241904761904764
+corr_wtau = 0.8576728964167099
+mae_model = 0.02682616205101937
+mae_item = 0.2553488028480266
+
+[family_scenarios."Reweighted Coresets"."Item heteroscedasticity 2"]
+corr_tau = 0.8958095238095237
+corr_wtau = 0.8919888453631464
+mae_model = 0.025408646715180516
+mae_item = 0.2394919907572343
+
+[family_scenarios."Reweighted Coresets"."Item heteroscedasticity 3"]
+corr_tau = 0.9418095238095239
+corr_wtau = 0.921157167037775
+mae_model = 0.02321817450252262
+mae_item = 0.2631225724761714
+
+[family_scenarios."Reweighted Coresets"."Model heteroscedasticity 1"]
+corr_tau = 0.7761428571428571
+corr_wtau = 0.77762755388118
+mae_model = 0.027130317616483806
+mae_item = 0.2804288956957893
+
+[family_scenarios."Reweighted Coresets"."Model heteroscedasticity 2"]
+corr_tau = 0.7997142857142858
+corr_wtau = 0.7946312848560605
+mae_model = 0.02371499765630638
+mae_item = 0.2811538499352988
+
+[family_scenarios."Reweighted Coresets"."Model heteroscedasticity 3"]
+corr_tau = 0.8531428571428572
+corr_wtau = 0.8669853860493447
+mae_model = 0.024185121189019814
+mae_item = 0.2800484465863002
+
+[family_scenarios."Reweighted Coresets"."Metric noise 0.5"]
+corr_tau = 0.7756190476190475
+corr_wtau = 0.8225824668891396
+mae_model = 0.02607108046392855
+mae_item = 0.27658012500297746
+
+[family_scenarios."Reweighted Coresets"."Metric noise 1.0"]
+corr_tau = 0.7736190476190475
+corr_wtau = 0.8213934977456233
+mae_model = 0.027160383294702772
+mae_item = 0.27623878069738433
+
+[family_scenarios."Reweighted Coresets"."Metric noise 2.0"]
+corr_tau = 0.7726666666666667
+corr_wtau = 0.8271568819307901
+mae_model = 0.026894354421713777
+mae_item = 0.2761409623364387
+
+[family_scenarios."Reweighted Coresets"."Annotator strict 2"]
+corr_tau = 0.7966190476190478
+corr_wtau = 0.8562795642829419
+mae_model = 0.1631060640291076
+mae_item = 0.34845847029865673
+
+[family_scenarios."Reweighted Coresets"."Annotator inconsistency 2"]
+corr_tau = 0.5562857142857143
+corr_wtau = 0.6915954718495673
+mae_model = 0.04889543214396171
+mae_item = 0.3526086659562529
+
+[family_scenarios."Reweighted Coresets"."Annotator replacement 2"]
+corr_tau = 0.7201904761904762
+corr_wtau = 0.7867805652567073
+mae_model = 0.05011994581717576
+mae_item = 0.31717098177091146
+
+[family_scenarios."Reweighted Coresets"."Multitask 2"]
+corr_tau = 0.7992380952380953
+corr_wtau = 0.8594840586958544
+mae_model = 0.021842438600381663
+mae_item = 0.279485925182663
+
+[family_scenarios."Reweighted Coresets"."Multitask 4"]
+corr_tau = 0.8060952380952381
+corr_wtau = 0.8556975408348176
+mae_model = 0.02218661433793709
+mae_item = 0.2842462628541386
+
+[family_scenarios."Reweighted Coresets"."Multitask 8"]
+corr_tau = 0.7856666666666666
+corr_wtau = 0.8753076192716531
+mae_model = 0.02216079280678587
+mae_item = 0.2847541862454209
+
+[family_scenarios."Reweighted Coresets"."Multitask 16"]
+corr_tau = 0.7702380952380953
+corr_wtau = 0.8357957237154224
+mae_model = 0.02225917935644563
+mae_item = 0.28569675903189296
+
+[family_scenarios."Bandits & Arenas".base]
+corr_tau = 0.7369583927602956
+corr_wtau = 0.8419368449966819
+mae_model = 0.050960661204521814
+mae_item = 0.2550080985149256
+
+[family_scenarios."Bandits & Arenas"."4 models"]
+corr_tau = 0.7062406782704921
+corr_wtau = 0.7387439925273178
+mae_model = 0.046916359366117634
+mae_item = 0.2733188930657186
+
+[family_scenarios."Bandits & Arenas"."64 models"]
+corr_tau = 0.7538509356894235
+corr_wtau = 0.9085657089277388
+mae_model = 0.0470313463427254
+mae_item = 0.24032358837003764
+
+[family_scenarios."Bandits & Arenas"."256 models"]
+corr_tau = 0.7489898725147803
+corr_wtau = 0.9145388218232592
+mae_model = 0.04732684951947989
+mae_item = 0.23591723734277076
+
+[family_scenarios."Bandits & Arenas"."Item heteroscedasticity 1"]
+corr_tau = 0.7475983604613485
+corr_wtau = 0.8456156233703245
+mae_model = 0.06760256363057845
+mae_item = 0.24655617390509424
+
+[family_scenarios."Bandits & Arenas"."Item heteroscedasticity 2"]
+corr_tau = 0.8281629580942919
+corr_wtau = 0.8828368929353251
+mae_model = 0.0724440081998138
+mae_item = 0.22372203381809963
+
+[family_scenarios."Bandits & Arenas"."Item heteroscedasticity 3"]
+corr_tau = 0.8956692769379231
+corr_wtau = 0.9143260669912471
+mae_model = 0.05755474733450928
+mae_item = 0.21471536127989163
+
+[family_scenarios."Bandits & Arenas"."Model heteroscedasticity 1"]
+corr_tau = 0.697339022764616
+corr_wtau = 0.735449170758675
+mae_model = 0.0499919661049518
+mae_item = 0.2593406213030948
+
+[family_scenarios."Bandits & Arenas"."Model heteroscedasticity 2"]
+corr_tau = 0.703618968676772
+corr_wtau = 0.7431488662819776
+mae_model = 0.048123950589602664
+mae_item = 0.2552376484155508
+
+[family_scenarios."Bandits & Arenas"."Model heteroscedasticity 3"]
+corr_tau = 0.7483807348900242
+corr_wtau = 0.8156262118114036
+mae_model = 0.046101279527512626
+mae_item = 0.2454790236640178
+
+[family_scenarios."Bandits & Arenas"."Metric noise 0.5"]
+corr_tau = 0.7407488689507717
+corr_wtau = 0.8497816632459623
+mae_model = 0.04446456928023574
+mae_item = 0.2541630549071821
+
+[family_scenarios."Bandits & Arenas"."Metric noise 1.0"]
+corr_tau = 0.7424822022841051
+corr_wtau = 0.8450649248656178
+mae_model = 0.04131582812529695
+mae_item = 0.25387735903889136
+
+[family_scenarios."Bandits & Arenas"."Metric noise 2.0"]
+corr_tau = 0.741729821331724
+corr_wtau = 0.8443194636327701
+mae_model = 0.039904443645498174
+mae_item = 0.25383989910327415
+
+[family_scenarios."Bandits & Arenas"."Annotator strict 2"]
+corr_tau = 0.7231754167739094
+corr_wtau = 0.8283032157107548
+mae_model = 0.18996136148232878
+mae_item = 0.33391927009046546
+
+[family_scenarios."Bandits & Arenas"."Annotator inconsistency 2"]
+corr_tau = 0.5460309275172541
+corr_wtau = 0.6998009228103058
+mae_model = 0.06375158425840056
+mae_item = 0.33882262799612395
+
+[family_scenarios."Bandits & Arenas"."Annotator replacement 2"]
+corr_tau = 0.6789592594773936
+corr_wtau = 0.8010635969681873
+mae_model = 0.06795914619781131
+mae_item = 0.2961451638592966
+
+[family_scenarios."Bandits & Arenas"."Multitask 2"]
+corr_tau = 0.6657264068855182
+corr_wtau = 0.8277299903587887
+mae_model = 0.04960644344953092
+mae_item = 0.2744644943084841
+
+[family_scenarios."Bandits & Arenas"."Multitask 4"]
+corr_tau = 0.6682349929867255
+corr_wtau = 0.8270055548314712
+mae_model = 0.047181085257036064
+mae_item = 0.28671219256906133
+
+[family_scenarios."Bandits & Arenas"."Multitask 8"]
+corr_tau = 0.6405709812711498
+corr_wtau = 0.8101336206729292
+mae_model = 0.04438333411854582
+mae_item = 0.2898132521581443
+
+[family_scenarios."Bandits & Arenas"."Multitask 16"]
+corr_tau = 0.6389705702360338
+corr_wtau = 0.8052767073819916
+mae_model = 0.04349888641547062
+mae_item = 0.2928422446632105
+
+[family_scenarios."IRT 1D".base]
+corr_tau = 0.8019047619047619
+corr_wtau = 0.8089439066580234
+mae_model = 0.09838350811095324
+mae_item = 0.22216497820220346
+
+[family_scenarios."IRT 1D"."4 models"]
+corr_tau = 0.7257142857142858
+corr_wtau = 0.7444924506387921
+mae_model = 0.11410170531303883
+mae_item = 0.22834495967057936
+
+[family_scenarios."IRT 1D"."64 models"]
+corr_tau = 0.8504138321995465
+corr_wtau = 0.920718978855407
+mae_model = 0.044414918846178375
+mae_item = 0.1858373227061312
+
+[family_scenarios."IRT 1D"."256 models"]
+corr_tau = 0.8470037280729138
+corr_wtau = 0.9279718900541974
+mae_model = 0.03239880415370498
+mae_item = 0.1863513427755614
+
+[family_scenarios."IRT 1D"."Item heteroscedasticity 1"]
+corr_tau = 0.8629523809523808
+corr_wtau = 0.8402155950972455
+mae_model = 0.10057600209446527
+mae_item = 0.20145817755346426
+
+[family_scenarios."IRT 1D"."Item heteroscedasticity 2"]
+corr_tau = 0.8391428571428571
+corr_wtau = 0.8081192911715727
+mae_model = 0.09823704198784008
+mae_item = 0.18136589602846392
+
+[family_scenarios."IRT 1D"."Item heteroscedasticity 3"]
+corr_tau = 0.8254285714285715
+corr_wtau = 0.8024605596676648
+mae_model = 0.09663824733609172
+mae_item = 0.1841698888913336
+
+[family_scenarios."IRT 1D"."Model heteroscedasticity 1"]
+corr_tau = 0.7329523809523809
+corr_wtau = 0.7181526314832711
+mae_model = 0.1316527047528004
+mae_item = 0.23813729248058185
+
+[family_scenarios."IRT 1D"."Model heteroscedasticity 2"]
+corr_tau = 0.6608571428571428
+corr_wtau = 0.6059615499707066
+mae_model = 0.1304130970762542
+mae_item = 0.23260122530432786
+
+[family_scenarios."IRT 1D"."Model heteroscedasticity 3"]
+corr_tau = 0.6993333333333334
+corr_wtau = 0.6487244618685379
+mae_model = 0.13245525942432954
+mae_item = 0.2276041323704737
+
+[family_scenarios."IRT 1D"."Metric noise 0.5"]
+corr_tau = 0.8030476190476189
+corr_wtau = 0.8317846104737766
+mae_model = 0.09425706514349882
+mae_item = 0.23982668998306514
+
+[family_scenarios."IRT 1D"."Metric noise 1.0"]
+corr_tau = 0.7608571428571429
+corr_wtau = 0.7628113001436544
+mae_model = 0.10878905467264659
+mae_item = 0.26191632226727973
+
+[family_scenarios."IRT 1D"."Metric noise 2.0"]
+corr_tau = 0.7730476190476191
+corr_wtau = 0.807889783309289
+mae_model = 0.08005224771612936
+mae_item = 0.26143796833935423
+
+[family_scenarios."IRT 1D"."Annotator strict 2"]
+corr_tau = 0.786952380952381
+corr_wtau = 0.7818531518113961
+mae_model = 0.18967494843500024
+mae_item = 0.2913169973408567
+
+[family_scenarios."IRT 1D"."Annotator inconsistency 2"]
+corr_tau = 0.6777142857142857
+corr_wtau = 0.7305606852025425
+mae_model = 0.09470773219328302
+mae_item = 0.29659613533509394
+
+[family_scenarios."IRT 1D"."Annotator replacement 2"]
+corr_tau = 0.7662857142857142
+corr_wtau = 0.7665464150096939
+mae_model = 0.1025198720134742
+mae_item = 0.2613543457762401
+
+[family_scenarios."IRT 1D"."Multitask 2"]
+corr_tau = 0.6063809523809524
+corr_wtau = 0.6943097401922247
+mae_model = 0.1125639126546214
+mae_item = 0.2533733972138726
+
+[family_scenarios."IRT 1D"."Multitask 4"]
+corr_tau = 0.585047619047619
+corr_wtau = 0.6629326095918294
+mae_model = 0.10229125273130377
+mae_item = 0.2672255564001398
+
+[family_scenarios."IRT 1D"."Multitask 8"]
+corr_tau = 0.6163809523809524
+corr_wtau = 0.7074603445137331
+mae_model = 0.10122389977598824
+mae_item = 0.2782943222042181
+
+[family_scenarios."IRT 1D"."Multitask 16"]
+corr_tau = 0.6520952380952381
+corr_wtau = 0.7209975169838608
+mae_model = 0.07930822936359613
+mae_item = 0.2797324820916335
+
+[family_scenarios."IRT Multi-D".base]
+corr_tau = 0.8
+corr_wtau = 0.785864735166488
+mae_model = 0.02310352905422986
+mae_item = 0.12115703149690346
+
+[family_scenarios."IRT Multi-D"."4 models"]
+corr_tau = 0.9333333333333333
+corr_wtau = 0.904780487804878
+mae_model = 0.012944092113479378
+mae_item = 0.06840406134103905
+
+[family_scenarios."IRT Multi-D"."64 models"]
+corr_tau = 0.7883531746031747
+corr_wtau = 0.8647329810877535
+mae_model = 0.02860719098624215
+mae_item = 0.1347297607765502
+
+[family_scenarios."IRT Multi-D"."256 models"]
+corr_tau = 0.7770049019607844
+corr_wtau = 0.849480691458143
+mae_model = 0.033185722161554555
+mae_item = 0.14423543981551004
+
+[family_scenarios."IRT Multi-D"."Item heteroscedasticity 1"]
+corr_tau = 0.7653333333333334
+corr_wtau = 0.7786366002075277
+mae_model = 0.032263383558916864
+mae_item = 0.1121085921497337
+
+[family_scenarios."IRT Multi-D"."Item heteroscedasticity 2"]
+corr_tau = 0.7816666666666667
+corr_wtau = 0.7648847164558692
+mae_model = 0.033671604080859424
+mae_item = 0.07190112617191638
+
+[family_scenarios."IRT Multi-D"."Item heteroscedasticity 3"]
+corr_tau = 0.9083333333333333
+corr_wtau = 0.8671961825857071
+mae_model = 0.0201756599070242
+mae_item = 0.03148988587200513
+
+[family_scenarios."IRT Multi-D"."Model heteroscedasticity 1"]
+corr_tau = 0.7586666666666666
+corr_wtau = 0.726956600167896
+mae_model = 0.021219021267325232
+mae_item = 0.11084441798736333
+
+[family_scenarios."IRT Multi-D"."Model heteroscedasticity 2"]
+corr_tau = 0.741
+corr_wtau = 0.6999867850463914
+mae_model = 0.020710012939956682
+mae_item = 0.09815569153612333
+
+[family_scenarios."IRT Multi-D"."Model heteroscedasticity 3"]
+corr_tau = 0.7946666666666666
+corr_wtau = 0.7652628962950258
+mae_model = 0.020613132854739445
+mae_item = 0.08619451170237505
+
+[family_scenarios."IRT Multi-D"."Metric noise 0.5"]
+corr_tau = 0.8183333333333334
+corr_wtau = 0.8537365857718837
+mae_model = 0.027666003509269996
+mae_item = 0.1764675155382115
+
+[family_scenarios."IRT Multi-D"."Metric noise 1.0"]
+corr_tau = 0.8063333333333333
+corr_wtau = 0.8154096227919847
+mae_model = 0.032711047431969446
+mae_item = 0.22489242635834428
+
+[family_scenarios."IRT Multi-D"."Metric noise 2.0"]
+corr_tau = 0.7966666666666666
+corr_wtau = 0.8447835948219837
+mae_model = 0.03728376755675935
+mae_item = 0.26056321858336073
+
+[family_scenarios."IRT Multi-D"."Annotator strict 2"]
+corr_tau = 0.7873333333333334
+corr_wtau = 0.7950446453691323
+mae_model = 0.11813209209095098
+mae_item = 0.19862944888608436
+
+[family_scenarios."IRT Multi-D"."Annotator inconsistency 2"]
+corr_tau = 0.6256666666666668
+corr_wtau = 0.6869139289706965
+mae_model = 0.04012944459380316
+mae_item = 0.2145796316978594
+
+[family_scenarios."IRT Multi-D"."Annotator replacement 2"]
+corr_tau = 0.759
+corr_wtau = 0.7492414382069443
+mae_model = 0.03824686573647036
+mae_item = 0.1657498589504751
+
+[family_scenarios."IRT Multi-D"."Multitask 2"]
+corr_tau = 0.7806666666666666
+corr_wtau = 0.8490558655184841
+mae_model = 0.02528545326347923
+mae_item = 0.14803891521703716
+
+[family_scenarios."IRT Multi-D"."Multitask 4"]
+corr_tau = 0.726
+corr_wtau = 0.7646904684170114
+mae_model = 0.031534931334759084
+mae_item = 0.17170267001390727
+
+[family_scenarios."IRT Multi-D"."Multitask 8"]
+corr_tau = 0.6593333333333333
+corr_wtau = 0.7698332164748678
+mae_model = 0.03510968863200026
+mae_item = 0.19389755353159965
+
+[family_scenarios."IRT Multi-D"."Multitask 16"]
+corr_tau = 0.6173333333333333
+corr_wtau = 0.6778198670301816
+mae_model = 0.03743783118851558
+mae_item = 0.2105666029525285
+
+[family_scenarios."Random (uniform)".base]
+corr_tau = 0.7982
+corr_wtau = 0.8400895047147542
+mae_model = 0.028450075047293417
+mae_item = 0.28625374663516895
+
+[family_scenarios."Random (uniform)"."4 models"]
+corr_tau = 0.7880000000000001
+corr_wtau = 0.8213658536585366
+mae_model = 0.025277066353488295
+mae_item = 0.2841402391594464
+
+[family_scenarios."Random (uniform)"."64 models"]
+corr_tau = 0.8103809523809524
+corr_wtau = 0.8891692072672994
+mae_model = 0.025083341935132043
+mae_item = 0.28488894886475563
+
+[family_scenarios."Random (uniform)"."256 models"]
+corr_tau = 0.8081882352941179
+corr_wtau = 0.9081089150959103
+mae_model = 0.02676241196342667
+mae_item = 0.2860122948667604
+
+[family_scenarios."Random (uniform)"."Item heteroscedasticity 1"]
+corr_tau = 0.8095333333333333
+corr_wtau = 0.8364745944582747
+mae_model = 0.027617317318464427
+mae_item = 0.26678076480249374
+
+[family_scenarios."Random (uniform)"."Item heteroscedasticity 2"]
+corr_tau = 0.8839999999999999
+corr_wtau = 0.8748218446657077
+mae_model = 0.027115841355798663
+mae_item = 0.252122596924408
+
+[family_scenarios."Random (uniform)"."Item heteroscedasticity 3"]
+corr_tau = 0.9575333333333331
+corr_wtau = 0.9201109562283024
+mae_model = 0.02862172258171245
+mae_item = 0.26876671618828224
+
+[family_scenarios."Random (uniform)"."Model heteroscedasticity 1"]
+corr_tau = 0.7406
+corr_wtau = 0.7427103161790339
+mae_model = 0.028990201181617537
+mae_item = 0.2884573100422874
+
+[family_scenarios."Random (uniform)"."Model heteroscedasticity 2"]
+corr_tau = 0.7542000000000002
+corr_wtau = 0.7508152326130687
+mae_model = 0.02919472538223762
+mae_item = 0.28881387289643157
+
+[family_scenarios."Random (uniform)"."Model heteroscedasticity 3"]
+corr_tau = 0.8105333333333333
+corr_wtau = 0.8084174078499972
+mae_model = 0.02925602059449197
+mae_item = 0.28704147719882295
+
+[family_scenarios."Random (uniform)"."Metric noise 0.5"]
+corr_tau = 0.7982
+corr_wtau = 0.8400895047147542
+mae_model = 0.028450075047293417
+mae_item = 0.28625374663516895
+
+[family_scenarios."Random (uniform)"."Metric noise 1.0"]
+corr_tau = 0.7982
+corr_wtau = 0.8400895047147542
+mae_model = 0.028450075047293417
+mae_item = 0.28625374663516895
+
+[family_scenarios."Random (uniform)"."Metric noise 2.0"]
+corr_tau = 0.7982
+corr_wtau = 0.8400895047147542
+mae_model = 0.028450075047293417
+mae_item = 0.28625374663516895
+
+[family_scenarios."Random (uniform)"."Annotator strict 2"]
+corr_tau = 0.7956
+corr_wtau = 0.8456826569054334
+mae_model = 0.16646528723736695
+mae_item = 0.3532469899635695
+
+[family_scenarios."Random (uniform)"."Annotator inconsistency 2"]
+corr_tau = 0.6068666666666667
+corr_wtau = 0.7015304966499866
+mae_model = 0.04354517322924692
+mae_item = 0.3550739170868343
+
+[family_scenarios."Random (uniform)"."Annotator replacement 2"]
+corr_tau = 0.7384000000000001
+corr_wtau = 0.8037760343087192
+mae_model = 0.04665921446259262
+mae_item = 0.3225052312583776
+
+[family_scenarios."Random (uniform)"."Multitask 2"]
+corr_tau = 0.7419333333333333
+corr_wtau = 0.8527603333573947
+mae_model = 0.02865838867439836
+mae_item = 0.2850008472371192
+
+[family_scenarios."Random (uniform)"."Multitask 4"]
+corr_tau = 0.75
+corr_wtau = 0.8490440255624057
+mae_model = 0.027721433431528525
+mae_item = 0.28601031282522515
+
+[family_scenarios."Random (uniform)"."Multitask 8"]
+corr_tau = 0.7365333333333333
+corr_wtau = 0.8571402252400989
+mae_model = 0.027212963427371797
+mae_item = 0.2851803216313322
+
+[family_scenarios."Random (uniform)"."Multitask 16"]
+corr_tau = 0.7038666666666668
+corr_wtau = 0.7693169788123744
+mae_model = 0.028556375253617986
+mae_item = 0.28500669039927023
+
+[proxy_role_scenarios."Uncorrected proxy regression".base]
+corr_tau = 0.9236000000000001
+corr_wtau = 0.9444010787261622
+mae_model = 0.007815746663908016
+mae_item = 0.2153075064153011
+
+[proxy_role_scenarios."Uncorrected proxy regression"."Metric noise 0.5"]
+corr_tau = 0.7716
+corr_wtau = 0.788345510383426
+mae_model = 0.04157705288262954
+mae_item = 0.25865498458031755
+
+[proxy_role_scenarios."Uncorrected proxy regression"."Metric noise 1.0"]
+corr_tau = 0.7325333333333333
+corr_wtau = 0.7789556145599836
+mae_model = 0.045605210937804494
+mae_item = 0.278722478435935
+
+[proxy_role_scenarios."Uncorrected proxy regression"."Metric noise 2.0"]
+corr_tau = 0.6968
+corr_wtau = 0.7384994956973168
+mae_model = 0.041707549512569206
+mae_item = 0.2907595985303023
+
+[proxy_role_scenarios."Debiased / reweighted proxy".base]
+corr_tau = 0.8236363636363637
+corr_wtau = 0.8605819025703916
+mae_model = 0.025439802629743512
+mae_item = 0.2799838318279329
+
+[proxy_role_scenarios."Debiased / reweighted proxy"."Metric noise 0.5"]
+corr_tau = 0.7845454545454544
+corr_wtau = 0.8288844048189428
+mae_model = 0.025444084943259095
+mae_item = 0.2773017955269992
+
+[proxy_role_scenarios."Debiased / reweighted proxy"."Metric noise 1.0"]
+corr_tau = 0.78
+corr_wtau = 0.8254670236616349
+mae_model = 0.02704411310124255
+mae_item = 0.2768497786240461
+
+[proxy_role_scenarios."Debiased / reweighted proxy"."Metric noise 2.0"]
+corr_tau = 0.7781212121212121
+corr_wtau = 0.8299541730010602
+mae_model = 0.02675693374870663
+mae_item = 0.276724015870849
+
+[proxy_role_scenarios."Proxy selection only (unweighted)".base]
+corr_tau = 0.8418207894397073
+corr_wtau = 0.8653710017127039
+mae_model = 0.11945392460316694
+mae_item = 0.31825581348567383
+
+[proxy_role_scenarios."Proxy selection only (unweighted)"."Metric noise 0.5"]
+corr_tau = 0.8245555555555555
+corr_wtau = 0.8732949207911206
+mae_model = 0.10562252203185431
+mae_item = 0.3141837036374211
+
+[proxy_role_scenarios."Proxy selection only (unweighted)"."Metric noise 1.0"]
+corr_tau = 0.8165555555555556
+corr_wtau = 0.8443331347999207
+mae_model = 0.08067138283654961
+mae_item = 0.3034612159309014
+
+[proxy_role_scenarios."Proxy selection only (unweighted)"."Metric noise 2.0"]
+corr_tau = 0.8046666666666665
+corr_wtau = 0.8371706633432736
+mae_model = 0.056181938369192934
+mae_item = 0.2925877429013757
+
+[proxy_role_scenarios."No proxy metric".base]
+corr_tau = 0.724953105937346
+corr_wtau = 0.8302581744770756
+mae_model = 0.04068685637966574
+mae_item = 0.24505010586449377
+
+[proxy_role_scenarios."No proxy metric"."Metric noise 0.5"]
+corr_tau = 0.724953105937346
+corr_wtau = 0.8302581744770758
+mae_model = 0.04068685637966574
+mae_item = 0.2450501058644938
+
+[proxy_role_scenarios."No proxy metric"."Metric noise 1.0"]
+corr_tau = 0.724953105937346
+corr_wtau = 0.8302581744770758
+mae_model = 0.04068685637966574
+mae_item = 0.2450501058644938
+
+[proxy_role_scenarios."No proxy metric"."Metric noise 2.0"]
+corr_tau = 0.724953105937346
+corr_wtau = 0.8302581744770758
+mae_model = 0.04068685637966574
+mae_item = 0.2450501058644938
+
+[proxy_role_scenarios."Random (uniform)".base]
+corr_tau = 0.7982
+corr_wtau = 0.8400895047147542
+mae_model = 0.028450075047293417
+mae_item = 0.28625374663516895
+
+[proxy_role_scenarios."Random (uniform)"."Metric noise 0.5"]
+corr_tau = 0.7982
+corr_wtau = 0.8400895047147542
+mae_model = 0.028450075047293417
+mae_item = 0.28625374663516895
+
+[proxy_role_scenarios."Random (uniform)"."Metric noise 1.0"]
+corr_tau = 0.7982
+corr_wtau = 0.8400895047147542
+mae_model = 0.028450075047293417
+mae_item = 0.28625374663516895
+
+[proxy_role_scenarios."Random (uniform)"."Metric noise 2.0"]
+corr_tau = 0.7982
+corr_wtau = 0.8400895047147542
+mae_model = 0.028450075047293417
+mae_item = 0.28625374663516895

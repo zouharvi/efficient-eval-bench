@@ -25,12 +25,11 @@ def collab_eval_budgets(
     """
     rng = np.random.default_rng(seed)
     models = list(data[0]["scores"].keys())
-    metric = next(iter(data[0]["scores_metrics"][models[0]]))
     n_models = len(models)
     n_items = len(data)
 
     scores_mat = np.array(
-        [[item["scores_metrics"][m][metric] for m in models] for item in data],
+        [[item["scores"][m] for m in models] for item in data],
         dtype=float,
     ).T  # (n_models, n_items)
     costs_arr = np.array([item["cost"] for item in data], dtype=float)
@@ -63,20 +62,22 @@ def collab_eval_budgets(
             current_cost += costs_arr[j_pick]
 
         # Impute via Matrix Completion (TruncatedSVD)
-        M = scores_mat.copy()
+        # paid scores are only known where observed
+        lo, hi = scores_mat[observed].min(), scores_mat[observed].max()
+        M = np.where(observed, scores_mat, 0.0)
         for i in range(n_models):
             row_obs = observed[i]
             if np.any(row_obs):
                 M[i, ~row_obs] = np.mean(M[i, row_obs])
             else:
-                M[i, ~row_obs] = 0.5
+                M[i, ~row_obs] = np.mean(scores_mat[observed])
 
         if actual_rank < min(n_models, n_items):
             svd = TruncatedSVD(n_components=actual_rank, random_state=seed)
             S_hat = svd.inverse_transform(svd.fit_transform(M))
         else:
             S_hat = M.copy()
-        S_hat = np.clip(S_hat, 0.0, 1.0)
+        S_hat = np.clip(S_hat, lo, hi)
 
         # CrossPPI: debiased point estimate for each model
         model_scores = {}
@@ -86,7 +87,7 @@ def collab_eval_budgets(
                 residual_mean = float(np.mean(scores_mat[i, row_obs] - S_hat[i, row_obs]))
                 imputed = S_hat[i, :].copy() + residual_mean
                 imputed[row_obs] = scores_mat[i, row_obs]
-                model_scores[m] = list(np.clip(imputed, 0.0, 1.0))
+                model_scores[m] = list(np.clip(imputed, lo, hi))
             else:
                 model_scores[m] = list(S_hat[i, :])
 

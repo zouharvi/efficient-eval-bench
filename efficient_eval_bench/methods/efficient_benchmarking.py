@@ -1,6 +1,6 @@
 import numpy as np
 
-from efficient_eval_bench.methods import Budgets, Data, ModelScoresAtBudget
+from efficient_eval_bench.methods import Budgets, Data, ModelScoresAtBudget, subset_scores
 
 
 def efficient_benchmarking_budgets(
@@ -74,6 +74,6 @@ def efficient_benchmarking_budgets(
         k = max(1, min(k, n_items))
 
         subset_items = selected[:k]
-        results_map[b] = {m: [data[i]["scores"][m] for i in subset_items] for m in models}
+        results_map[b] = {m: subset_scores(data, m, subset_items) for m in models}
 
     return [results_map[b] for b in budgets]

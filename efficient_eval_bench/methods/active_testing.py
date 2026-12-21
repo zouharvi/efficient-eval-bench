@@ -1,6 +1,6 @@
 import numpy as np
 
-from efficient_eval_bench.methods import Budgets, Data, ModelScoresAtBudget
+from efficient_eval_bench.methods import Budgets, Data, ModelScoresAtBudget, subset_scores
 
 
 def active_testing_budgets(data: Data, budgets: Budgets, seed: int = 0, **kwargs) -> ModelScoresAtBudget:
@@ -67,7 +67,9 @@ def active_testing_budgets(data: Data, budgets: Budgets, seed: int = 0, **kwargs
             v_weights.append(v_m)
             remaining_indices.pop(pick_idx_in_rem)
 
-        # Scale evaluated scores by LURE weights so np.mean equals R_LURE
-        results.append({m: [float(v * data[idx]["scores"][m]) for v, idx in zip(v_weights, sampled_indices)] for m in models})
+        # R_LURE: mean of LURE-weighted scores
+        results.append(
+            {m: subset_scores(data, m, sampled_indices, estimate=np.mean([v * data[i]["scores"][m] for v, i in zip(v_weights, sampled_indices)])) for m in models}
+        )
 
     return results

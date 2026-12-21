@@ -2,6 +2,8 @@ import functools
 from collections.abc import Callable
 from typing import NotRequired, TypedDict, Union
 
+import numpy as np
+
 Model = str
 BudgetFrac = float
 Budget = int
@@ -12,21 +14,44 @@ class DataItem(TypedDict):
     scores: dict[Model, float]
     # ground-truth scores used for meta-evaluation, if they differ from the observed `scores` (e.g. annotator drift)
     scores_true: NotRequired[dict[Model, float]]
-    scores_metrics: dict[str, dict[Model, float]]
+    scores_metrics: dict[Model, dict[str, float]]
     cost: float
     embedding: NotRequired[list[float]]
-    src: NotRequired[str]
-    tgt: NotRequired[dict[Model, str]]
-    domain: NotRequired[str]
 
 
 Data = list[DataItem]
 DataSubset = Data
 
 ModelScores = dict[Model, list[float]]
-ModelScoresSubset = ModelScores
+
+
+class SubsetScores(TypedDict):
+    # indices into `data` of the items the method evaluated, and the observed scores on them
+    items: list[int]
+    scores: list[float]
+    # model-level estimate when it is not the plain mean of `scores` (weighted or model-based estimators)
+    estimate: NotRequired[float]
+
+
+# per model: either a prediction for every item (list of length len(data)) or SubsetScores
+ModelScoresSubset = dict[Model, Union[list[float], SubsetScores]]
 
 ModelScoresAtBudget = list[ModelScoresSubset]
+
+
+def subset_scores(data: "Data", model: Model, items, estimate: float | None = None) -> SubsetScores:
+    items = [int(i) for i in items]
+    out: SubsetScores = {"items": items, "scores": [float(data[i]["scores"][model]) for i in items]}
+    if estimate is not None:
+        out["estimate"] = float(estimate)
+    return out
+
+
+def model_estimate(out: Union[list[float], SubsetScores]) -> float:
+    if isinstance(out, dict):
+        return float(out["estimate"]) if "estimate" in out else float(np.mean(out["scores"]))
+    return float(np.mean(out))
+
 
 """
 Technically, all methods output ModelScoresSubset
@@ -69,6 +94,7 @@ from efficient_eval_bench.methods.evaluation_bandit import evaluation_bandit_to_
 from efficient_eval_bench.methods.faq import faq_budgets
 from efficient_eval_bench.methods.feature_selection_regression import feature_selection_regression_budgets
 from efficient_eval_bench.methods.fluid_benchmarking import fluid_benchmarking_budgets
+from efficient_eval_bench.methods.hase import hase_budgets
 from efficient_eval_bench.methods.iq_test_llms import iq_test_llms_budgets
 from efficient_eval_bench.methods.irt_chatbots import irt_chatbots_budgets
 from efficient_eval_bench.methods.just_enough_data import just_enough_data_budgets
@@ -113,6 +139,7 @@ METHODS_BUDGETS: dict[str, Callable[[Data, Budgets], ModelScoresAtBudget]] = {
     "ATLAS (CAT)": atlas_budgets,
     "Just Enough Data (GST)": just_enough_data_budgets,
     "Misses the Mark (AIPW)": misses_the_mark_budgets,
+    "HASE": hase_budgets,
     "Confident Rankings (Continuous CAT)": confident_rankings_budgets,
     "Valid Best Model (PULSE)": valid_best_model_budgets,
     "Bias Bounded (Submodular)": bias_bounded_budgets,
@@ -128,7 +155,6 @@ METHODS_BUDGETS: dict[str, Callable[[Data, Budgets], ModelScoresAtBudget]] = {
     "FAQ": faq_budgets,
     "Arena-Lite": arena_lite_budgets,
     "Adaptive-Arena": adaptive_arena_budgets,
-    "Adaptive-Arena (A-optimality)": adaptive_arena_budgets,
     "CollabEval": collab_eval_budgets,
     "100 Instances": one_hundred_instances_budgets,
     "LLM-Selector": llm_selector_budgets,

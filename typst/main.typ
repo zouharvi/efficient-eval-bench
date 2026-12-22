@@ -24,6 +24,23 @@
   let r = data_real.suites.at(sk)
   r.predicted_family == r.best_family_top3
 }).len()
+#let n_beat_all = {
+  let obj_dirs = (("corr_tau", 1), ("corr_wtau", 1), ("mae_model", -1), ("mae_item", -1))
+  let mean_obj(d, k) = {
+    let vs = d.values().filter(v => k in v and str(v.at(k)) != "NaN" and str(v.at(k)) != "nan").map(v => float(v.at(k)))
+    vs.sum() / vs.len()
+  }
+  let rand_d = data_results.at("Random (uniform)")
+  let rand_m = obj_dirs.map(o => (o.at(0), mean_obj(rand_d, o.at(0)))).to-dict()
+  data_results.keys().filter(k => not k.starts-with("Random")).filter(m => {
+    let md = data_results.at(m)
+    obj_dirs.all(o => (mean_obj(md, o.at(0)) - rand_m.at(o.at(0))) * o.at(1) > 0)
+  }).len()
+}
+#let n_beat_base_sig = data_stoch.methods.keys().filter(k => not k.starts-with("Random")).filter(m => {
+  let md = data_stoch.methods.at(m)
+  ("corr_tau", "corr_wtau", "mae_model", "mae_item").all(o => md.at(o).status == "better")
+}).len()
 
 #let nishant = x => text(fill: green.mix(black), [Nishant: ] + x)
 #let mrinmaya = x => text(fill: rgb("#f51"), [Mrinmaya: ] + x)
@@ -288,7 +305,8 @@ Measures how accurately a method recovers the $|cal(M)| times |cal(X)|$ matrix o
 $
   "MAE"_"item" = 1 / (|cal(M)| |cal(X)|) sum_(m in cal(M)) sum_(x in cal(X)) |hat(v)_(m, x) - v^*_(m, x)|.
 $
-When an estimator outputs only overall model scores $hat(mu)_m$ (@sec:categorization), we use the observed score $v_(m,x)$ on evaluated pairs and predict unevaluated pairs as $hat(v)_(m,x) = hat(mu)_m + hat(b)_x$, where $hat(b)_x$ is item $x$'s average offset $v_(m',x) - hat(mu)_(m')$ across the models $m'$ that evaluated $x$. #mrinmaya[Is this standard practice?]
+Some methods output only overall model scores $hat(mu)_m$ and do not natively predict individual items (@sec:categorization).
+To include them on $"MAE"_"item"$ without ignoring item difficulty, we keep the observed score $v_(m,x)$ on evaluated pairs and complete unevaluated pairs with a simple additive baseline $hat(v)_(m,x) = hat(mu)_m + hat(b)_x$, where $hat(b)_x$ is item $x$'s average offset $v_(m',x) - hat(mu)_(m')$ across the models $m'$ that evaluated $x$.
 Low item error supports fine-grained error analysis across prompts @pacchiardi2024100instancesneedpredicting @fisch2026collabevalstatisticallyefficientcollaborative.
 
 #paragraph[Model-level score estimation]:
@@ -305,7 +323,7 @@ Note that a constant additive bias across models hurts $"MAE"_"model"$ while lea
 Methods tuned for global ranking support low-cost general leaderboards @perlitz-etal-2024-efficient @vivek2024anchorpointsbenchmarkingmodels @bowyer2026efficientbenchmarkingjustfeature.
 
 #paragraph[Top-weighted model ranking]:
-Measures ordering agreement via weighted Kendall's $tau_w$ @vigna2015weightedtau with hyperbolic rank weights $1 / "rank"^2$ on ${mu_m}_(m in cal(M))$ and ${hat(mu)_m}_(m in cal(M))$ (higher is better). #mrinmaya[Maybe consider writing full formula?]
+Measures ordering agreement via weighted Kendall's $tau_w$ @vigna2015weightedtau with inverse-squared rank weights $1 / "rank"^2$ on ${mu_m}_(m in cal(M))$ and ${hat(mu)_m}_(m in cal(M))$ (higher is better).
 Disagreements among top-ranked models are penalized more heavily than swaps near the bottom, matching model-selection workflows where practitioners only deploy top contenders @mohankumar2022activeevaluationefficientnlg @zouhar-etal-2026-dynamically @tolochinsky2026validbestmodelidentificationllm.
 
 == Categorization of Methods
@@ -336,39 +354,32 @@ We start with an idealized base scenario grounded in standard additive measureme
 We summarize each factor below, with exact parameter values in @sec:scenarios_all and diagnostic profiles of real benchmarks in @sec:real_benchmarks.
 
 *Base scenario.*
-Inspired by common modeling assumptions in Item Response Theory #citep(<lord1968statistical>), we start with an additive generative process clipped to $[0, 1]$, where a model $m$'s score on item $x$ depends on model ability $theta_m$, item easiness $d_x$, and homoscedastic residual noise $epsilon_(m,x)$:
+Inspired by common modeling assumptions in Item Response Theory #citep(<lord1968statistical>), we start with an additive generative process where a model $m$'s score on item $x$ depends on model ability $theta_m in [0, 1]$, item easiness $d_x tilde cal(N)(0, 1)$, and homoscedastic residual noise $epsilon_(m,x)$:
 $
-  v^*_(m,x) &=
-    "clip"(
-      clr(cmodel, theta_m)
-      + clr(citem, d_x)
-      + epsilon_(m,x),
-      0, 1
-    ) \
-  epsilon_(m,x) &~ cal(N)(0, sigma_0^2)
+  v^*_(m,x) = clr(cmodel, theta_m) + clr(citem, d_x) + epsilon_(m,x),
+  quad
+  epsilon_(m,x) ~ cal(N)(0, sigma_0^2),
 $<eq:base_scenario>
-
-where $sigma_0 = overline(theta)$ scales base noise to the mean model ability. #mrinmaya[Not sure what this means] 
-Real benchmarks rarely follow this additive model exactly, so we treat it as a reference point: each scenario below introduces one realistic deviation from it (before clipping all scores to $[0, 1]$), and @sec:real_benchmarks quantifies these deviations on real evaluation suites.
+where the base noise standard deviation equals the mean model ability, $sigma_0 = 1 / (|cal(M)|) sum_(m in cal(M)) theta_m approx 0.7$ (exact distributions and $[0, 1]$ score bounding appear in @sec:scenarios_all).
+Real benchmarks rarely follow this additive model exactly, so we treat it as a reference point: each scenario below introduces one realistic deviation from it, and @sec:real_benchmarks quantifies these deviations on real evaluation suites.
 
 *Number of models.*
-While efficient evaluation methods often draw from measurement theory approaches with hundreds of test-takers @lord2012applications, model pools in AI evaluation are often much sparser. #mrinmaya[Sparse is a strange word here. Do you mean model-item matrix is sparse or the number of models is small?]
+While efficient evaluation methods often draw from measurement theory approaches with hundreds of test-takers @lord2012applications, model pools in AI evaluation are often much smaller, comparing only a handful of candidate models.
 To capture this, we vary the number of models
 $clr(cmodel, |cal(M)|)$ sampled from Equation @eq:base_scenario and assess how sensitive methods are to model pool size.
 We later show that small model pools challenge methods that estimate item parameters from evaluation data.
 
 *Multi-task structure.*
 Benchmarks often combine multiple subtasks (e.g. coding, math, and reasoning), where a model strong on one task may lag on another.
-To capture this without changing overall score variance, we assign each item to a task $g_x in {1, dots, K}$ and split the unit-variance latent score between shared item easiness $d_x$ and per-model task specialization $delta_(m, g_x) tilde cal(N)(0, 1)$:
+To capture this without changing overall score variance, we assign each item to a task $g_x in {1, dots, K}$ and split the unit-variance latent score between shared item easiness $d_x$ and per-model task specialization $alpha_(m, g_x) tilde cal(N)(0, 1)$:
 $
-  v^*_(m,x) = clr(cmodel, theta_m + sqrt(1 - 1 / K) thin delta_(m, g_x)) + clr(citem, sqrt(1 / K) thin d_x) + epsilon_(m,x).
+  v^*_(m,x) = clr(cmodel, theta_m + sqrt(1 - 1 / K) thin alpha_(m, g_x)) + clr(citem, sqrt(1 / K) thin d_x) + epsilon_(m,x).
 $<eq:multitask>
 Setting $K = 1$ recovers Equation @eq:base_scenario, while larger $K$ tests methods that assume a single latent ability.
 
 *Model and item heteroscedasticity.*
-Model capabilities are notoriously jagged #mrinmaya[can use a few more words here; jagged is not really decipherable]
-#citep(<dell2026navigating>), so models may differ in their consistency #mrinmaya[consistency is also ambiguous. do you want to say models have inherent unpredictability where they may be more reliable on one skill and less on another]
-across items (e.g. models may be more reliable in coding), while items may differ in their noise level (e.g. ambiguous prompts struggle to separate model ranks).
+Model performance is often uneven across prompts: a strong model can solve difficult problems yet fail unexpectedly on simpler ones #citep(<dell2026navigating>).
+Models can therefore differ in how unpredictably their item scores vary around their average ability, while items can differ in their noise level (e.g. ambiguous or flawed prompts yield erratic scores across models).
 To represent this, we relax the assumption of homogeneous variance $epsilon_(m,x)$:
 $
   epsilon_(m,x) ~ cal(N)\(
@@ -389,39 +400,26 @@ We later show that these conditions challenge methods that assume items or model
 
 *Annotator bias and drift.*
 Many evaluations (e.g. Chatbot Arena) use human annotations #citep(<zheng2023judging>) as a target signal, which introduces variability over time: annotators can become more or less strict @wolfe1999detecting, or drop out and get replaced by less consistent annotators @mccaffrey2022best.
-To model these settings, we perturb the raw score before clipping to $[0, 1]$ with annotator-specific bias $b_(a_(m,x))$, time-dependent strictness $delta_"strict" t_x$, 
-#mrinmaya[Is it supposed to be a product or a function? Is product realistic? Also, you have used delta before I think]
-and time-dependent inconsistency noise $sigma_"annot" + delta_"incons" t_x$ to obtain the observed score $tilde(v)_(m,x)$:
+Let $a_(m,x)$ denote the assigned annotator and $t_x in [0, 1]$ denote normalized progress through the annotation session in dataset order ($t_x = 0$ on the first item to $t_x = 1$ on the last).
+Approximating gradual session fatigue as a linear trend in $t_x$, we perturb the score with constant annotator bias $b_(a_(m,x))$, linear strictness drift $beta_"strict" t_x$, and noise standard deviation $sigma_"annot" + beta_"incons" t_x$ to obtain the observed score $tilde(v)_(m,x)$:
 $
   tilde(v)_(m,x) &=
-    clr(cmodel, theta_m)#h(0pt)
-    + clr(citem, d_x)#h(0pt)
-    + epsilon_(m,x)#h(0pt)
-    + clr(cannot, eta_(m,x))
-    +#h(-10pt) clr(cannot, underbrace(
-      b_(a_(m,x)), "annotator bias"
-    ))#h(-1pt)
-    - clr(cannot, underbrace(
-      delta_"strict" t_x,
-      #move(dy: 3pt, "strictness drift")
-    ))#h(10pt) \
+    clr(cmodel, theta_m)
+    + clr(citem, d_x)
+    + epsilon_(m,x) \
+    &#h(1.1em) + clr(cannot, underbrace(b_(a_(m,x)), "bias"))
+    - clr(cannot, underbrace(beta_"strict" t_x, "strictness"))
+    + clr(cannot, underbrace(eta_(m,x), "inconsistency")), \
   clr(cannot, eta_(m,x)) &~
     clr(cannot, cal(N)(
       0,
-      underbrace(
-        (sigma_"annot" + delta_"incons" t_x)^2,
-        "annotator inconsistency"
-      )
-    ))
+      (sigma_"annot" + beta_"incons" t_x)^2
+    )).
 $<eq:annotator>
-#mrinmaya[inconsistency doesn't show up in the formula?]
-where $a_(m,x)$ denotes the assigned annotator and $t_x in [0,1]$ denotes normalized annotation time in dataset order.
-Clipping affects most clean scores, so the base scenario resembles benchmarks with largely binary correct/incorrect outcomes and a smaller share of partial-credit scores. #mrinmaya[Not clear. Also perhaps all the clipping stuff should come else where in the setup?]
-Meta-evaluation always compares predictions against the clean ground-truth scores $v^*_(m,x)$. #mrinmaya[Not clear. Could also come elsewhere, e.g., in the experimental setup?]
 
 *Noisy automated metrics.*
 Automated evaluation metrics are often used as inexpensive but noisy proxies for stronger signals like human judgments @rei2020comet.
-To simulate this noise, we perturb the clean score $v^*_(m,x)$ with adjustable Gaussian error and clip to $[0, 1]$:
+To simulate this noise, we perturb the clean score $v^*_(m,x)$ with adjustable Gaussian error:
 $
   v^"metric"_(m,x)
   = v^*_(m,x)
@@ -444,7 +442,9 @@ The combined generative process is summarized in @fig:synth_data_gen (@sec:scena
 <sec:experiments>
 
 // Vilém: I think this subsection shouldn't be mixed up with the section above
-We use _EfficientEvalBench_ to test all #n_methods methods across our #n_scenarios scenarios at 10--50% budgets (in 10% increments) of all $|cal(M)| |cal(X)|$ item+model pairs (each averaged over five seeds), and then study each realistic assumption violation in detail. #mrinmaya[Can you list the 26? Also, are these assumption violations? Or you are calling it realistic settings?]
+We use _EfficientEvalBench_ to test all #n_methods methods across all #n_scenarios scenarios (@tab:scenarios): the base scenario plus 3 model-pool sizes ($|cal(M)| in {4, 64, 256}$), 4 multi-task settings ($K in {2, 4, 8, 16}$), 3 item- and 3 model-heteroscedasticity levels, 3 metric-noise levels, and 9 annotator-drift settings (3 severity levels each for strictness, inconsistency, and replacement).
+We run budgets from 10% to 50% (in 10% steps) of all $|cal(M)| |cal(X)|$ pairs over five seeds, and then examine how each realistic evaluation setting breaks specific method assumptions.
+During evaluation, each method observes the scenario's generated scores (such as drift-corrupted annotations $tilde(v)_(m,x)$), whereas its final predictions are always evaluated against the uncorrupted ground-truth scores $v^*_(m,x)$.
 
 == Aggregate results
 
@@ -453,8 +453,8 @@ Most methods surpass uniform random sampling on model ranking and item-level sco
 Estimating overall model-level benchmark scores is harder: more than half of the methods perform worse than uniform random sampling.
 
 Different objectives require different methods and there is no clear winner.
-Indeed, there is a general tradeoff between methods good for item-level prediction and methods that optimize model ranking (@tab:results_meta_meta).
-#mrinmaya[You need to state clearly what the numbers in table 2 are. I dont think it is mentioned anywhere]
+Ranking all #n_methods methods from best to worst on each objective (averaged over scenarios and budgets), @tab:results_meta_meta reports the pairwise Spearman rank correlation between these method orderings.
+Global and top-weighted ranking align closely ($0.74$), whereas item-level prediction correlates slightly negatively with global ranking ($-0.22$), showing a tradeoff between predicting individual items and ranking models.
 
 #let objectives = (
   ("corr_tau", [Ranking Global], [Ranking\ Global]),
@@ -488,11 +488,11 @@ Indeed, there is a general tradeoff between methods good for item-level predicti
     )
   },
   placement: top,
-  caption: [Similarity of efficient evaluation method rankings across the four objectives (Spearman correlation). Methods that excel at item-level prediction rank poorly on model ranking and vice versa.],
+  caption: [Pairwise Spearman rank correlation between the #n_methods methods' performance rankings across the four objectives (higher means the same methods rank best on both objectives).],
 )
 <tab:results_meta_meta>
 
-Very few methods beat random sampling across all four objectives jointly, and even then only barely. #mrinmaya[where is this result from?]
+Across the per-method scenario averages (@tab:res_tau to @tab:res_bench_mae), only #n_beat_all of the #n_methods methods outperform uniform random sampling on all four objectives jointly, and most improve item-level MAE by under $0.01$ (only #n_beat_base_sig win significantly on all four even on the base scenario; @tab:stochasticity).
 Gains in ranking thus do not imply gains in scoring, and the ensuing subsections show the method that wins depends on the scenario.
 
 == Item-parametric methods fail with few models
@@ -504,22 +504,14 @@ Gains in ranking thus do not imply gains in scoring, and the ensuing subsections
 // )
 // <fig:model_count>
 
-While item-parametric methods in educational assessment assess scores using hundreds or thousands of students @lord2012applications, in practice, NLP benchmarks often assess only a handful of models.
-// @fig:model_count shows the consequence: w
-With only a few models, item-parametric methods incur substantially higher estimation error than random sampling.
-The gap narrows as more models are evaluated, while uniform random sampling, which fits no item parameters, stays flat. #mrinmaya[Again, write about the experiment, what was done/computed, how and why, what table/evidence you are pointing to so that the readers can understand. Otherwise the reader cannot take these statements at any value. Also, remove extraneous statements written below and think about these from the reader's perspective. I cannot grasp whats going on.]
+While item-parametric methods in educational testing fit item parameters across hundreds of test-takers @lord2012applications, AI benchmarks often compare only a few models.
+Across our model-count scenarios ($|cal(M)| in {4, 16, 64, 256}$ on $|cal(X)| = 500$ items; @tab:res_bench_mae), _IRT & Adaptive Testing_ averages $0.09$ Model MAE at $|cal(M)| = 4$ versus $0.03$ for uniform random sampling, before closing the gap at $|cal(M)| = 256$ ($0.03$).
+To verify that scarce observations per item cause this failure without changing the target models, we hold four target models fixed and vary the total model pool $|cal(M)_"train"| in {4, 16, 64, 256}$ (adding historical models from the same distribution) available to fit item parameters, clusters, or regressors (@tab:abl_model_count).
 
-This failure comes from an imbalance of benchmarks containing many items, but only a handful of models ($|cal(X)| >> |cal(M)|$).
-With budget $B$, each model is observed $B / (|cal(M)|)$ times on average, whereas each item is observed only $B / (|cal(X)|)$ times (and never more than $|cal(M)|$ times).
-Each model is therefore evaluated on many items even at small budgets.
-This keeps the variance of per-model averages or abilities $hat(theta)_m$ low regardless of how many models are compared.
-By contrast, an item estimator learns latents $hat(psi)_x$ (such as difficulty or discrimination) across at most $|cal(M)|$ models, with variance scaling as $cal(O)(1 / (|cal(M)|))$.
-With few models, each item is observed at most a handful of times, so noisy $hat(psi)_x$ estimates misguide adaptive item routing even when $hat(theta)_m$ is well estimated.
-
-Calibrating the item predictor on more models $cal(M)_"train"$ breaks this bottleneck by raising the observations per item up to $|cal(M)_"train"|$ without extra evaluations on the target models.
-To isolate this effect without changing the evaluation task, we hold four target models fixed and vary the size of the historical calibration pool $|cal(M)_"train"|$ available to pre-fit item parameters, clusters, or regressors (@tab:abl_model_count).
-IRT and adaptive testing methods fail badly when calibrated only on the four evaluated models, but recover on both score estimation and ranking once calibrated on a larger pool of historical models.
-Non-parametric reweighted coresets and model bandits do not rely on high-variance item parameters and remain stable even without historical models.
+In @tab:abl_model_count, _IRT & Adaptive Testing_ fails when fitted only on the four target models ($0.09$ MAE at $|cal(M)_"train"| = 4$), yet recovers to $0.03$ once calibrated on $|cal(M)_"train"| >= 64$ models.
+With $|cal(X)| = 500$ items and $|cal(M)_"train"| = 4$ models, even a $10%$ budget gives $50$ items per model (enough for an accurate per-model mean), whereas each item is observed on at most $4$ models.
+Fitting per-item parameters $hat(psi)_x$ (e.g. difficulty and discrimination) from at most $|cal(M)_"train"|$ observations yields noisy estimates of variance $cal(O)(1 / (|cal(M)_"train"|))$ that misguide adaptive selection and bias score predictions.
+Methods that avoid per-item response curves, including _Reweighted Coresets_ ($0.03$ MAE), _Bandits & Arenas_ ($0.05$), and uniform random sampling ($0.03$), remain stable across all $|cal(M)_"train"|$.
 
 #figure(
   {
@@ -895,7 +887,7 @@ Because every failure traces back to a verifiable modeling assumption, practitio
 <sec:real_benchmarks>
 
 To test whether these single-factor findings hold when complications co-occur, we profile #data_real.n_matrices_total score matrices across #n_suites real evaluation suites (@tab:real_benchmarks), spanning human judgments and automated benchmarks (references and diagnostic estimators in @sec:real_benchmarks_details).
-For each suite, we estimate item and model heteroscedasticity ($hat(gamma)_"item"$, $hat(gamma)_"model"$), multi-dimensionality (predictable score variance beyond rank one), proxy correlation $r$, and within-session strictness drift $hat(delta)_"strict"$.
+For each suite, we estimate item and model heteroscedasticity ($hat(gamma)_"item"$, $hat(gamma)_"model"$), multi-dimensionality (predictable score variance beyond rank one), proxy correlation $r$, and within-session strictness drift $hat(beta)_"strict"$.
 Real suites often violate several assumptions at once, such as small model pools paired with strong item heteroscedasticity and multi-dimensionality.
 Under the same 10% to 50% budget protocol, ranking families by the mean rank of their top three methods across objectives, our recommendation above matches the actual best family on #n_matched of #n_suites suites.
 
@@ -933,7 +925,7 @@ which we feel must be specifically highlighted here.
     #set text(size: 9.5pt)
     $
       tilde(v)_(m,x)
-      &= clr(cmodel, overbrace(theta_m + sqrt(1 - 1 / K) thin delta_(m, g_x), lbl("model & task ability")))
+      &= clr(cmodel, overbrace(theta_m + sqrt(1 - 1 / K) thin alpha_(m, g_x), lbl("model & task ability")))
       + clr(citem, underbrace(sqrt(1 / K) thin d_x, lbl("item easiness")))
       + cal(N)(
         0,
@@ -941,8 +933,8 @@ which we feel must be specifically highlighted here.
         dot clr(cmodel, overbrace(c_m e^(gamma_"model" z_m), lbl("model hetero.")))
         dot clr(citem, underbrace(c_x e^(-gamma_"item" d_x), lbl("item hetero.")))
       )
-      + clr(cannot, overbrace(b_(a_(m,x)) - delta_"strict" t_x, lbl("annotator bias & strictness")))
-      + clr(cannot, underbrace(cal(N)(0, (sigma_"annot" + delta_"incons" t_x)^2), lbl("annotator inconsistency")))
+      + clr(cannot, overbrace(b_(a_(m,x)) - beta_"strict" t_x, lbl("annotator bias & strictness")))
+      + clr(cannot, underbrace(cal(N)(0, (sigma_"annot" + beta_"incons" t_x)^2), lbl("annotator inconsistency")))
       \
       #v(6pt)
       v^"metric"_(m,x)
@@ -1042,7 +1034,8 @@ which we feel must be specifically highlighted here.
 = The "_EfficientEvalBench_" Scenarios
 <sec:scenarios_all>
 
-The base scenario has 16 models ($theta_m tilde "clip"(cal(N)(0.70, 0.25^2), 0, 1)$), 500 items ($d_x tilde cal(N)(0, 1)$), continuous scores clipped to $[0, 1]$, homoscedastic noise with standard deviation $sigma_0 = overline(theta)$, an automated metric with noise $sigma_"metric"$ = 0.05, and no annotator effects.
+The base scenario has 16 models ($theta_m tilde "clip"(cal(N)(0.70, 0.25^2), 0, 1)$), 500 items ($d_x tilde cal(N)(0, 1)$), continuous scores clipped to $[0, 1]$, homoscedastic noise with standard deviation $sigma_0 = 1 / (|cal(M)|) sum_(m in cal(M)) theta_m$, an automated metric with noise $sigma_"metric"$ = 0.05, and no annotator effects.
+Because raw sums outside $[0, 1]$ are clipped to the boundary, about $70%$ of base-scenario scores equal $0$ or $1$ and $30%$ take intermediate values, resembling benchmarks that mix binary pass/fail items with partial credit.
 Each item also receives a 64-dimensional unit embedding projected from eight item-intrinsic latent features ($d_x$, an optional task cluster profile, and independent standard normal semantic dimensions) with small isotropic noise ($0.05$), without using any model scores.
 Each other scenario changes one factor of the base scenario (@tab:scenarios).
 Each scenario is generated with 5 data seeds, each method is run with budgets of 10%, 20%, 30%, 40%, and 50% of all item+model pairs, and reported numbers average over budgets and data seeds.
@@ -1056,12 +1049,12 @@ The public leaderboard website also supports inspecting results separately at ea
     strong[Scenarios], strong[Change from the base scenario],
     midrule(),
     [4, 64, 256 models], [Number of models (base has 16).],
-    [Multitask 2, 4, 8, 16], [Items split across $K$ tasks with variance-preserving shared easiness $sqrt(1 / K) thin d_x$ and zero-centered per-model task specialization $sqrt(1 - 1 / K) thin delta_(m, g_x)$, $delta_(m,k) tilde cal(N)(0, 1)$; task identity is encoded in the item embeddings.],
+    [Multitask 2, 4, 8, 16], [Items split across $K$ tasks with variance-preserving shared easiness $sqrt(1 / K) thin d_x$ and zero-centered per-model task specialization $sqrt(1 - 1 / K) thin alpha_(m, g_x)$, $alpha_(m,k) tilde cal(N)(0, 1)$; task identity is encoded in the item embeddings.],
     [Item hetero. 1, 2, 3], [Noise standard deviation multiplied by unit-mean normalized $e^(-gamma_"item" d_x)$ with $gamma_"item"$ = 1, 2, 4, so harder items are noisier.],
     [Model hetero. 1, 2, 3], [Noise standard deviation multiplied by unit-mean normalized $e^(gamma_"model" z_m)$ with $gamma_"model"$ = 1, 2, 4, where $z_m$ is standardized ability, so better models are noisier.],
-    [Metric noise 0.5, 1.0, 2.0], [Noise of the automated metric $sigma$ = 0.5, 1, 2.],
-    [Annot. strict 1, 2, 3], [Annotators get stricter over time, $delta_"strict"$ = 0.25, 0.5, 1.],
-    [Annot. incons. 1, 2, 3], [Annotators get less consistent over time, $delta_"incons"$ = 0.5, 1, 2.],
+    [Metric noise 0.5, 1.0, 2.0], [Noise of the automated metric $sigma_"metric"$ = 0.5, 1, 2.],
+    [Annot. strict 1, 2, 3], [Annotators get stricter over time, $beta_"strict"$ = 0.25, 0.5, 1.],
+    [Annot. incons. 1, 2, 3], [Annotators get less consistent over time, $beta_"incons"$ = 0.5, 1, 2.],
     [Annot. repl. 1, 2, 3], [Pool of 5 initially calibrated annotators; at each item an annotator is replaced with probability 0.005, 0.02, 0.10 by an uncalibrated annotator with bias $b tilde cal(N)(0, 0.25^2)$ and noise $sigma_"annot" tilde U(0.10, 0.40)$, drawn per item+model pair.],
     bottomrule(),
   ),
@@ -1288,7 +1281,7 @@ Most methods significantly beat random sampling on item-level score estimation a
 <sec:real_benchmarks_details>
 
 @tab:real_benchmarks (@sec:real_benchmarks) profiles #data_real.n_matrices_total score matrices across #n_suites real evaluation suites covering human judgments (_MT-Bench_ @zheng2023judging, _SummEval_ @fabbri2021summeval, _BioMQM_ @zouhar-etal-2024-fine, and _WMT22_ through _WMT26 cESA_ @kocmi-etal-2022-findings @kocmi-etal-2023-findings @kocmi-etal-2024-findings @kocmi-etal-2024-error @kocmi-etal-2025-findings) and automated metrics (_HELM Lite_ @bommasani2023holistic, _OpenLLM_ @bee2023openllm @tinybenchmarks, _AlpacaEval v2_ @dubois2024length, _OpenVLM_ @duan2024vlmevalkit, _SWE-bench_ @jimenez2024swebench, _LiveBench_ @white2025livebench, _ICL Templates_ and _Desai et al._ @desai2025what, and _WILD_ @krumdick2026costefficientestimationgeneralabilities).
-For each score matrix, we jointly estimate additive latent abilities, item easiness, and heteroscedasticity parameters ($hat(gamma)_"item"$, $hat(gamma)_"model"$) via censored or probit maximum likelihood under the generative model of @fig:synth_data_gen, compute multi-dimensionality via bi-cross-validated singular value decomposition @owen2009bi as the fraction of predictable variance beyond rank one, measure Pearson correlation $r$ between paired automated proxy and human scores where available, and estimate within-session strictness drift $hat(delta)_"strict"$ from temporal score trends across annotation order.
+For each score matrix, we jointly estimate additive latent abilities, item easiness, and heteroscedasticity parameters ($hat(gamma)_"item"$, $hat(gamma)_"model"$) via censored or probit maximum likelihood under the generative model of @fig:synth_data_gen, compute multi-dimensionality via bi-cross-validated singular value decomposition @owen2009bi as the fraction of predictable variance beyond rank one, measure Pearson correlation $r$ between paired automated proxy and human scores where available, and estimate within-session strictness drift $hat(beta)_"strict"$ from temporal score trends across annotation order.
 
 
 = Efficient Evaluation in Real World

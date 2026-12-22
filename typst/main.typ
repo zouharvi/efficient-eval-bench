@@ -40,19 +40,19 @@
 // (Hofmann et al., 2025)
 #let citep = cite.with()
 
-#page(height: auto, margin: 1cm)[
-  #set text(fill: red)
-  = Writing
-  - Write in textbook, not paper style. Don't add extra statements just to defend from reviewers.\ Remember to *#underline[KISSS]*: Keep it simple, short, and stupid. It's fine to sacrifice some accuracy in favor of enjoyable-to-read text.
-  - Use one sentence per line in code.
-  - Feel free to edit things directly if you're certain. When you make a change, make sure that the layout is not broken.
-  - Don't use em-dash---I know, I miss it too #emoji.face.tear.smile.
-  - Avoid abbreviations unless they occur many (>10) times in the paper. LLM is fine but spell out "machine translation" for easier reading experience.
-  - Use "model" instead of "system"
-  - Use e.g. without comma
-  - Don't use contractions: don't $arrow$ do not
-  - Don't use LLM for writing. People can tell.
-]
+// #page(height: auto, margin: 1cm)[
+//   #set text(fill: red)
+//   = Writing
+//   - Write in textbook, not paper style. Don't add extra statements just to defend from reviewers.\ Remember to *#underline[KISSS]*: Keep it simple, short, and stupid. It's fine to sacrifice some accuracy in favor of enjoyable-to-read text.
+//   - Use one sentence per line in code.
+//   - Feel free to edit things directly if you're certain. When you make a change, make sure that the layout is not broken.
+//   - Don't use em-dash---I know, I miss it too #emoji.face.tear.smile.
+//   - Avoid abbreviations unless they occur many (>10) times in the paper. LLM is fine but spell out "machine translation" for easier reading experience.
+//   - Use "model" instead of "system"
+//   - Use e.g. without comma
+//   - Don't use contractions: don't $arrow$ do not
+//   - Don't use LLM for writing. People can tell.
+// ]
 
 
 #let affls = (

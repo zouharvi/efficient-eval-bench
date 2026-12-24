@@ -336,7 +336,7 @@ We sort methods into five families based on how they instantiate $pi$ and $delta
 - _IRT & Adaptive Testing_, where $delta$ fits model latents $hat(theta)_m$ and item latents $hat(psi)_x$ (e.g. ability, difficulty, and discrimination) to predict $hat(v)_(m,x) = g(hat(theta)_m, hat(psi)_x)$, and $pi$ sequentially or upfront selects item+model pairs with high uncertainty or Fisher information under $delta$ @sedoc-ungar-2020-item @hofmann2025fluidlanguagemodelbenchmarking @li2026adaptivetestingllmevaluation @krumdick2026costefficientestimationgeneralabilities.
 - _Proxy Regression_, where $pi$ selects a small anchor subset $S subset.eq cal(X)$ upfront using automated proxy scores or item features, and $delta$ fits regression weights to predict $hat(v)_(m,x)$ or $hat(mu)_m = sum_(x in S) w_x v_(m,x) + w_0^top phi(v^"metric"_m)$ directly from those anchor and proxy scores without residual bias correction @pacchiardi2024100instancesneedpredicting @yuan-etal-2025-beyond-one @ICLR2026_b059de46 @bowyer2026efficientbenchmarkingjustfeature.
 - _Heuristic Filtering_, where $pi$ selects a fixed subset $S subset.eq cal(X)$ of hard, diverse, or high-variance items upfront, and $delta$ estimates each model's score as the unweighted average $hat(mu)_m = 1 / (|S|) sum_(x in S) v_(m,x)$ @perlitz-etal-2024-efficient @ashury-tahan-etal-2024-label @gupta-etal-2025-improving @zouhar-etal-2025-select.
-- _Reweighted Coresets_, where $pi$ samples items $S subset.eq cal(X)$ via clustering, stratification, or inclusion probabilities $p_x$, and $delta$ corrects for non-uniform selection using cluster or inverse-propensity weights ($hat(mu)_m = sum_(x in S) w_x v_(m,x)$ with $w_x prop 1 / p_x$) or proxy control-variate residuals ($hat(mu)_m = overline(f)_m + sum_(x in S) w_x (v_(m,x) - f_(m,x))$) @kossen2021activetestingsampleefficientmodel @polo2024tinybenchmarksevaluatingllmsfewer @vivek2024anchorpointsbenchmarkingmodels @zhang2026benchmarkpredictionfewerdata @fisch2026collabevalstatisticallyefficientcollaborative.
+- _Reweighted Coresets_, where $pi$ samples items $S subset.eq cal(X)$ via clustering, stratification, or inclusion probabilities $p_x$, and $delta$ corrects for non-uniform selection using cluster or inverse-propensity weights ($hat(mu)_m = sum_(x in S) w_x v_(m,x)$ with $w_x prop 1 / p_x$) or proxy control-variate residuals ($hat(mu)_m = overline(f)_m + sum_(x in S) w_x (v_(m,x) - f_(m,x))$) @kossen2021activetestingsampleefficientmodel @polo2024tinybenchmarksevaluatingllmsfewer @vivek2024anchorpointsbenchmarkingmodels @zhang2026benchmarkpredictionfewerdata @fisch2026collabevalstatisticallyefficientcollaborative. #mrinmaya[Since there are a lot of variations mentioned here (and also within other methods), it is not clear what is exactly implemented. Maybe simplify each of these to what is considered in the paper. Comment also applicable elsewhere]
 - _Bandits & Arenas_, where $pi$ allocates budget sequentially across models $m_i$ or model pairs $(m_i, m'_i)$ to focus on top contenders while sampling items at random, and $delta$ estimates model scores or rankings from per-model averages or pairwise win-rate models (e.g. Bradley-Terry) without fitting item parameters @haffari-etal-2017-efficient @mohankumar2022activeevaluationefficientnlg @son-etal-2025-arena @zouhar-etal-2026-dynamically @ICLR2026_496cdedf.
 
 
@@ -431,7 +431,7 @@ $<eq:metric>
 This condition allows us to assess the robustness of methods that rely on inexpensive proxy scores to select items or predict benchmark scores.
 
 *Evaluation scenarios.*
-We vary one factor of our sampler at a time (number of models, number of tasks, item and model heteroscedasticity, annotator drift, and automated metric noise) while also providing model-free item embeddings projected from $d_x$, task indicators, and independent semantic features.
+We vary one factor of our sampler at a time (number of models, number of tasks, item and model heteroscedasticity, annotator drift, and automated metric noise) while also providing model-free item embeddings projected from $d_x$, task indicators, and independent semantic features. #mrinmaya[Not sure what is the embedding business?]
 Real benchmarks where several of these factors co-occur are analyzed in @sec:real_benchmarks.
 The combined generative process is summarized in @fig:synth_data_gen (@sec:scenarios_all), with exact scenario parameters and budget protocol in @tab:scenarios.
 
@@ -442,8 +442,9 @@ The combined generative process is summarized in @fig:synth_data_gen (@sec:scena
 <sec:experiments>
 
 // Vilém: I think this subsection shouldn't be mixed up with the section above
-We use _EfficientEvalBench_ to test all #n_methods methods across all #n_scenarios scenarios (@tab:scenarios): the base scenario plus 3 model-pool sizes ($|cal(M)| in {4, 64, 256}$), 4 multi-task settings ($K in {2, 4, 8, 16}$), 3 item- and 3 model-heteroscedasticity levels, 3 metric-noise levels, and 9 annotator-drift settings (3 severity levels each for strictness, inconsistency, and replacement).
-We run budgets from 10% to 50% (in 10% steps) of all $|cal(M)| |cal(X)|$ pairs over five seeds, and then examine how each realistic evaluation setting breaks specific method assumptions.
+We use _EfficientEvalBench_ to test all #n_methods methods across all #n_scenarios scenarios (@tab:scenarios): the base scenario plus 3 model-pool sizes ($|cal(M)| in {4, 64, 256}$), 4 multi-task settings ($K in {2, 4, 8, 16}$), #mrinmaya[what does multi-task setting mean; this para can be more clear]
+3 item- and 3 model-heteroscedasticity levels, 3 metric-noise levels, and 9 annotator-drift settings (3 severity levels each for strictness, inconsistency, and replacement).
+We run budgets from 10% to 50% (in steps of 10%) of all $|cal(M)| |cal(X)|$ pairs over five seeds, and then examine how each realistic evaluation setting breaks specific method assumptions.
 During evaluation, each method observes the scenario's generated scores (such as drift-corrupted annotations $tilde(v)_(m,x)$), whereas its final predictions are always evaluated against the uncorrupted ground-truth scores $v^*_(m,x)$.
 
 == Aggregate results
@@ -838,7 +839,7 @@ The most reliable method across all $K$ is reweighted coresets, which cluster it
       let total_rows = data_real.synth_rows.len() + data_real.suite_order.len()
       table(
         columns: (1fr, 26pt, 30pt, 35pt, 35pt, 32pt, 32pt, 34pt, 86pt, 86pt),
-        rows: (17.5pt,) + (9pt,) * total_rows,
+        rows: (17.5pt,) + (10pt,) * total_rows,
         align: (left + horizon,) + (center + horizon,) * 9,
         column-gutter: -1pt,
         inset: (x: 1.5pt, y: 1.5pt),

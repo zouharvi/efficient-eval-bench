@@ -504,12 +504,12 @@ Gains in ranking thus do not imply gains in scoring, and the ensuing subsections
 
 While item-parametric methods in educational testing fit item parameters across hundreds of test-takers @lord2012applications, AI benchmarks often compare only a few models.
 Across our model-count scenarios ($|cal(M)| in {4, 16, 64, 256}$ on $|cal(X)| = 500$ items; @tab:res_bench_mae), _IRT & Adaptive Testing_ averages $0.09$ Model MAE at $|cal(M)| = 4$ versus $0.03$ for uniform random sampling, before closing the gap at $|cal(M)| = 256$ ($0.03$).
-To verify that scarce observations per item cause this failure without changing the target models, we hold four target models fixed and vary the total model pool $|cal(M)_"train"| in {4, 16, 64, 256}$ (adding historical models from the same distribution) available to fit item parameters, clusters, or regressors (@tab:abl_model_count).
+To verify that scarce observations per item cause this failure without changing the target models, we hold four target models fixed and vary the total model pool $|cal(M)_"train"| in {4, 16, 64, 256}$ (adding historical models from the same distribution) available to fit item parameters, clusters, or regressors (@tab:abl_model_count). #mrinmaya[This para was too dense; I dont think I clearly understand. I would also say you should go over the experiments section again and rethink how to present fewer results better, rest can go to the appendix]
 
-In @tab:abl_model_count, _IRT & Adaptive Testing_ fails when fitted only on the four target models ($0.09$ MAE at $|cal(M)_"train"| = 4$), yet recovers to $0.03$ once calibrated on $|cal(M)_"train"| >= 64$ models.
+In @tab:abl_model_count, _IRT & Adaptive Testing_ fails when fitted only on the four target models ($0.09$ MAE at $|cal(M)_"train"| = 4$), yet recovers to $0.03$ once trained on $|cal(M)_"train"| >= 64$ models.
 With $|cal(X)| = 500$ items and $|cal(M)_"train"| = 4$ models, even a $10%$ budget gives $50$ items per model (enough for an accurate per-model mean), whereas each item is observed on at most $4$ models.
 Fitting per-item parameters $hat(psi)_x$ (e.g. difficulty and discrimination) from at most $|cal(M)_"train"|$ observations yields noisy estimates of variance $cal(O)(1 / (|cal(M)_"train"|))$ that misguide adaptive selection and bias score predictions.
-Methods that avoid per-item response curves, including _Reweighted Coresets_ ($0.03$ MAE), _Bandits & Arenas_ ($0.05$), and uniform random sampling ($0.03$), remain stable across all $|cal(M)_"train"|$.
+Methods that avoid per-item response curves, including _Reweighted Coresets_ ($0.03$ MAE), _Bandits & Arenas_ ($0.05$), and uniform random sampling ($0.03$), remain stable across all $|cal(M)_"train"|$. #mrinmaya[So what was happening in 4.2? You use item embeddings to parametrize item parameters? Not clear to the readers. Too many branches.]
 
 #figure(
   {
@@ -521,7 +521,7 @@ Methods that avoid per-item response curves, including _Reweighted Coresets_ ($0
       align: (left + horizon,) + (center + horizon,) * 4,
       toprule(),
       table.cell(rowspan: 2, align: left + horizon, strong[Method family]),
-      table.cell(colspan: 4, strong[Calibration pool $|cal(M)_"train"|$]),
+      table.cell(colspan: 4, strong[Training pool $|cal(M)_"train"|$]),
       ..("4", "16", "64", "256").map(strong),
       midrule(),
       ..(
@@ -542,7 +542,7 @@ Methods that avoid per-item response curves, including _Reweighted Coresets_ ($0
     )
   },
   placement: top,
-  caption: [Model MAE #sym.arrow.b on four fixed target models as the historical calibration pool $|cal(M)_"train"|$ grows. IRT and adaptive testing methods fail when fitted only on the four target models, but recover once item parameters are pre-calibrated on historical models.],
+  caption: [Model MAE #sym.arrow.b on four fixed target models as the historical training pool $|cal(M)_"train"|$ grows. IRT and adaptive testing methods fail when fitted only on the four target models, but recover once item parameters are trained on historical models.],
 )
 <tab:abl_model_count>
 
@@ -560,7 +560,7 @@ Methods that avoid per-item response curves, including _Reweighted Coresets_ ($0
 
 Item selection methods often exploit _separability_ by favoring items with high variance in model scores.
 However, we now show this approach fails when separability reflects item-specific (e.g. ambiguity) or model-specific (e.g. high sampling temperature) noise rather than differences in model abilities.
-Following Equation @eq:hetero, we vary item and model noise, exposing that they impair our model score estimation and ranking estimation goals, respectively.
+Following Equation @eq:hetero, we vary item and model noise, exposing that they impair our model score estimation and ranking estimation goals, respectively. #mrinmaya[Simplify or gradually introduce. Generally 5.3 is too complex]
 
 
 *Item heteroscedasticity* degrades model score estimation for Heuristic Filtering and Bandit \& Arena methods (@tab:hetero_families, left).
@@ -703,6 +703,7 @@ Finally, unweighted methods that use the proxy only to select items actually _im
 Many efficient evaluation methods assume that human annotations come from a stationary distribution, yet annotator behavior shifts over long sessions @kiritchenko-mohammad-2017-best @abercrombie-etal-2023-temporal (for example, due to priming effects @vriezen1995priming).
 We simulate three realistic forms of drift via Equation @eq:annotator: annotators becoming stricter over time, becoming less consistent over time, or being replaced by uncalibrated annotators.
 
+#mrinmaya[which table/evidence are we writing about in this section?]
 All three forms of annotator drift degrade every method family.
 None of our tested estimators $delta$ use annotator identity or annotation time as covariates, so if different models are evaluated at different time points or with different annotators, a drift in annotators can be mistaken for a difference in model abilities.
 Such temporal or annotator data may not be released @prabhakaran-etal-2021-releasing, making them particularly vulnerable to this problem and hard to fix post-hoc.
@@ -874,8 +875,8 @@ Across families, reweighted coresets keep run-to-run spread tight, whereas bandi
 @tab:susceptibility (page 2) summarizes which method families break under each evaluation constraint.
 Because every failure traces back to a verifiable modeling assumption, practitioners can choose a method by checking their setting against three evaluation objectives before committing their budget:
 
-- *Item-level score prediction:* With a large model pool or historical calibration set, use calibrated adaptive testing (_Cost-Efficient Estimation_, _Fluid Benchmarking_).
-  With only a few models, avoid uncalibrated item-parametric fits (_IRT Chatbots_, _ATLAS_) and use matrix completion (_CollabEval_) or feature-based prediction (_100 Instances_ with a reliable proxy).
+- *Item-level score prediction:* With a large model pool or historical training set, use trained adaptive testing (_Cost-Efficient Estimation_, _Fluid Benchmarking_).
+  With only a few models, avoid trained methods and use matrix completion (_CollabEval_) or feature-based prediction (_100 Instances_ with a reliable proxy).
 - *Model-level benchmark score:* When a proxy metric correlates reliably with human scores on a pilot sample, use proxy regression (_SparseEval_, _mRMR_, _Optimal Eval Efficiency_).
   Otherwise, avoid unweighted filtering and use reweighted coresets (_Misses the Mark_, _Scales++_) or uniform random sampling.
 - *Model ranking:* When candidate models have comparable output variance, use proxy-guided selectors (_mRMR_, _Metric Consistency_) or multi-armed bandits (_UCB_) without a proxy.

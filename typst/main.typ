@@ -490,8 +490,8 @@ Global and top-weighted ranking align closely ($0.74$), whereas item-level predi
 )
 <tab:results_meta_meta>
 
-Across the per-method scenario averages (@tab:res_tau to @tab:res_bench_mae), only #n_beat_all of the #n_methods methods outperform uniform random sampling on all four objectives jointly, and most improve item-level MAE by under $0.01$ (only #n_beat_base_sig win significantly on all four even on the base scenario; @tab:stochasticity).
-Gains in ranking thus do not imply gains in scoring, and the ensuing subsections show the method that wins depends on the scenario.
+Across all scenarios (@tab:res_tau to @tab:res_bench_mae), only #n_beat_all of the #n_methods methods outperform uniform random sampling on all four objectives.
+Improvements in ranking do not guarantee accurate score estimates, and the best method depends on the evaluation scenario.
 
 == Item-parametric methods fail with few models
 
@@ -502,18 +502,23 @@ Gains in ranking thus do not imply gains in scoring, and the ensuing subsections
 // )
 // <fig:model_count>
 
-While item-parametric methods in educational testing fit item parameters across hundreds of test-takers @lord2012applications, AI benchmarks often compare only a few models.
-Across our model-count scenarios ($|cal(M)| in {4, 16, 64, 256}$ on $|cal(X)| = 500$ items; @tab:res_bench_mae), _IRT & Adaptive Testing_ averages $0.09$ Model MAE at $|cal(M)| = 4$ versus $0.03$ for uniform random sampling, before closing the gap at $|cal(M)| = 256$ ($0.03$).
-To verify that scarce observations per item cause this failure without changing the target models, we hold four target models fixed and vary the total model pool $|cal(M)_"train"| in {4, 16, 64, 256}$ (adding historical models from the same distribution) available to fit item parameters, clusters, or regressors (@tab:abl_model_count). #mrinmaya[This para was too dense; I dont think I clearly understand. I would also say you should go over the experiments section again and rethink how to present fewer results better, rest can go to the appendix]
+Educational testing fits item parameters across hundreds of test-takers @lord2012applications, whereas AI benchmarks often compare only a few models.
+When evaluating $|cal(M)| = 4$ models on $|cal(X)| = 500$ items at a $10%$ budget, each model is scored on $50$ items, which is enough to estimate its average score accurately.
+By contrast, each item is scored on at most $4$ models.
+To test how model pool size affects each method family, we vary the number of evaluated models $|cal(M)| in {4, 16, 64, 256}$ (@sec:bench, @tab:abl_model_count).
 
-In @tab:abl_model_count, _IRT & Adaptive Testing_ fails when fitted only on the four target models ($0.09$ MAE at $|cal(M)_"train"| = 4$), yet recovers to $0.03$ once trained on $|cal(M)_"train"| >= 64$ models.
-With $|cal(X)| = 500$ items and $|cal(M)_"train"| = 4$ models, even a $10%$ budget gives $50$ items per model (enough for an accurate per-model mean), whereas each item is observed on at most $4$ models.
-Fitting per-item parameters $hat(psi)_x$ (e.g. difficulty and discrimination) from at most $|cal(M)_"train"|$ observations yields noisy estimates of variance $cal(O)(1 / (|cal(M)_"train"|))$ that misguide adaptive selection and bias score predictions.
-Methods that avoid per-item response curves, including _Reweighted Coresets_ ($0.03$ MAE), _Bandits & Arenas_ ($0.05$), and uniform random sampling ($0.03$), remain stable across all $|cal(M)_"train"|$. #mrinmaya[So what was happening in 4.2? You use item embeddings to parametrize item parameters? Not clear to the readers. Too many branches.]
+_IRT & Adaptive Testing_ fits a separate parameter vector $hat(psi)_x$ (e.g. difficulty and discrimination) for each item directly from the scores observed on that item, without using prompt embeddings to share information across items.
+With only four models, at most four observations determine each item curve, producing noisy estimates that misguide adaptive selection and bias score predictions.
+Model MAE reaches $0.09$ at $|cal(M)| = 4$ and $0.08$ at $|cal(M)| = 16$, compared with $0.03$ for uniform random sampling.
+Once the pool grows to $|cal(M)| = 256$ models, each item has enough observations for reliable item curves and Model MAE drops to $0.03$.
+Pre-fitting item parameters on historical model runs achieves the same recovery when evaluating only four target models (@tab:abl_hist_pool).
+Families that avoid per-item response curves remain stable even at $|cal(M)| = 4$, including _Proxy Regression_ ($0.01$ MAE), _Reweighted Coresets_ ($0.03$), and _Bandits & Arenas_ ($0.05$).
+In particular, _Reweighted Coresets_ and _Proxy Regression_ group or weight items across all $500$ prompts using upfront item embeddings or proxy scores rather than fitting separate parameters per item.
 
 #figure(
   {
     show table.cell: set text(size: 8.5pt)
+    let model_scens = (("4", "4 models"), ("16", "base"), ("64", "64 models"), ("256", "256 models"))
     table(
       columns: (1fr,) + (32pt,) * 4,
       rows: (13.5pt, 13.5pt) + (13.8pt,) * 6,
@@ -521,8 +526,8 @@ Methods that avoid per-item response curves, including _Reweighted Coresets_ ($0
       align: (left + horizon,) + (center + horizon,) * 4,
       toprule(),
       table.cell(rowspan: 2, align: left + horizon, strong[Method family]),
-      table.cell(colspan: 4, strong[Training pool $|cal(M)_"train"|$]),
-      ..("4", "16", "64", "256").map(strong),
+      table.cell(colspan: 4, strong[Evaluated models $|cal(M)|$]),
+      ..model_scens.map(s => strong(s.at(0))),
       midrule(),
       ..(
         "IRT & Adaptive Testing",
@@ -533,8 +538,8 @@ Methods that avoid per-item response curves, including _Reweighted Coresets_ ($0
         "Random (uniform)",
       ).map(fam => (
         fam,
-        ..("4", "16", "64", "256").map(n => {
-          let r = data_fam.calibration_41b_family.at(fam).at(n)
+        ..model_scens.map(s => {
+          let r = data_fam.family_scenarios.at(fam).at(s.at(1))
           cell_colored_model_mae(r.mae_model)
         }),
       )).flatten(),
@@ -542,7 +547,10 @@ Methods that avoid per-item response curves, including _Reweighted Coresets_ ($0
     )
   },
   placement: top,
-  caption: [Model MAE #sym.arrow.b on four fixed target models as the historical training pool $|cal(M)_"train"|$ grows. IRT and adaptive testing methods fail when fitted only on the four target models, but recover once item parameters are trained on historical models.],
+  caption: [
+    Model MAE #sym.arrow.b as the number of evaluated models $|cal(M)|$ grows (@sec:bench).
+    _IRT & Adaptive Testing_ fails with few models because each item has too few observations, whereas families that avoid per-item response curves work even at $|cal(M)| = 4$.
+  ],
 )
 <tab:abl_model_count>
 
@@ -558,22 +566,20 @@ Methods that avoid per-item response curves, including _Reweighted Coresets_ ($0
 // )
 // <fig:heterosc>
 
-Item selection methods often exploit _separability_ by favoring items with high variance in model scores.
-However, we now show this approach fails when separability reflects item-specific (e.g. ambiguity) or model-specific (e.g. high sampling temperature) noise rather than differences in model abilities.
-Following Equation @eq:hetero, we vary item and model noise, exposing that they impair our model score estimation and ranking estimation goals, respectively. #mrinmaya[Simplify or gradually introduce. Generally 5.3 is too complex]
+Equation @eq:base_scenario assumes uniform noise across all items and models.
+Relaxing this assumption in Equation @eq:hetero shows that uneven item noise and uneven model noise break two different evaluation goals (@tab:hetero_families).
 
+*Item heteroscedasticity* harms model score estimation (@tab:hetero_families, left).
+In real benchmarks, harder or ambiguous prompts produce noisier scores across models @gema-etal-2025-done.
+_Heuristic Filtering_ methods select items where models disagree most, mistaking noisy hard items for informative ones.
+Averaging this disproportionately hard subset without reweighting biases predicted model scores downward, doubling Model MAE from $0.12$ to $0.24$.
+_Reweighted Coresets_ weight each selected item by the size of its cluster or stratum, keeping Model MAE at $0.03$.
 
-*Item heteroscedasticity* degrades model score estimation for Heuristic Filtering and Bandit \& Arena methods (@tab:hetero_families, left).
-Because Equation @eq:hetero assigns larger noise $sigma_x$ to harder items (reflecting benchmark errors and ambiguous prompts that lower model scores #citep(<gema-etal-2025-done>)), for unclipped scores the expected cross-model sample variance on item $x$ becomes $EE[s_x^2] = s_theta^2 + sigma_x^2$, where $s_theta^2$ is the sample variance of model abilities.
-Heuristic filtering methods often exploit items with high $EE[s_x^2]$ and thus select harder items because they are noisier (high $sigma_x^2$) rather than because they separate model abilities (high $s_theta^2$).
-When the estimator $delta$ averages selected scores without correcting for this shift, it biases benchmark score estimates downward, reflected in higher model MAE scores.
-
-Conversely, *model heteroscedasticity* degrades ranking estimation in all method families, but Proxy Regression is most robust (@tab:hetero_families, right).
-To explain why, we note that in our simulation, stronger models have more variable scores (Equation @eq:hetero).
-Thus, when two models are close, a few outlier scores in the evaluations $D_B^pi$ can shift their estimated means enough to swap their order.
-Instead, Proxy Regression also relies on automated metric scores $v^"metric"_(m,x)$ computed for model+item pairs outside $D_B^pi$.
-When these proxies are accurate, the estimator can use more information from $cal(X)$ at the same budget $B$, making the ranking less sensitive to the pairs  policy $pi$ picks.
-As such gains hinge on how well the automated metric mirrors the evaluation scores, in the next section, we explicitly test the robustness of methods as the automated metric becomes noisier.
+*Model heteroscedasticity* instead harms top-weighted model ranking (@tab:hetero_families, right).
+When stronger models have more variable scores, a few noisy evaluations can swap closely matched contenders, lowering uniform random sampling from $0.84$ to $0.75$ weighted $tau$.
+Methods that assume a single shared noise scale across models degrade most: _IRT & Adaptive Testing_ drops from $0.80$ to $0.63$, and _Bandits & Arenas_ drops from $0.84$ to $0.74$.
+_Reweighted Coresets_ ($0.79$) and _Proxy Regression_ ($0.93$) stay ahead of random sampling because cluster reweighting and full-benchmark proxy features stabilize model averages.
+For _Proxy Regression_, this advantage depends on having an accurate automated metric, which we test next.
 
 // #paragraph[Model heteroscedasticity] instead breaks ranking estimation.
 // Zero-mean model noise leaves sample averages unbiased, so Model MAE barely changes.
@@ -649,10 +655,11 @@ Many methods use an automated metric as a cheap proxy in their policy or estimat
 But in practice, such proxies, like COMET @rei2020comet or LLM-as-a-judge @zheng2023judging, are imperfect.
 We test metric degradation by increasing the Gaussian proxy noise $sigma_"metric"$ in Equation @eq:metric.
 
-How a method responds follows directly from how its estimator uses the proxy prediction $f_(m,x)$.
-Uncorrected proxy regression predicts benchmark scores directly from $f_(m,x)$, passing both random proxy noise and any model-specific proxy bias straight into $hat(mu)_m$ so that estimation error grows as $cal(O)(sigma_"metric")$ and falls behind random sampling as metric noise grows (@tab:metric_noise).
-By contrast, debiased estimators use a weighted proxy adjustment on a uniform sample $S$, $hat(mu)_m = beta overline(f)_(m, cal(X)) + 1 / (|S|) sum_(x in S) (v_(m,x) - beta f_(m,x))$, yielding zero bias and variance $approx (1 - r^2) sigma_v^2 / (|S|)$ at optimal weight $beta$ for metric-human correlation $r$: as $r arrow 0$ ($beta arrow 0$), error smoothly approaches random sampling from below without breaking.
-Finally, unweighted methods that use the proxy only to select items actually _improve_ in Model MAE as metric noise increases, because noise washes out their selection skew and pushes selection closer to uniform random sampling.
+How a method responds depends on how its estimator uses the noisy proxy $v^"metric"_(m,x)$ (@tab:metric_noise).
+Uncorrected proxy regression predicts benchmark scores directly from $v^"metric"_(m,x)$, achieving $0.01$ Model MAE when the proxy is accurate ($r = 1.00$) yet degrading to between $0.04$ and $0.05$ once $sigma_"metric" >= 0.5$ ($r <= 0.68$), worse than random sampling ($0.03$).
+Debiased estimators instead use $v^"metric"_(m,x)$ only as an initial prediction and subtract its average error on a uniform evaluation sample.
+As metric correlation drops, their learned weight on the proxy shrinks toward zero and Model MAE stays at $0.03$ across all noise levels.
+Unweighted methods that use the proxy only to select items improve from $0.12$ to $0.06$ MAE as proxy noise washes out their selection bias toward uniform sampling.
 
 #figure(
   {
@@ -700,11 +707,10 @@ Finally, unweighted methods that use the proxy only to select items actually _im
 // )
 // <fig:annot_drift>
 
-Many efficient evaluation methods assume that human annotations come from a stationary distribution, yet annotator behavior shifts over long sessions @kiritchenko-mohammad-2017-best @abercrombie-etal-2023-temporal (for example, due to priming effects @vriezen1995priming).
+Many efficient evaluation methods assume that human annotations come from a stationary distribution, yet annotator behavior shifts over long sessions @kiritchenko-mohammad-2017-best @abercrombie-etal-2023-temporal, e.g. due to priming effects @vriezen1995priming.
 We simulate three realistic forms of drift via Equation @eq:annotator: annotators becoming stricter over time, becoming less consistent over time, or being replaced by uncalibrated annotators.
 
-#mrinmaya[which table/evidence are we writing about in this section?]
-All three forms of annotator drift degrade every method family.
+All three forms of annotator drift degrade every method family (@tab:res_tau to @tab:res_bench_mae).
 None of our tested estimators $delta$ use annotator identity or annotation time as covariates, so if different models are evaluated at different time points or with different annotators, a drift in annotators can be mistaken for a difference in model abilities.
 Such temporal or annotator data may not be released @prabhakaran-etal-2021-releasing, making them particularly vulnerable to this problem and hard to fix post-hoc.
 Thus, annotator drift is best mitigated _during_ data collection: randomizing evaluation order protects model rankings @van-der-lee-etal-2019-best, while anchor items calibrate model scores @engelhard1996evaluating.
@@ -727,11 +733,11 @@ Thus, annotator drift is best mitigated _during_ data collection: randomizing ev
 Modern benchmarks bundle diverse tasks under one headline score, violating the assumption that a single ability governs every item @srivastava2023beyond.
 We study this by increasing the number of tasks $K$ in Equation @eq:multitask while holding total score variance and true model averages fixed.
 
-The number of methods behind uniform random sampling on Model MAE increases as $K$ grows, and model ranking estimation degrades similarly (@tab:multitask_families).
-Unidimensional IRT and adaptive testing methods fail in particular: they use a single latent factor to explain model ability, misranking specialist models right as $K >= 2$.
-Unweighted heuristic filters fail for the same reason, optimizing $pi$ to select items from whichever task exhibits the widest cross-model spread.
-Multi-dimensional factor estimators (_Cost-Efficient Estimation_, _IQ Test for LLMs_) hold up while $K$ stays within their latent rank, but degrade once $K$ exceeds the number of fitted factors and fall behind random sampling on both Model MAE and ranking.
-The most reliable method across all $K$ is reweighted coresets, which cluster items across all task types and weight each cluster by their prevalence, averaging out zero-sum task specialization.
+Global ranking degrades across single-ability methods as $K$ grows (@tab:multitask_families).
+Unidimensional _IRT & Adaptive Testing_ assumes a single latent ability and misranks task-specialist models immediately at $K = 2$, dropping from $0.80$ to $0.61$ Kendall's $tau$.
+_Heuristic Filtering_ drops similarly from $0.84$ to $0.64$ because its policy concentrates items in whichever task shows the widest cross-model spread.
+Multi-dimensional factor models (_Cost-Efficient Estimation_, _IQ Test for LLMs_) hold up at $K = 2$ ($0.78$) yet fall behind random sampling once $K$ exceeds their fitted rank ($0.62$ versus $0.70$ at $K = 16$).
+_Reweighted Coresets_ ($0.77$ to $0.81$) and _Proxy Regression_ ($0.92$ to $0.94$) remain reliable across all $K$ by weighting item clusters or proxy features across every task.
 
 #figure(
   {
@@ -864,10 +870,9 @@ The most reliable method across all $K$ is reweighted coresets, which cluster it
 
 == Stochasticity and statistical significance
 
-To separate reliable gains from randomness (pun not intended), we evaluate all methods across repeated random seeds on the base scenario and run paired significance tests against single-run uniform random sampling (@sec:stochasticity, @tab:stochasticity).
-Even in this favorable base setting, several methods remain statistically indistinguishable from random sampling, especially on top-weighted ranking where single-run variance is widest.
-Only a small handful of methods significantly outperform uniform random sampling across all four objectives simultaneously, while over half remain significantly worse on model-level score estimation.
-Across families, reweighted coresets keep run-to-run spread tight, whereas bandits, arenas, and uncalibrated adaptive methods vary widely across seeds and often lose to a random draw.
+To test run-to-run reliability, we evaluate every method across #data_stoch.n_seeds random seeds on the base scenario and run paired Wilcoxon signed-rank tests against uniform random sampling (@sec:stochasticity, @tab:stochasticity).
+Even in this favorable setting, only #n_beat_base_sig of the #n_methods methods significantly outperform random sampling on all four objectives jointly, while over half are significantly worse on Model MAE.
+_Reweighted Coresets_ and _Proxy Regression_ exhibit tight seed-to-seed variance, whereas _Bandits & Arenas_ and uncalibrated adaptive methods vary widely across runs.
 
 = Which Efficient Evaluation Method?
 <sec:which_to_use>
@@ -1064,9 +1069,47 @@ The public leaderboard website also supports inspecting results separately at ea
 )
 <tab:scenarios>]
 
-// float to the bottom
-#v(50pt)
-#v(1fr)
+To verify that item-parameter failure at $|cal(M)| = 4$ stems from scarce observations per item rather than which models are evaluated, @tab:abl_hist_pool holds four target models fixed and grows a historical training pool $|cal(M)_"train"| in {4, 16, 64, 256}$ from the same distribution to fit item parameters, clusters, or regressors.
+Under the metric-noise scenarios, a debiased proxy estimator on a uniform sample $S subset.eq cal(X)$ takes the form $hat(mu)_m = beta overline(v)^"metric"_(m, cal(X)) + 1 / (|S|) sum_(x in S) (v_(m,x) - beta v^"metric"_(m,x))$, where $overline(v)^"metric"_(m, cal(X))$ is model $m$'s mean proxy score across $cal(X)$.
+At optimal weight $beta$, this estimator has zero bias and variance $approx (1 - r^2) sigma_v^2 / (|S|)$ for proxy-score correlation $r$ and item-score variance $sigma_v^2$.
+
+#figure(
+  placement: none,
+  caption: [
+    Model MAE #sym.arrow.b on four fixed target models as the historical training pool $|cal(M)_"train"|$ grows.
+    _IRT & Adaptive Testing_ fails when fitted only on the four target models, yet recovers once item parameters are pre-fitted on historical model runs.
+  ],
+  {
+    show table.cell: set text(size: 8.5pt)
+    table(
+      columns: (150pt,) + (40pt,) * 4,
+      rows: (13.5pt, 13.5pt) + (13.8pt,) * 6,
+      inset: (x: 4pt, y: 0pt),
+      align: (left + horizon,) + (center + horizon,) * 4,
+      toprule(),
+      table.cell(rowspan: 2, align: left + horizon, strong[Method family]),
+      table.cell(colspan: 4, strong[Training pool $|cal(M)_"train"|$]),
+      ..("4", "16", "64", "256").map(strong),
+      midrule(),
+      ..(
+        "IRT & Adaptive Testing",
+        "Proxy Regression",
+        "Reweighted Coresets",
+        "Bandits & Arenas",
+        "Heuristic Filtering",
+        "Random (uniform)",
+      ).map(fam => (
+        fam,
+        ..("4", "16", "64", "256").map(n => {
+          let r = data_fam.calibration_41b_family.at(fam).at(n)
+          cell_colored_model_mae(r.mae_model)
+        }),
+      )).flatten(),
+      bottomrule(),
+    )
+  },
+)
+<tab:abl_hist_pool>
 
 = Methods Description
 <sec:methods_description>

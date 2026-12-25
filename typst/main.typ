@@ -710,10 +710,53 @@ Unweighted methods that use the proxy only to select items improve from $0.12$ t
 Many efficient evaluation methods assume that human annotations come from a stationary distribution, yet annotator behavior shifts over long sessions @kiritchenko-mohammad-2017-best @abercrombie-etal-2023-temporal, e.g. due to priming effects @vriezen1995priming.
 We simulate three realistic forms of drift via Equation @eq:annotator: annotators becoming stricter over time, becoming less consistent over time, or being replaced by uncalibrated annotators.
 
-All three forms of annotator drift degrade every method family (@tab:res_tau to @tab:res_bench_mae).
+All three forms of annotator drift degrade every method family (@tab:annot_families).
 None of our tested estimators $delta$ use annotator identity or annotation time as covariates, so if different models are evaluated at different time points or with different annotators, a drift in annotators can be mistaken for a difference in model abilities.
 Such temporal or annotator data may not be released @prabhakaran-etal-2021-releasing, making them particularly vulnerable to this problem and hard to fix post-hoc.
 Thus, annotator drift is best mitigated _during_ data collection: randomizing evaluation order protects model rankings @van-der-lee-etal-2019-best, while anchor items calibrate model scores @engelhard1996evaluating.
+
+#figure(
+  {
+    show table.cell: set text(size: 8.0pt)
+    table(
+      columns: (1fr, 30.5pt, 30.5pt, 24.5pt, 27pt, 24.5pt),
+      rows: (13.5pt, 13.5pt) + (13.8pt,) * 6,
+      inset: (x: 1.5pt, y: 0pt),
+      align: (left + horizon,) + (center + horizon,) * 5,
+      toprule(),
+      table.cell(rowspan: 2, align: left + horizon, strong[Method family]),
+      table.cell(colspan: 2, strong[Model MAE #sym.arrow.b]),
+      table.cell(colspan: 3, strong[Kendall $tau$ #sym.arrow.t]),
+      strong[Base], strong[Strict.], strong[Base], strong[Incons.], strong[Repl.],
+      midrule(),
+      ..(
+        "Proxy Regression",
+        "Reweighted Coresets",
+        "IRT & Adaptive Testing",
+        "Bandits & Arenas",
+        "Heuristic Filtering",
+        "Random (uniform)",
+      ).map(fam => {
+        let d = data_fam.family_scenarios.at(fam)
+        (
+          fam,
+          cell_colored_model_mae(d.at("base").mae_model),
+          cell_colored_model_mae(d.at("Annotator strict 2").mae_model),
+          cell_colored_tau(d.at("base").corr_tau),
+          cell_colored_tau(d.at("Annotator inconsistency 2").corr_tau),
+          cell_colored_tau(d.at("Annotator replacement 2").corr_tau),
+        )
+      }).flatten(),
+      bottomrule(),
+    )
+  },
+  placement: top,
+  caption: [
+    Annotator drift degrades every method family (per-method results in @tab:res_tau to @tab:res_bench_mae).
+    Growing strictness (_Strict._) biases Model MAE across all families, while growing inconsistency (_Incons._) and uncalibrated replacement (_Repl._) lower global ranking.
+  ],
+)
+<tab:annot_families>
 
 // Growing strictness introduces a downward trend over annotation time, biasing Model MAE across all human-calibrated families (@tab:res_bench_mae); the only methods partially insulated are uncorrected proxy regressors, purely because automated metrics do not suffer human session fatigue.
 // Growing inconsistency and uncalibrated annotator turnover inflate per-judgment variance and cross-model annotator mismatch, degrading both item-level accuracy and model ranking across all families (@tab:res_tau).

@@ -346,8 +346,9 @@ We implement each method following its original paper (@sec:methods_description)
 
 
 = EfficientEvalBench
-// : A controlled benchmark for efficient evaluation
 <sec:bench>
+
+#TODO[Vilém: make this section much more succint, probably even dropping the formulas, and move bulk of it to Appendix A (which needs to be cleaned up to be human readable too)]
 
 Most meta-evaluations for efficient evaluation rely on data from existing evaluation runs (@sec:related_work).
 While historical score matrices reflect real model behavior, they entangle multiple challenges at once (such as small model pools, multi-task structure, and uneven noise) without exposing uncorrupted ground-truth scores $v^*_(m,x)$, making it difficult to isolate why a method fails.

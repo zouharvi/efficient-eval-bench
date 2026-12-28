@@ -664,7 +664,7 @@ _Reweighted Coresets_ and _Proxy Regression_ stay ahead of random sampling by st
 Degrading automated proxy quality breaks model-level score estimation for uncorrected _Proxy Regression_ while leaving debiased and reweighted estimators intact (@tab:metric_noise).
 Uncorrected regressors predict benchmark scores directly from proxy values $v^"metric"_(m,x)$, achieving $0.01$ Model MAE with a clean proxy yet falling behind uniform random sampling once proxy-human correlation drops to $r <= 0.68$.
 Unweighted selectors that use the proxy only to pick items remain worse than random sampling throughout, though proxy noise partially dilutes their selection bias toward uniform sampling.
-By contrast, debiased and reweighted estimators (such as _Misses the Mark_) treat $v^"metric"_(m,x)$ only as an initial control variate and subtract its residual error on a probability sample.
+By contrast, debiased and reweighted estimators (such as _Misses the Mark_) treat $v^"metric"_(m,x)$ only as an initial prediction and subtract its average error on a uniform sample.
 As proxy correlation weakens, their effective weight on the proxy shrinks toward zero, holding Model MAE at $0.03$ across all noise levels.
 
 #figure(

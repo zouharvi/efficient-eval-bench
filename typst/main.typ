@@ -110,12 +110,12 @@
   title: [When and How Efficient Benchmarking Fails?],
   authors: (authors, affls),
   abstract: [
-    Efficient evaluation methods promise accurate model score predictions and rankings at a fraction of the full cost, yet practitioners still largely rely on exhaustive evaluation or uniform random sampling from large benchmarks.
-    To test whether this skepticism is warranted, we unify published efficient evaluation approaches under a common scenario-based framework and benchmark them across four objectives: item-level score estimation, model-level score estimation, global model ranking, and top-weighted model ranking.
+    Efficient evaluation methods promise accurate model score predictions and rankings at a fraction of the full cost, yet practitioners still largely rely on exhaustive evaluation or random sampling from large benchmarks.
+    To test whether this skepticism is warranted, we unify published efficient evaluation approaches under a scenario-based framework and benchmark them across four objectives: item-level score estimation, model-level score estimation, global model ranking, and top-weighted model ranking.
     We find that most methods outperform random sampling by only a slim margin.
     Worse, they break predictably under realistic evaluation scenarios, such as evaluating only a few models, presence of heteroscedastic noise, noisy automated metrics, or annotator drift.
     By connecting these failure modes to the assumptions of each method, we provide guidelines for when to use efficient evaluation in practice and which method to choose.
-    We release this reproducible environment as EfficientEvalBench with public leaderboard.
+    We release this reproducible environment as EfficientEvalBench along with a public leaderboard.
     #if not ANONYMOUS {
       footnote[
         Code: https://github.com/zouharvi/efficient-eval-bench \
@@ -697,6 +697,7 @@ Unweighted methods that use the proxy only to select items improve from $0.12$ t
 <tab:metric_noise>
 
 == Annotator drift is a data-collection problem
+#mrinmaya[Rethink the title; say something about the evaluation result?]
 
 // #figure(
 //   image("assets/02-dist_annot_strict.svg")+v(-12pt)+
@@ -912,12 +913,13 @@ _Reweighted Coresets_ ($0.77$ to $0.81$) and _Proxy Regression_ ($0.92$ to $0.94
 } <tab:real_benchmarks>
 
 == Stochasticity and statistical significance
+#mrinmaya[change title to the eval message being given]
 
 To test run-to-run reliability, we evaluate every method across #data_stoch.n_seeds random seeds on the base scenario and run paired Wilcoxon signed-rank tests against uniform random sampling (@sec:stochasticity, @tab:stochasticity).
 Even in this favorable setting, only #n_beat_base_sig of the #n_methods methods significantly outperform random sampling on all four objectives jointly, while over half are significantly worse on Model MAE.
 _Reweighted Coresets_ and _Proxy Regression_ exhibit tight seed-to-seed variance, whereas _Bandits & Arenas_ and uncalibrated adaptive methods vary widely across runs.
 
-= Which Efficient Evaluation Method?
+= Which Efficient Evaluation Method to Use?
 <sec:which_to_use>
 
 @tab:susceptibility (page 2) summarizes which method families break under each evaluation constraint.
@@ -953,8 +955,8 @@ AI agents re-implemented efficient evaluation methods using the original authors
 
 #heading(numbering: none)[Impact Statement]
 
-This paper presents work whose goal is to advance the field of Machine
-Learning. There are many potential societal consequences of our work, none
+This paper presents work whose goal is to advance the field of machine
+learning. There are many potential societal consequences of our work, none
 which we feel must be specifically highlighted here.
 
 #bibliography(("bibliography.bib", "assets/papers.bib"))
@@ -1371,8 +1373,43 @@ Most methods significantly beat random sampling on item-level score estimation a
 @tab:real_benchmarks (@sec:real_benchmarks) profiles #data_real.n_matrices_total score matrices across #n_suites real evaluation suites covering human judgments (_MT-Bench_ @zheng2023judging, _SummEval_ @fabbri2021summeval, _BioMQM_ @zouhar-etal-2024-fine, and _WMT22_ through _WMT26 cESA_ @kocmi-etal-2022-findings @kocmi-etal-2023-findings @kocmi-etal-2024-findings @kocmi-etal-2024-error @kocmi-etal-2025-findings) and automated metrics (_HELM Lite_ @bommasani2023holistic, _OpenLLM_ @bee2023openllm @tinybenchmarks, _AlpacaEval v2_ @dubois2024length, _OpenVLM_ @duan2024vlmevalkit, _SWE-bench_ @jimenez2024swebench, _LiveBench_ @white2025livebench, _ICL Templates_ and _Desai et al._ @desai2025what, and _WILD_ @krumdick2026costefficientestimationgeneralabilities).
 For each score matrix, we jointly estimate additive latent abilities, item easiness, and heteroscedasticity parameters ($hat(gamma)_"item"$, $hat(gamma)_"model"$) via censored or probit maximum likelihood under the generative model of @fig:synth_data_gen, compute multi-dimensionality via bi-cross-validated singular value decomposition @owen2009bi as the fraction of predictable variance beyond rank one, measure Pearson correlation $r$ between paired automated proxy and human scores where available, and estimate within-session strictness drift $hat(beta)_"strict"$ from temporal score trends across annotation order.
 
+#pagebreak()
 
 = Efficient Evaluation in Real World
 <sec:real_world>
 
-#TODO[\@Ruchira]
+To analyze the use of efficient evaluation methods, we conduct a survey of recent works in the field of machine learning and NLP from two venues: International Conference on Machine Learning (ICML), 2026 with 6,554 papers  and Association of Computational Linguistics (ACL), 2026 with 2,296 papers giving us a total of 8850 papers. We use automated searches to identify how people choose test samples during evaluation in their papers. Each paper received one of five tags: _efficient evaluation_ (indicating the use of a method with the goal of reducing evaluation effort through informed selection, adaptive testing or stopping, or evaluation-budget allocation etc.), _random sampling_ (randomly selecting a subset of the evaluation set), _syntactic or semantic sampling_ (a method to select subset based on specific syntactic or semantic features of the evaluation set such as length or semantic similarity), _full-set evaluation_ (the use of entire set of evaluation samples), or _no original empirical evaluation_ (this was used for papers which performed no significant evaluation).
+
+Out of the surveyed papers, 8579 papers across both venues had original evaluations in them. Of these, 7285 papers used full set evaluation while 1181 papers used random sampling to select evaluation set. Around 74 papers used syntactic or semantic sampling (based on a paper's relevant research question). However, we find that only 39 papers used efficient evaluation methods in total.  @tab:eval-practices summarizes the use of different sampling methods in practice, including efficient evaluation methods, by venue.
+
+#figure(
+  {
+    show table.cell: set text(size: 8.5pt)
+    set par(leading: 0.25em)
+    table(
+      columns: (1fr, 35pt, 35pt, 35pt),
+      inset: (x: 3pt, y: 3pt),
+      align: (left + horizon,) + (center + horizon,) * 3,
+
+      toprule(),
+      [*Evaluation practice*], [*ACL*], [*ICML*], [*Total*],
+      midrule(),
+
+      [Full Evaluation Set], [1,681], [5,604], [7,285],
+      [Random Subsampling], [549], [632], [1,181],
+      [Syntactic or Semantic Sampling], [33], [41], [74],
+      [Efficient Evaluation Sampling], [7], [32], [39],
+
+      midrule(),
+      [*Total*], [*2,270*], [*6,309*], [*8,579*],
+      bottomrule(),
+    )
+  },
+  // placement: top,
+  caption: [
+    Evaluation sampling methods in ACL and ICML 2026
+    main-conference papers containing original empirical
+    evaluations.
+  ],
+)
+<tab:eval-practices>

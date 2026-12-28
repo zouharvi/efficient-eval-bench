@@ -119,7 +119,7 @@
     We find that most methods outperform random sampling by only a slim margin.
     Worse, they break predictably under realistic evaluation scenarios, such as evaluating only a few models, presence of heteroscedastic noise, noisy automated metrics, or annotator drift.
     By connecting these failure modes to the assumptions of each method, we provide guidelines for when to use efficient evaluation in practice and which method to choose.
-    We release this reproducible environment as EfficientEvalBench along with a public leaderboard.
+    We release this reproducible environment as EfficientEvalBench along with a public leaderboard of methods.
     #if not ANONYMOUS {
       footnote[
         Code: https://github.com/zouharvi/efficient-eval-bench \

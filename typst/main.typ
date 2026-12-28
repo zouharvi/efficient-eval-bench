@@ -137,7 +137,7 @@
 = Introduction
 
 Evaluating frontier generative models at scale is expensive, whether the bottleneck is inference compute across massive benchmarks @bommasani2023holistic @mcfadyen2026inference or the cost of human evaluation @snow2008cheap.
-To manage costs, methods for _efficient evaluation_ have been developed that work by estimating model scores and rankings from only a small fraction of all possible evaluations.
+To manage costs, methods for _efficient evaluation_ have been developed that work by estimating model scores and rankings from only a small fraction of all possible evaluations @lalor2016building @rodriguez-etal-2021-evaluation @subset2evaluate.
 However, despite promising budget reductions, fewer than 0.5% of recent ACL and ICML empirical papers adopt these methods, while evaluators still overwhelmingly rely on exhaustive evaluation or random subsampling to fit the evaluation budget (@sec:real_world).
 This adoption gap likely stems from two concerns:
 (1) the engineering overhead of deploying complex efficient evaluation pipelines, and
@@ -157,9 +157,9 @@ This adoption gap likely stems from two concerns:
 
 
 Existing methods come from largely separate literatures, including psychometric adaptive testing  @hofmann2025fluidlanguagemodelbenchmarking, proxy regression @pacchiardi2024100instancesneedpredicting @bowyer2026efficientbenchmarkingjustfeature, active testing @kossen2021activetestingsampleefficientmodel @zhang2026benchmarkpredictionfewerdata, and bandit or arena allocation @mohankumar2022activeevaluationefficientnlg @son-etal-2025-arena.
-Most papers compare only against baselines from their own sub-area, report a single meta-evaluation metric, and test on historical leaderboards where confounding factors cannot be varied independently.
+Most papers compare only against baselines from their own sub-area, report a single meta-evaluation metric, or test on historical leaderboards where confounding factors cannot be varied independently.
 
-We introduce _EfficientEvalBench_ (@sec:bench), a controlled benchmark comparing #n_methods published methods from five method families across #n_scenarios scenarios and four practical evaluation objectives (@sec:objectives): _item-level score estimation_ (locating prompt-level failures), _model-level score estimation_ (checking aggregate quality thresholds), _global model ranking_ (maintaining leaderboards), and _top-weighted model ranking_ (selecting the strongest models to deploy).
+We introduce _EfficientEvalBench_ (@sec:bench), a controlled benchmark comparing #n_methods published methods from five method families across #n_scenarios scenarios and four practical evaluation objectives (@sec:objectives): _item-level score estimation_ (locating prompt-level failures), _model-level score estimation_ (checking aggregate quality thresholds), _global model ranking_ (maintaining model leaderboards), and _top-weighted model ranking_ (selecting the strongest models to deploy).
 Starting from an idealized additive baseline, each scenario isolates real-world challenges one-by-one: evaluating only a handful of models @lord2012applications, bundling multiple tasks @srivastava2023beyond, facing uneven item noise @gema-etal-2025-done or uneven model noise @dell2026navigating, relying on imperfect automated metrics @rei2020comet @zheng2023judging, and encountering temporal annotator drift @abercrombie-etal-2023-temporal.
 
 Across scenarios and repeated runs (@sec:experiments), few methods reliably outperform uniform random sampling on all objectives, over half estimate model-level scores worse than random (@fig:dist_global), and methods strong at item-level prediction rarely rank models well.

@@ -111,7 +111,7 @@
 )
 
 #show: icml2027.with(
-  title: [When and How Efficient Benchmarking Fails?],
+  title: [When and How does Efficient Benchmarking Fail?],
   authors: (authors, affls),
   abstract: [
     Efficient evaluation methods promise accurate model score predictions and rankings at a fraction of the full cost, yet practitioners still largely rely on exhaustive evaluation or random sampling from large benchmarks.
@@ -254,15 +254,13 @@ Refer to @tab:susceptibility for choosing the right method.
 
 //(as shown in #ref(<fig:efficient_eval_intro>)).
 
-Several studies empirically compare a selection of efficient evaluation methods.
-#citet(<Ruan_Pu_Gao_Wan_Zhu_2024>) show that micro-benchmarks often fail to preserve model rankings and that random sampling is often competitive.
-#citet(<Gusev_2026>) compare dataset selection strategies and find that their advantages over random sampling depend on the domain.
-Similarly, #citet(<she2026efficientbenchmarkingproductionstudy>) compare fixed and adaptive evaluation strategies in a production setting.
-#citet(<zhang2026benchmarkpredictionfewerdata>) evaluate benchmark prediction methods across diverse benchmarks and show that random sampling with regression outperforms most selectors and that all methods degrade when extrapolating to stronger models.
-Closest to our goal, #citet(<krumdick2026costefficientestimationgeneralabilities>) introduce the WILD dataset, which is a collection of many existing datasets where efficient evaluation methods can be tested.
+Efficient evaluation has roots in psychometric testing, where a central concern is how reliably ability can be measured from limited observations while preserving  the conclusions an evaluator needs to draw @lord1968statistical @lord1983unbiased. The utility of any such method should thus consider both the resources saved and the reliability of the resulting scores or model rankings @perlitz-etal-2024-efficient. Such methods have shown promising results in preserving model rankings in human evaluation @Ruan_Pu_Gao_Wan_Zhu_2024 @zouhar-etal-2025-select, with similar gains in evaluation reliability reported for language model benchmarks @hofmann2025fluidlanguagemodelbenchmarking @zhou2026lostbenchmarksrethinkinglarge. However, advantages over random selection can vary across domains @Gusev_2026 while ranking reliability can decline among similarly performing models @hardy2026benchmarks, suggesting that methods demonstrated in one setting need not transfer to another.
 
-Different from these works, EfficientEvalBench relies on targeted synthetic scenarios to identify the causes of poor performance, such as model sample size, heteroscedasticity, and annotator drift.
-Further, our meta-evaluation spans a broad range of methods across adjacent literatures, whereas existing comparisons consider only a handful.
+In studies comparing such methods, random sampling of items with regression can outperform many targeted item selection methods while prediction accuracy of these methods deteriorates when extrapolating to stronger models @zhang2026benchmarkpredictionfewerdata. Improvements from changing the predictor further suggest that gains cannot always be attributed to item selection alone @bowyer2026efficientbenchmarkingjustfeature. Broader evaluation collections such as WILD @krumdick2026costefficientestimationgeneralabilities enable method comparisons across many datasets and examine whether limited observations support prediction on unseen tasks. In production, predictive accuracy alone may not determine practical usefulness: comparisons of fixed and adaptive strategies have favored deploying simpler fixed subsets despite adaptive testing achieving better score fidelity @she2026efficientbenchmarkingproductionstudy. Moreover, small evaluation sets also understate uncertainty estimation in such practical settings @pmlr-v267-bowyer25a. These findings raise the question of which evaluation conditions explain when such methods succeed or fail, and whether those patterns hold across different evaluation objectives.
+
+EfficientEvalBench investigates this question through targeted synthetic scenarios that isolate factors such as model pool size, heteroscedasticity, metric noise, and annotator drift. Our meta-evaluation spans four objectives and a broad range of methods across adjacent literatures, identifying shared failure patterns within method families and connecting them to underlying assumptions to inform practical insights for using such methods.
+
+#mrinmaya[Should be a longer and more rigorous section. The related work section lets one argue about the contributions of a paper]
 
 #figure(
   caption: [

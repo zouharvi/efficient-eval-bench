@@ -26,7 +26,7 @@
     document.getElementById("result-status").textContent = "Results could not be loaded.";
     const message = document.getElementById("load-error");
     message.textContent = window.location.protocol === "file:"
-      ? "To load the results, serve the repository root with python3 -m http.server 8000, then open http://localhost:8000/website/."
+      ? "To load the results, run python3 website/run.py from the repository root, then open http://localhost:8000/website/."
       : `${error.message} Make sure computed/01-results_all.toml is served alongside website/, then reload this page.`;
     message.hidden = false;
     return;

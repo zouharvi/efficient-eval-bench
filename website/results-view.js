@@ -78,15 +78,18 @@
 
   // Use a shared, zero-aligned bin layout for every scenario of an objective.
   // Zero is a bin edge so a bin never mixes better and worse methods.
-  function histogramLayout(comparisons) {
-    const differences = comparisons.flatMap(c => [...c.worse, ...c.better].map(item => item.difference));
+  // Bin width comes from `comparisons` alone; `extra` comparisons only extend the range.
+  function histogramLayout(comparisons, extra = []) {
+    const differencesOf = list => list.flatMap(c => [...c.worse, ...c.better].map(item => item.difference));
+    const differences = differencesOf(comparisons);
+    const all = [...differences, ...differencesOf(extra)];
     const min = Math.min(0, ...differences);
     const max = Math.max(0, ...differences);
     const rough = (max - min || 0.2) / 14;
     const power = 10 ** Math.floor(Math.log10(rough));
     const width = [1, 2, 2.5, 5, 10].find(step => step * power >= rough) * power;
-    const first = Math.min(-1, Math.floor(min / width));
-    const last = Math.max(1, Math.ceil(max / width));
+    const first = Math.min(-1, Math.floor(Math.min(0, ...all) / width));
+    const last = Math.max(1, Math.ceil(Math.max(0, ...all) / width));
     return { width, first, last };
   }
 

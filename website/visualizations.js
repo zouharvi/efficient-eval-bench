@@ -26,7 +26,7 @@
   } catch (error) {
     const message = document.getElementById("load-error");
     message.textContent = window.location.protocol === "file:"
-      ? "To load visualizations, serve the repository root with python3 -m http.server 8000, then open http://localhost:8000/website/visualizations.html."
+      ? "To load visualizations, run python3 website/run.py from the repository root, then open http://localhost:8000/website/visualizations.html."
       : `${error.message} Make sure computed/01-results_all.toml is served alongside website/, then reload this page.`;
     message.hidden = false;
     status.textContent = "Visualizations could not be loaded.";
@@ -35,13 +35,30 @@
     main.setAttribute("aria-busy", "false");
   }
 
+  // Per-budget results cover only some scenarios; without them the averages still work.
+  let budgets = {};
+  try {
+    const response = await fetch("../computed/07-results_budgets.json", { cache: "no-store" });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    budgets = await response.json();
+  } catch (error) {
+    const message = document.getElementById("load-error");
+    message.textContent = `Sample-budget sliders are unavailable: computed/07-results_budgets.json could not be loaded (${error.message}).`;
+    message.hidden = false;
+  }
+
   const comparisons = new Map(scenarios.map(scenario => [scenario.key,
     Object.fromEntries(metrics.map(metric => [metric, compareScenario(results, scenario.key, metric)])),
   ]));
+  const budgetComparisons = new Map(Object.entries(budgets).map(([key, { results: byBudget, budgets: steps }]) => [key,
+    Object.fromEntries(metrics.map(metric => [metric, steps.map((_, step) => compareScenario(byBudget, step, metric))])),
+  ]));
+  // Axes cover every slider position, so bars move while the scales stay put.
   const layouts = Object.fromEntries(metrics.map(metric => {
     const values = scenarios.map(scenario => comparisons.get(scenario.key)[metric]);
-    const layout = histogramLayout(values);
-    const peak = Math.max(1, ...values.flatMap(value => histogramBins(value, layout).map(bin => bin.methods.length)));
+    const budgetValues = [...budgetComparisons.values()].flatMap(item => item[metric]);
+    const layout = histogramLayout(values, budgetValues);
+    const peak = Math.max(1, ...[...values, ...budgetValues].flatMap(value => histogramBins(value, layout).map(bin => bin.methods.length)));
     const yStep = Math.max(1, Math.ceil(peak / 4));
     return [metric, { ...layout, yMax: yStep * 4, yStep }];
   }));
@@ -85,7 +102,7 @@
     svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
     svg.replaceChildren();
     svg.append(svgElement("title", {}, `${comparison.worse.length} worse, ${comparison.tied.length} tied, ${comparison.better.length} better than random.`));
-    svg.append(svgElement("desc", {}, "Histogram of method counts by improvement over random. Negative differences are worse; positive differences are better. Method names, scores, and ties are available in the method breakdown."));
+    svg.append(svgElement("desc", {}, "Histogram of method counts by improvement over random. Negative differences are worse; positive differences are better. Hover over a bar for method names."));
     svg.append(svgElement("text", { x: left, y: 18 }, "Methods"));
     for (let count = 0; count <= layout.yMax; count += layout.yStep) {
       svg.append(svgElement("line", { x1: left, x2: right, y1: y(count), y2: y(count), class: "grid-line" }));
@@ -129,63 +146,85 @@
     }
   }) : null;
 
-  function methodBreakdown(comparison, metric) {
-    const details = element("details", "method-breakdown");
-    details.append(element("summary", "", "Method breakdown"));
-    details.addEventListener("toggle", () => {
-      if (!details.open || details.dataset.loaded) return;
-      details.dataset.loaded = "true";
-      for (const [key, label] of [["worse", "Worse than random"], ["tied", "Tied"], ["better", "Better than random"]]) {
-        details.append(element("h4", "", `${label} (${comparison[key].length})`));
-        const list = element("ul");
-        for (const item of [...comparison[key]].sort((a, b) => b.difference - a.difference || a.method.localeCompare(b.method))) {
-          const row = element("li", "", `${item.method}: ${number(item.value)} ${metricInfo[metric].unit}; improvement ${number(item.difference, true)}`);
-          row.title = `Reported score: ${item.value}; improvement: ${item.difference}`;
-          list.append(row);
-        }
-        if (!list.children.length) list.append(element("li", "", "None"));
-        details.append(list);
-      }
-      if (comparison.missing.length) {
-        details.append(element("h4", "", `Not compared (${comparison.missing.length})`));
-        const list = element("ul");
-        comparison.missing.forEach(method => list.append(element("li", "", method)));
-        details.append(list);
-      }
-    });
-    return details;
+  // Slider position 0 is the all-budget average; position i > 0 is budgets[i - 1].
+  const budgetPosition = new Map();
+
+  function comparisonFor(key, metric) {
+    const position = budgetPosition.get(key) || 0;
+    return position ? budgetComparisons.get(key)[metric][position - 1] : comparisons.get(key)[metric];
   }
 
-  function makeCard(scenario, metric, index) {
-    const comparison = comparisons.get(scenario.key)[metric];
+  function budgetSlider(scenario, metric, onChange) {
+    const { budgets: steps, total_samples: total } = budgets[scenario.key];
+    const percent = step => `${Math.round(step.fraction * 100)}%`;
+    const wrap = element("div", "budget-control");
+    const text = element("div", "budget-label");
+    const value = element("strong");
+    text.append(element("span", "", "Samples"), value);
+    const input = element("input");
+    Object.assign(input, { type: "range", min: 0, max: steps.length, step: 1 });
+    input.setAttribute("aria-label", `Number of samples, ${scenario.label}, ${metricInfo[metric].name}`);
+    const ends = element("div", "budget-ends");
+    ends.setAttribute("aria-hidden", "true");
+    ends.append(element("span", "", "Average"), element("span", "", percent(steps[steps.length - 1])));
+    wrap.append(text, input, ends);
+    input.addEventListener("input", () => onChange(Number(input.value)));
+    return {
+      node: wrap,
+      sync() {
+        const position = budgetPosition.get(scenario.key) || 0;
+        const step = steps[position - 1];
+        input.value = position;
+        value.textContent = step ? `${step.samples.toLocaleString("en-US")} (${percent(step)})` : "All budgets";
+        value.title = step ? `${step.samples.toLocaleString("en-US")} of ${total.toLocaleString("en-US")} model–item scores` : "Average over budgets from 10% to 100%";
+        input.setAttribute("aria-valuetext", step ? `${step.samples} of ${total} samples, ${percent(step)}` : "Average over all budgets");
+      },
+    };
+  }
+
+  function makeCard(scenario, metric, index, onBudgetChange) {
     const info = metricInfo[metric];
     const card = element("figure", "visualization-card");
     card.dataset.metric = metric;
     const caption = element("figcaption");
     const heading = element("h3", "", info.name);
     heading.id = `chart-${index}-${metric}`;
-    caption.append(heading, element("p", "visualization-subtitle", `${info.unit} · ${info.direction} · Random: ${number(comparison.baseline)}`));
-    card.append(caption);
-    if (comparison.baseline === null || comparison.total === 0) {
-      card.append(element("p", "chart-empty", comparison.baseline === null ? "Random baseline unavailable; methods cannot be compared." : "No finite method scores for this objective."));
-    } else {
-      const svg = svgElement("svg", { class: "visualization-chart", role: "img", "aria-labelledby": heading.id });
-      drawChart(svg, comparison, metric, 460);
-      chartData.set(svg, { comparison, metric, width: 460 });
-      card.append(svg);
-      observer?.observe(svg);
-    }
+    const subtitle = element("p", "visualization-subtitle");
+    caption.append(heading, subtitle);
+    const svg = svgElement("svg", { class: "visualization-chart", role: "img", "aria-labelledby": heading.id });
+    const empty = element("p", "chart-empty");
     const counts = element("div", "outcome-counts");
-    for (const [key, label] of [["worse", "Worse"], ["better", "Better"]]) {
-      const count = comparison[key].length;
-      const countNode = element("span", `count-${key}`);
-      const percent = comparison.total ? Math.round(100 * count / comparison.total) : 0;
-      countNode.title = `${count} of ${comparison.total} methods (${percent}%) ${label.toLowerCase()} than random`;
-      countNode.append(element("strong", "", count), element("span", "", label));
-      counts.append(countNode);
+    card.append(caption, svg, empty, counts);
+    const slider = budgets[scenario.key] ? budgetSlider(scenario, metric, onBudgetChange) : null;
+    if (slider) card.append(slider.node);
+
+    function update() {
+      const comparison = comparisonFor(scenario.key, metric);
+      const available = comparison.baseline !== null && comparison.total > 0;
+      subtitle.textContent = `${info.unit} · ${info.direction} · Random: ${number(comparison.baseline)}`;
+      svg.toggleAttribute("hidden", !available);
+      empty.hidden = available;
+      empty.textContent = comparison.baseline === null ? "Random baseline unavailable; methods cannot be compared." : "No finite method scores for this objective.";
+      if (available) {
+        const width = chartData.get(svg)?.width || 460;
+        chartData.set(svg, { comparison, metric, width });
+        drawChart(svg, comparison, metric, width);
+      }
+      counts.replaceChildren();
+      for (const [key, label] of [["worse", "Worse"], ["tied", "Tied"], ["better", "Better"]]) {
+        const count = comparison[key].length;
+        if (key === "tied" && !count) continue;
+        const countNode = element("span", `count-${key}`);
+        const percent = comparison.total ? Math.round(100 * count / comparison.total) : 0;
+        countNode.title = `${count} of ${comparison.total} methods (${percent}%) ${key === "tied" ? "tied with" : `${key} than`} random`;
+        countNode.append(element("strong", "", count), element("span", "", label));
+        counts.append(countNode);
+      }
+      slider?.sync();
     }
-    card.append(counts, methodBreakdown(comparison, metric));
-    return card;
+    update();
+    observer?.observe(svg);
+    return { node: card, update };
   }
 
   function render() {
@@ -201,7 +240,12 @@
       const heading = element("div", "scenario-heading");
       heading.append(title);
       const grid = element("div", "visualization-grid");
-      grid.append(...selectedMetrics.map(metric => makeCard(scenario, metric, index)));
+      // One budget per scenario: moving any slider updates all of its objectives.
+      const cards = selectedMetrics.map(metric => makeCard(scenario, metric, index, position => {
+        budgetPosition.set(scenario.key, position);
+        cards.forEach(card => card.update());
+      }));
+      grid.append(...cards.map(card => card.node));
       section.append(heading, grid);
       return section;
     });

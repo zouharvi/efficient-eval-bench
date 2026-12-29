@@ -54,6 +54,11 @@
   const boundaryComparison = { worse: [{ difference: -0.2 }], better: [{ difference: 0.2 }, { difference: 0.1 }], tied: [] };
   const boundaryBins = histogramBins(boundaryComparison, { first: -2, last: 2, width: 0.1 });
   assert(boundaryBins[0].methods.length === 1 && boundaryBins[3].methods.length === 2, "Both endpoints must be included exactly once");
+  const narrow = [{ worse: [{ difference: -0.2 }], better: [{ difference: 0.2 }] }];
+  const wide = [{ worse: [{ difference: -0.9 }], better: [{ difference: 0.5 }] }];
+  const extended = histogramLayout(narrow, wide);
+  assert(extended.width === histogramLayout(narrow).width, "Extra comparisons must not change the bin width");
+  assert(extended.first * extended.width <= -0.9 && extended.last * extended.width >= 0.5, "Extra comparisons must fit on the axis");
   const emptyLayout = histogramLayout([{ better: [], worse: [] }]);
   assert(Number.isFinite(emptyLayout.width) && emptyLayout.width > 0, "Empty and all-tied charts require finite axes");
   assert(histogramBins({ worse: [], better: [] }, emptyLayout).every(bin => bin.methods.length === 0), "Ties must not become histogram observations");

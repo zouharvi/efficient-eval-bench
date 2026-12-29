@@ -16,16 +16,23 @@ BUDGETS = ROOT / "computed/07-results_budgets.json"
 EXPORT = ROOT / "scripts/07-website_budgets.py"
 
 
+class Handler(http.server.SimpleHTTPRequestHandler):
+    def end_headers(self):
+        # Always revalidate, so that edits show up on a normal reload.
+        self.send_header("Cache-Control", "no-cache")
+        super().end_headers()
+
+
 def update_budgets():
     if not RAW.exists():
-        state = "using the existing slider data" if BUDGETS.exists() else "sample-budget sliders will be unavailable"
+        state = "using the existing visualization data" if BUDGETS.exists() else "visualizations will be unavailable"
         print(f"{RAW.relative_to(ROOT)} not found; {state}.")
         return
     if BUDGETS.exists() and BUDGETS.stat().st_mtime >= max(RAW.stat().st_mtime, EXPORT.stat().st_mtime):
         return
     print(f"Building {BUDGETS.relative_to(ROOT)}...", flush=True)
     if subprocess.run([sys.executable, str(EXPORT)]).returncode != 0:
-        print("Building the slider data failed (see above); sliders may be outdated or unavailable.", file=sys.stderr)
+        print("Building the visualization data failed (see above); visualizations may be outdated or unavailable.", file=sys.stderr)
 
 
 def port_number(text):
@@ -41,7 +48,7 @@ def main():
     args = parser.parse_args()
 
     # Bind before building so that a busy port fails immediately. Loopback only: not reachable from other machines.
-    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(ROOT))
+    handler = functools.partial(Handler, directory=str(ROOT))
     try:
         server = http.server.ThreadingHTTPServer(("127.0.0.1", args.port), handler)
     except OSError as error:

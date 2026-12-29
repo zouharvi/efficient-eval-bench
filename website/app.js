@@ -18,7 +18,7 @@
     }
     const averages = Object.fromEntries(Object.entries(results).map(([method, entries]) => [method, averageScenarios(entries, [...available])]));
     scenarios.unshift({
-      key: "all", label: "All scenarios averaged", group: "Overview",
+      key: "all", label: "All scenarios", group: "Overview",
       description: "Equal-weight mean across scenarios; missing values excluded.",
     });
     data = { results, scenarios, averages, scenarioCount: available.size };
@@ -91,7 +91,6 @@
     for (const key of metrics) {
       const cell = document.createElement("td");
       const value = numericValue(method, key);
-      if (key === sortKey) cell.classList.add("sorted-cell");
       cell.style.backgroundColor = scoreColor(key, value);
       cell.textContent = format(value);
       cell.title = `${metricNames[key]}: ${Number.isFinite(value) ? value : "not available"}`;
@@ -114,7 +113,6 @@
       const direction = key === sortKey ? (ascending ? "ascending" : "descending") : "none";
       button.parentElement.setAttribute("aria-sort", direction);
       button.setAttribute("aria-label", `Sort by ${metricNames[key]}`);
-
     }
   }
 

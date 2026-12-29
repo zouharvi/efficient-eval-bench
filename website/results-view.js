@@ -51,63 +51,27 @@
     return `rgb(${from.map((channel, i) => Math.round(channel + (to[i] - channel) * t)).join(", ")})`;
   }
 
-  // Each finite non-baseline method contributes once per scenario and objective.
   const baselineName = "Random (uniform)";
-  const tieTolerance = 1e-12;
 
-  function compareScenario(results, scenario, metric) {
-    const baseline = results[baselineName]?.[scenario]?.[metric];
-    const comparison = {
-      baseline: Number.isFinite(baseline) ? baseline : null,
-      better: [], worse: [], tied: [], missing: [],
-    };
-    for (const [method, entries] of Object.entries(results)) {
-      if (method === baselineName) continue;
-      const value = entries[scenario]?.[metric];
-      if (!Number.isFinite(value) || !Number.isFinite(baseline)) {
-        comparison.missing.push(method);
-        continue;
-      }
-      const difference = lowerIsBetter(metric) ? baseline - value : value - baseline;
-      const outcome = Math.abs(difference) <= tieTolerance ? "tied" : difference > 0 ? "better" : "worse";
-      comparison[outcome].push({ method, value, difference: outcome === "tied" ? 0 : difference });
-    }
-    comparison.total = comparison.better.length + comparison.worse.length + comparison.tied.length;
-    return comparison;
-  }
-
-  // Use a shared, zero-aligned bin layout for every scenario of an objective.
-  // Zero is a bin edge so a bin never mixes better and worse methods.
-  // Bin width comes from `comparisons` alone; `extra` comparisons only extend the range.
-  function histogramLayout(comparisons, extra = []) {
-    const differencesOf = list => list.flatMap(c => [...c.worse, ...c.better].map(item => item.difference));
-    const differences = differencesOf(comparisons);
-    const all = [...differences, ...differencesOf(extra)];
-    const min = Math.min(0, ...differences);
-    const max = Math.max(0, ...differences);
-    const rough = (max - min || 0.2) / 14;
-    const power = 10 ** Math.floor(Math.log10(rough));
-    const width = [1, 2, 2.5, 5, 10].find(step => step * power >= rough) * power;
-    const first = Math.min(-1, Math.floor(Math.min(0, ...all) / width));
-    const last = Math.max(1, Math.ceil(Math.max(0, ...all) / width));
-    return { width, first, last };
-  }
-
-  function histogramBins(comparison, layout) {
-    const { width, first, last } = layout;
-    const bins = Array.from({ length: last - first }, (_, i) => ({
-      start: (first + i) * width, end: (first + i + 1) * width,
-      outcome: first + i < 0 ? "worse" : "better", methods: [],
-    }));
-    for (const item of [...comparison.worse, ...comparison.better]) {
-      const index = Math.max(0, Math.min(bins.length - 1, Math.floor(item.difference / width) - first));
-      bins[index].methods.push(item);
-    }
-    return bins;
+  // Gaussian kernel density with Scott's bandwidth, peak-normalized and cut at the data
+  // range, as in scripts/03-dist_global.py. `at` is always sampled so colors can split there.
+  function density(values, at, steps = 160) {
+    const n = values.length;
+    const mean = values.reduce((sum, value) => sum + value, 0) / n;
+    const sd = Math.sqrt(values.reduce((sum, value) => sum + (value - mean) ** 2, 0) / (n - 1));
+    if (!(sd > 0)) return [];
+    const bandwidth = sd * n ** -0.2;
+    const min = Math.min(...values), max = Math.max(...values);
+    const xs = Array.from({ length: steps + 1 }, (_, i) => min + (max - min) * i / steps);
+    if (at > min && at < max) xs.push(at);
+    xs.sort((a, b) => a - b);
+    const heights = xs.map(x => values.reduce((sum, value) => sum + Math.exp(-0.5 * ((x - value) / bandwidth) ** 2), 0));
+    const peak = Math.max(...heights);
+    return xs.map((x, i) => [x, heights[i] / peak]);
   }
 
   globalThis.BenchmarkView = {
     metrics, lowerIsBetter, averageScenarios, scoreColor,
-    baselineName, tieTolerance, compareScenario, histogramLayout, histogramBins,
+    baselineName, density,
   };
 })();

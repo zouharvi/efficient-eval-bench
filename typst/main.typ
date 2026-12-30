@@ -254,13 +254,21 @@ Refer to @tab:susceptibility for choosing the right method.
 
 //(as shown in #ref(<fig:efficient_eval_intro>)).
 
-Efficient evaluation has roots in psychometric testing, where a central concern is how reliably ability can be measured from limited observations while preserving  the conclusions an evaluator needs to draw @lord1968statistical @lord1983unbiased. The utility of any such method should thus consider both the resources saved and the reliability of the resulting scores or model rankings @perlitz-etal-2024-efficient. Such methods have shown promising results in preserving model rankings in human evaluation @Ruan_Pu_Gao_Wan_Zhu_2024 @zouhar-etal-2025-select, with similar gains in evaluation reliability reported for language model benchmarks @hofmann2025fluidlanguagemodelbenchmarking @zhou2026lostbenchmarksrethinkinglarge. However, advantages over random selection can vary across domains @Gusev_2026 while ranking reliability can decline among similarly performing models @hardy2026benchmarks, suggesting that methods demonstrated in one setting need not transfer to another.
+Efficient evaluation has roots in psychometric testing, where a central concern is how reliably ability can be measured from limited observations while preserving the conclusions an evaluator needs to draw @lord1968statistical @lord1983unbiased.
+// The utility of any such method should thus consider both the resources saved and the reliability of the resulting scores or model rankings @perlitz-etal-2024-efficient. 
+// , with similar gains in evaluation reliability reported for language model benchmarks 
+Such methods have shown promising results in preserving model rankings @Ruan_Pu_Gao_Wan_Zhu_2024 @zouhar-etal-2025-select @hofmann2025fluidlanguagemodelbenchmarking @zhou2026lostbenchmarksrethinkinglarge.
+However, advantages over random selection can vary across domains @Gusev_2026 while ranking reliability can decline among similarly performing models @hardy2026benchmarks, suggesting that methods demonstrated in one setting need not transfer to another.
 
-In studies comparing such methods, random sampling of items with regression can outperform many targeted item selection methods while prediction accuracy of these methods deteriorates when extrapolating to stronger models @zhang2026benchmarkpredictionfewerdata. Improvements from changing the predictor further suggest that gains cannot always be attributed to item selection alone @bowyer2026efficientbenchmarkingjustfeature. Broader evaluation collections such as WILD @krumdick2026costefficientestimationgeneralabilities enable method comparisons across many datasets and examine whether limited observations support prediction on unseen tasks. In production, predictive accuracy alone may not determine practical usefulness: comparisons of fixed and adaptive strategies have favored deploying simpler fixed subsets despite adaptive testing achieving better score fidelity @she2026efficientbenchmarkingproductionstudy. Moreover, small evaluation sets also understate uncertainty estimation in such practical settings @pmlr-v267-bowyer25a. These findings raise the question of which evaluation conditions explain when such methods succeed or fail, and whether those patterns hold across different evaluation objectives.
+In studies comparing such methods, random sampling of items with regression can outperform many targeted item selection methods while prediction accuracy of these methods deteriorates when extrapolating to stronger models @zhang2026benchmarkpredictionfewerdata. Improvements from changing the predictor further suggest that gains cannot always be attributed to item selection alone @bowyer2026efficientbenchmarkingjustfeature. Broader evaluation collections such as WILD @krumdick2026costefficientestimationgeneralabilities enable method comparisons across many datasets and examine whether limited observations support prediction on unseen tasks. In production, predictive accuracy alone may not determine practical usefulness: comparisons of fixed and adaptive strategies have favored deploying simpler fixed subsets despite adaptive testing achieving better score fidelity @she2026efficientbenchmarkingproductionstudy. Moreover, small evaluation sets also understate uncertainty estimation in such practical settings @pmlr-v267-bowyer25a.
+These findings raise the question of which evaluation conditions explain when such methods succeed or fail, and whether those patterns hold across different evaluation objectives.
 
 EfficientEvalBench investigates this question through targeted synthetic scenarios that isolate factors such as model pool size, heteroscedasticity, metric noise, and annotator drift. Our meta-evaluation spans four objectives and a broad range of methods across adjacent literatures, identifying shared failure patterns within method families and connecting them to underlying assumptions to inform practical insights for using such methods.
 
-#mrinmaya[Should be a longer and more rigorous section. The related work section lets one argue about the contributions of a paper]
+We discuss all the specific efficient evaluation methods in @sec:methods_description.
+
+// #mrinmaya[Should be a longer and more rigorous section. The related work section lets one argue about the contributions of a paper]
+// Vilém: while I generally agree, I'd try to keep this section succint to keep it intresting to the readers rather than pitching ourselves. We can directly say that we do this intentionally because the methods list is discusses in the methods section.
 
 #figure(
   caption: [
@@ -822,7 +830,7 @@ Future work can extend our diagnostic profiling (@sec:real_benchmarks) with live
 #heading(numbering: none)[AI Disclosure Statement]
 
 AI agents re-implemented efficient evaluation methods using the original authors' code when available.
-@sec:reimplementation describes the verification procedure.
+@sec:reimplementation describes the verification procedure. We also used AI for code cleaning and writing assistance.
 
 #heading(numbering: none)[Impact Statement]
 

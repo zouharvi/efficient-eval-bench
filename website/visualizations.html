@@ -7,12 +7,11 @@
   <meta name="theme-color" content="#ffffff">
   <title>Visualizations · Efficient Eval Bench</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="visualizations.css">
-  <script src="scenarios.js" defer></script>
-  <script src="results-parser.js" defer></script>
-  <script src="results-view.js" defer></script>
-  <script src="visualizations.js" defer></script>
+  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="visualizations.css?v=3">
+  <script src="scenarios.js?v=3" defer></script>
+  <script src="results-view.js?v=3" defer></script>
+  <script src="visualizations.js?v=3" defer></script>
 </head>
 <body class="visualizations-page">
   <a class="skip-link" href="#visualizations">Skip to visualizations</a>
@@ -27,31 +26,23 @@
     </header>
     <main id="visualizations" aria-labelledby="page-title">
       <h1 id="page-title" class="sr-only">Visualizations</h1>
-      <div class="outcome-legend" aria-label="Histogram colors">
-        <span><i class="swatch worse" aria-hidden="true"></i>Worse than random</span>
-        <span><i class="swatch better" aria-hidden="true"></i>Better than random</span>
-      </div>
       <p id="load-error" role="alert" hidden></p>
-      <div class="controls visualization-controls">
-        <div class="scenario-control">
-          <label for="scenario-group">Scenario group</label>
-          <div class="select-wrap"><select id="scenario-group" disabled><option value="all">All scenarios</option></select></div>
-        </div>
-        <div class="scenario-control">
-          <label for="objective">Objective</label>
+      <div class="toolbar">
+        <div class="controls">
           <div class="select-wrap">
-            <select id="objective" disabled>
-              <option value="all">All four objectives</option>
-              <option value="mae_item">Item-level Score Estimation</option>
-              <option value="mae_model">Benchmark-level Score Estimation</option>
-              <option value="corr_tau">Global Model Ranking</option>
-              <option value="corr_wtau">Top-Weighted Model Ranking</option>
-            </select>
+            <select id="scenario-group" aria-label="Scenarios" disabled><option value="all">All scenarios</option></select>
+          </div>
+          <label class="budget">Samples <input id="budget" type="range" min="0" step="1" disabled> <output id="budget-value" for="budget"></output></label>
+          <div class="legend">
+            <span><i class="worse"></i>Worse</span>
+            <span><i class="random"></i>Random</span>
+            <span><i class="better"></i>Better</span>
           </div>
         </div>
+        <div id="objectives" class="row" aria-hidden="true"></div>
       </div>
-      <p id="visualization-status" class="sr-only" role="status" aria-live="polite">Loading visualizations…</p>
-      <div id="scenario-visualizations"></div>
+      <div id="charts"></div>
+      <div id="tooltip" hidden></div>
       <noscript><p>Enable JavaScript to view visualizations, or <a href="../computed/01-results_all.toml" download>download the results TOML</a>.</p></noscript>
     </main>
   </div>

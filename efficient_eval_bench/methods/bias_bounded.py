@@ -1,7 +1,7 @@
 import numpy as np
 from sklearn.metrics import pairwise_distances
 
-from efficient_eval_bench.methods import Budgets, Data, ModelScoresAtBudget
+from efficient_eval_bench.methods import Budgets, Data, ModelScoresAtBudget, subset_scores
 
 
 def bias_bounded_budgets(data: Data, budgets: Budgets, seed: int = 0, **kwargs) -> ModelScoresAtBudget:
@@ -54,6 +54,10 @@ def bias_bounded_budgets(data: Data, budgets: Budgets, seed: int = 0, **kwargs) 
             continue
 
         coreset = selected[:k]
-        results.append({m: [float(data[idx]["scores"][m]) for idx in coreset] for m in models})
+        # weight each selected item by how many items it covers (facility-location assignment)
+        weights = np.bincount(np.argmax(Sim[coreset], axis=0), minlength=k) / n_items
+        results.append(
+            {m: subset_scores(data, m, coreset, estimate=sum(w * data[i]["scores"][m] for i, w in zip(coreset, weights))) for m in models}
+        )
 
     return results

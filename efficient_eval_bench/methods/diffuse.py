@@ -2,7 +2,7 @@ import numpy as np
 import scipy.cluster.hierarchy
 from sklearn.metrics.pairwise import cosine_distances
 
-from efficient_eval_bench.methods import Budgets, Data, ModelScoresAtBudget
+from efficient_eval_bench.methods import Budgets, Data, ModelScoresAtBudget, subset_scores
 
 
 def diffuse_budgets(data: Data, budgets: Budgets, seed: int = 0, **kwargs) -> ModelScoresAtBudget:
@@ -40,7 +40,7 @@ def diffuse_budgets(data: Data, budgets: Budgets, seed: int = 0, **kwargs) -> Mo
 
         if k == 1:
             best_idx = int(np.argmax(discrepancy.ravel()))
-            results.append({m: [float(data[best_idx]["scores"][m])] for m in models})
+            results.append({m: subset_scores(data, m, [best_idx]) for m in models})
             continue
 
         # Ward hierarchical clustering on difference vectors
@@ -57,6 +57,6 @@ def diffuse_budgets(data: Data, budgets: Budgets, seed: int = 0, **kwargs) -> Mo
             best_member = int(members[np.argmin(dists)])
             coreset.append(best_member)
 
-        results.append({m: [float(data[idx]["scores"][m]) for idx in coreset] for m in models})
+        results.append({m: subset_scores(data, m, coreset) for m in models})
 
     return results

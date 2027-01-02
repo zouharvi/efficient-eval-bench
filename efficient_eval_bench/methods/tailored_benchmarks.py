@@ -59,8 +59,14 @@ def tailored_benchmarks_budgets(data: Data, budgets: Budgets, g_frac: float = 0.
         model_scores_subset: ModelScoresSubset = {}
         for i, model in enumerate(models):
             src = list(np.argsort(np.where(np.arange(n_models) == i, np.inf, D_models[i]))[:n_src])
-            n_set = _kmedoids(D(S[:, src]), k, seed=i)
-            model_scores_subset[model] = [data[j]["scores"][model] for j in n_set]
+            D_src = D(S[:, src])
+            n_set = _kmedoids(D_src, k, seed=i)
+            # calibrated estimate for every item (paper Eq. 8-10): scale the medoid score by source-model item means
+            medoid = np.array(n_set)[np.argmin(D_src[:, n_set], axis=1)]
+            src_mean = S[:, src].mean(axis=1) + 0.5
+            obs = {j: data[j]["scores"][model] for j in n_set}
+            pred = (np.array([obs[j] for j in medoid]) + 0.5) * src_mean / src_mean[medoid] - 0.5
+            model_scores_subset[model] = pred.tolist()
 
         results.append(model_scores_subset)
 

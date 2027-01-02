@@ -1,15 +1,15 @@
 import numpy as np
-from scipy.special import ndtr
+from scipy.special import expit, logit, ndtr
 
 from efficient_eval_bench.methods import Budgets, Data, ModelScoresAtBudget
-from efficient_eval_bench.methods.irt_chatbots import _fit_2pl_irt
 
 
 def confident_rankings_budgets(
     data: Data,
     budgets: Budgets,
     confidence: float = 0.95,
-    n_init: int = 5,
+    n_init: int = 10,
+    eps: float = 1e-3,
     seed: int = 0,
     **kwargs,
 ) -> ModelScoresAtBudget:
@@ -18,131 +18,126 @@ def confident_rankings_budgets(
     Algorithm from Balkir et al. (2026):
     'Confident Rankings with Fewer Items: Adaptive LLM Evaluation with Continuous Scores'
 
-    Uses continuous-outcome IRT item calibration (difficulty b, discrimination a)
-    followed by a two-phase adaptive procedure:
-    1. Warm-up: Administer n_init items with Maximum Fisher Information (MFI) to each model.
-    2. Adaptive allocation: Greedily identify adjacent model pairs that fail confidence threshold
-       gamma, selecting models with the highest marginal variance reduction per item (SE^2 / (n + 1)).
+    Response model y ~ N(mu, k mu (1 - mu)), mu = sigmoid(theta - b). Item difficulties b and the
+    noise k are calibrated on the metric (min-max normalised), items negatively correlated with
+    ability are dropped from the adaptive pool. Abilities have a N(median(b), 25) prior and a grid
+    posterior; theta is the posterior mean and SE = 1 / sqrt(sum_i I_i), I_i = mu (1 - mu) / k.
+    1. Warm-up: n_init maximum-information items per model.
+    2. While an adjacent pair is unresolved at level `confidence`, test the model in such a pair
+       with the largest SE^2 / (n + 1) on its maximum-information item.
+    Unadministered items are predicted by mu(theta, b), mapped back to the paid-score scale.
     """
     models = list(data[0]["scores"].keys())
     metric = next(iter(data[0]["scores_metrics"][models[0]]))
     n_models = len(models)
     n_items = len(data)
 
+    def _norm(x: np.ndarray, lo: float, hi: float) -> np.ndarray:
+        return np.clip((x - lo) / max(hi - lo, 1e-12), eps, 1.0 - eps)
+
     S = np.array([[item["scores_metrics"][m][metric] for m in models] for item in data], dtype=float)
-    mean_val = float(np.mean(S))
-    Y = (S >= mean_val).astype(float).T
+    Y_cal = _norm(S, S.min(), S.max())
+    b = -logit(np.clip(Y_cal.mean(axis=1), eps, 1.0 - eps))
+    theta_cal = logit(np.clip(Y_cal.mean(axis=0), eps, 1.0 - eps))
+    mu_cal = expit(theta_cal[None, :] - b[:, None])
+    k_noise = max(float(np.sum((Y_cal - mu_cal) ** 2) / np.sum(mu_cal * (1.0 - mu_cal))), 1e-6)
 
-    a, b, _ = _fit_2pl_irt(Y)
-    a = np.clip(np.nan_to_num(a, nan=1.0), 0.1, 5.0)
-    b = np.clip(np.nan_to_num(b, nan=0.0), -5.0, 5.0)
+    ability = Y_cal.mean(axis=0)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        corr = np.array([np.corrcoef(Y_cal[j], ability)[0, 1] for j in range(n_items)])
+    pool = ~(np.nan_to_num(corr, nan=0.0) < 0)
+    if not pool.any():
+        pool[:] = True
 
-    # Pre-extract scores and costs as 2D numpy arrays for fast indexing: (n_items, n_models)
     scores_mat = np.array([[item["scores"][m] for m in models] for item in data], dtype=float)
     costs_arr = np.array([item["cost"] for item in data], dtype=float)
 
-    # State tracking
-    model_scores = [[] for _ in range(n_models)]
+    grid = np.linspace(np.median(b) - 15.0, np.median(b) + 15.0, 601)
+    log_prior = -0.5 * (grid - np.median(b)) ** 2 / 25.0
+    log_post = np.tile(log_prior, (n_models, 1))
     used_mask = np.zeros((n_models, n_items), dtype=bool)
     counts = np.zeros(n_models, dtype=int)
-    sums = np.zeros(n_models, dtype=float)
-    sum_sqs = np.zeros(n_models, dtype=float)
-    thetas = np.zeros(n_models, dtype=float)
-    se = np.ones(n_models, dtype=float)
+    thetas = np.full(n_models, float(np.median(b)))
+    se = np.full(n_models, 5.0)
     cost = 0.0
+    paid_lo = paid_hi = None
 
-    # Phase 1: Warm-up
-    warmup_k = min(max(2, n_init), n_items)
-    p_0 = 1.0 / (1.0 + np.exp(a * b))
-    fisher_0 = (a**2) * p_0 * (1.0 - p_0)
-    top_warmup = np.argsort(fisher_0)[::-1][:warmup_k]
+    def _info(theta: float, items: np.ndarray) -> np.ndarray:
+        mu = expit(theta - b[items])
+        return mu * (1.0 - mu) / k_noise
 
+    def _administer(m_idx: int, j: int) -> None:
+        nonlocal cost
+        used_mask[m_idx, j] = True
+        counts[m_idx] += 1
+        cost += costs_arr[j]
+
+    def _update(m_idx: int, items: np.ndarray) -> None:
+        y = _norm(scores_mat[items, m_idx], paid_lo, paid_hi)
+        mu = np.clip(expit(grid[:, None] - b[items][None, :]), eps, 1.0 - eps)
+        var = k_noise * mu * (1.0 - mu)
+        log_post[m_idx] += np.sum(-0.5 * np.log(var) - 0.5 * (y[None, :] - mu) ** 2 / var, axis=1)
+        w = np.exp(log_post[m_idx] - log_post[m_idx].max())
+        thetas[m_idx] = float(np.sum(w * grid) / w.sum())
+        se[m_idx] = 1.0 / np.sqrt(max(np.sum(_info(thetas[m_idx], np.where(used_mask[m_idx])[0])), 1e-12))
+
+    def _next_item(m_idx: int) -> int | None:
+        avail = np.where(pool & ~used_mask[m_idx])[0]
+        if len(avail) == 0:
+            avail = np.where(~used_mask[m_idx])[0]
+        if len(avail) == 0:
+            return None
+        return int(avail[np.argmax(_info(thetas[m_idx], avail))])
+
+    # warm-up: same maximum-information items at the prior mean for every model
+    avail = np.where(pool)[0]
+    warmup = avail[np.argsort(-_info(thetas[0], avail))[: min(max(2, n_init), len(avail))]]
     for m_idx in range(n_models):
-        for idx in top_warmup:
-            sc = scores_mat[idx, m_idx]
-            model_scores[m_idx].append(sc)
-            used_mask[m_idx, idx] = True
-            counts[m_idx] += 1
-            sums[m_idx] += sc
-            sum_sqs[m_idx] += sc * sc
-            cost += costs_arr[idx]
+        for j in warmup:
+            _administer(m_idx, j)
+    # paid scores are mapped to [eps, 1 - eps] with the range seen in warm-up
+    paid_lo, paid_hi = float(scores_mat[warmup].min()), float(scores_mat[warmup].max())
+    for m_idx in range(n_models):
+        _update(m_idx, warmup)
 
-        thetas[m_idx] = sums[m_idx] / counts[m_idx]
-        if counts[m_idx] > 1:
-            var = max(1e-8, (sum_sqs[m_idx] - (sums[m_idx] ** 2) / counts[m_idx]) / (counts[m_idx] - 1))
-            se[m_idx] = np.sqrt(var / counts[m_idx])
-        else:
-            se[m_idx] = 0.5
-
-    # Incremental simulation across sorted budgets
     results_map = {}
-    sorted_budgets = sorted(set(budgets))
-
-    for budget in sorted_budgets:
+    for budget in sorted(set(budgets)):
         while cost < budget:
             order = np.argsort(-thetas)
-
-            # Vectorized adjacent pair uncertainty check using C-level standard normal CDF
             diffs = thetas[order[:-1]] - thetas[order[1:]]
             denoms = np.sqrt(se[order[:-1]] ** 2 + se[order[1:]] ** 2)
             probs = ndtr(diffs / np.maximum(1e-8, denoms))
             uncertain = (probs > 1.0 - confidence) & (probs < confidence)
-
             if not np.any(uncertain):
                 break
 
-            # Models involved in uncertain pairs that still have available items
             unc_pairs = np.where(uncertain)[0]
-            cand_left = order[unc_pairs]
-            cand_right = order[unc_pairs + 1]
-            candidates = np.unique(np.concatenate([cand_left, cand_right]))
-            candidates = [m for m in candidates if counts[m] < n_items]
-
-            if not candidates:
+            candidates = np.unique(np.concatenate([order[unc_pairs], order[unc_pairs + 1]]))
+            candidates = candidates[counts[candidates] < n_items]
+            if len(candidates) == 0:
                 break
 
-            cand_arr = np.array(candidates, dtype=int)
-            marginal_var = (se[cand_arr] ** 2) / (counts[cand_arr] + 1.0)
-            best_cands = cand_arr[np.argsort(-marginal_var)]
+            marginal_var = (se[candidates] ** 2) / (counts[candidates] + 1.0)
+            best_cands = candidates[np.argsort(-marginal_var)]
             batch_limit = min(max(10, min(100, n_models // 2)), int(budget - cost) + 1)
             added = 0
-
-            for target_m in best_cands[:batch_limit]:
+            for m_idx in best_cands[:batch_limit]:
                 if cost >= budget:
                     break
-                av_items = np.where(~used_mask[target_m])[0]
-                if len(av_items) == 0:
+                j = _next_item(m_idx)
+                if j is None:
                     continue
-
-                # Fisher information selection
-                a_av = a[av_items]
-                b_av = b[av_items]
-                logits = a_av * (thetas[target_m] - b_av)
-                p = 1.0 / (1.0 + np.exp(-np.clip(logits, -20.0, 20.0)))
-                fisher = (a_av**2) * p * (1.0 - p)
-                best_item = av_items[np.argmax(fisher)]
-
-                # Administer item
-                sc = scores_mat[best_item, target_m]
-                model_scores[target_m].append(sc)
-                used_mask[target_m, best_item] = True
-                counts[target_m] += 1
-                sums[target_m] += sc
-                sum_sqs[target_m] += sc * sc
-                cost += costs_arr[best_item]
+                _administer(m_idx, j)
+                _update(m_idx, np.array([j]))
                 added += 1
-
-                thetas[target_m] = sums[target_m] / counts[target_m]
-                if counts[target_m] > 1:
-                    var = max(1e-8, (sum_sqs[target_m] - (sums[target_m] ** 2) / counts[target_m]) / (counts[target_m] - 1))
-                    se[target_m] = np.sqrt(var / counts[target_m])
-                else:
-                    se[target_m] = 0.5
-
             if added == 0:
                 break
 
-        # Snapshot for this budget level
-        results_map[budget] = {models[i]: list(model_scores[i]) for i in range(n_models)}
+        snapshot = {}
+        for m_idx, m in enumerate(models):
+            pred = paid_lo + (paid_hi - paid_lo) * expit(thetas[m_idx] - b)
+            pred[used_mask[m_idx]] = scores_mat[used_mask[m_idx], m_idx]
+            snapshot[m] = pred.tolist()
+        results_map[budget] = snapshot
 
     return [results_map[b] for b in budgets]

@@ -9,13 +9,14 @@ from efficient_eval_bench.methods import (
     Data,
     ModelScoresAtBudget,
     ModelScoresSubset,
+    subset_scores,
 )
 
 
 def _fast_upper_confidence_bound(
     data: Data,
     budgets: Budgets,
-    c: float = 100 * math.sqrt(2),
+    c: float = math.sqrt(2),
     coldstart: int = 5,
     seed: int = 0,
     **kwargs,
@@ -75,7 +76,8 @@ def _fast_upper_confidence_bound(
             if added == 0:
                 break
 
-        results_map[b] = {models[i]: list(model_scores[i]) for i in range(n_models)}
+        # each model's items are a prefix of the data order
+        results_map[b] = {models[i]: subset_scores(data, models[i], range(counts[i])) for i in range(n_models)}
 
     return [results_map[b] for b in budgets]
 
@@ -146,7 +148,8 @@ def _fast_weighted_sampling(
             if added == 0:
                 break
 
-        results_map[b] = {models[i]: list(model_scores[i]) for i in range(n_models)}
+        # each model's items are a prefix of the data order
+        results_map[b] = {models[i]: subset_scores(data, models[i], range(counts[i])) for i in range(n_models)}
 
     return [results_map[b] for b in budgets]
 
@@ -161,8 +164,13 @@ def evaluation_bandit_to_ours_budgets(data: Data, budgets: Budgets, method: str,
     elif method == "weighted_sampling":
         return _fast_weighted_sampling(data=data, budgets=budgets, seed=seed, **kwargs)
     elif method == "uniform":
-        return evaluation_bandit.algorithms.uniform(data=data, budgets=budgets)
+        return _prefix_to_subset(data, evaluation_bandit.algorithms.uniform(data=data, budgets=budgets))
     elif method == "uniform_nonsquare":
-        return evaluation_bandit.algorithms.uniform_nonsquare(data=data, budgets=budgets)
+        return _prefix_to_subset(data, evaluation_bandit.algorithms.uniform_nonsquare(data=data, budgets=budgets))
     else:
         raise ValueError(f"Unknown method_name: {method}")
+
+
+def _prefix_to_subset(data: Data, outputs: ModelScoresAtBudget) -> ModelScoresAtBudget:
+    """evaluation_bandit.uniform* take items in data order, so a model's k scores are items 0..k-1."""
+    return [{m: subset_scores(data, m, range(len(v))) for m, v in out.items()} for out in outputs]

@@ -1,6 +1,6 @@
 import numpy as np
 
-from efficient_eval_bench.methods import Budgets, Data, ModelScoresAtBudget
+from efficient_eval_bench.methods import Budgets, Data, ModelScoresAtBudget, subset_scores
 
 
 def _binarize(S: np.ndarray) -> np.ndarray:
@@ -8,49 +8,60 @@ def _binarize(S: np.ndarray) -> np.ndarray:
     return (S >= np.mean(S)).astype(float)
 
 
-def _kmeans_anchors(X: np.ndarray, k: int, seed: int = 0) -> list[int]:
-    """k-Means clustering; return index of item nearest each centroid."""
+def _kmeans(X: np.ndarray, k: int, seed: int = 0):
     import warnings
 
     from sklearn.cluster import KMeans
     from sklearn.exceptions import ConvergenceWarning
-    from sklearn.metrics import pairwise_distances
 
     with warnings.catch_warnings():
         warnings.filterwarnings("ignore", category=ConvergenceWarning)
         kmeans = KMeans(n_clusters=k, random_state=seed, n_init="auto")
         kmeans.fit(X)
-    return pairwise_distances(kmeans.cluster_centers_, X).argmin(axis=1).tolist()
+    # anchor = item of the cluster nearest to its centroid, so that the cluster's weight goes to one of its own items
+    labels = kmeans.labels_
+    anchors = []
+    for c in range(k):
+        members = np.flatnonzero(labels == c)
+        if len(members) == 0:
+            anchors.append(int(np.argmin(((X - kmeans.cluster_centers_[c]) ** 2).sum(axis=1))))
+            continue
+        anchors.append(int(members[np.argmin(((X[members] - kmeans.cluster_centers_[c]) ** 2).sum(axis=1))]))
+    return anchors, labels
 
 
-def _fit_irt(Y: np.ndarray, D: int = 10) -> np.ndarray:
-    """Fit multidim 2PL IRT on Y (n_models, n_items) via MLE. Returns (n_items, 2*D) embeddings."""
+def _kmeans_anchors(X: np.ndarray, k: int, seed: int = 0) -> list[int]:
+    """k-Means clustering; return index of item nearest each centroid."""
+    return _kmeans(X, k, seed=seed)[0]
+
+
+def _fit_irt(Y: np.ndarray, D: int = 10, seed: int = 0) -> np.ndarray:
+    """MAP fit of a D-dim 2PL IRT with N(0, 1) priors on Y (n_models, n_items). Returns (n_items, D+1) embeddings [A, b]."""
     from scipy.optimize import minimize
 
     n_models, n_items = Y.shape
-    eps = 1e-8
+    rng = np.random.default_rng(seed)
+    mean_p = np.clip(Y.mean(axis=0), 1e-3, 1 - 1e-3)
+    # random start, otherwise theta = 0 is a saddle point and the extra dimensions never move
+    A0 = 0.1 * rng.standard_normal((n_items, D))
+    A0[:, 0] += 1.0
+    b0 = -np.log(mean_p / (1 - mean_p))
+    x0 = np.concatenate([A0.ravel(), b0, 0.1 * rng.standard_normal(n_models * D)])
 
-    mean_p = np.clip(Y.mean(axis=0), eps, 1 - eps)
-    # warm-start: first dim = scalar 2PL, remaining dims = 0
-    A0 = np.zeros((n_items, D))
-    A0[:, 0] = 1.0
-    B0 = np.zeros((n_items, D))
-    B0[:, 0] = -np.log(mean_p / (1 - mean_p))
-    x0 = np.concatenate([A0.ravel(), B0.ravel(), np.zeros(n_models * D)])
-
-    def nll(x):
+    def nll_grad(x):
         A = x[: n_items * D].reshape(n_items, D)
-        B = x[n_items * D : 2 * n_items * D].reshape(n_items, D)
-        theta = x[2 * n_items * D :].reshape(n_models, D)
-        # logits[m, i] = sum_d A[i,d]*theta[m,d] - B[i,d]
-        logits = (A[None, :, :] * theta[:, None, :] - B[None, :, :]).sum(axis=2)
-        p = 1 / (1 + np.exp(-np.clip(logits, -30, 30)))
-        return -(Y * np.log(p + eps) + (1 - Y) * np.log(1 - p + eps)).sum()
+        b = x[n_items * D : n_items * D + n_items]
+        theta = x[n_items * D + n_items :].reshape(n_models, D)
+        logits = theta @ A.T - b[None, :]
+        nll = (np.logaddexp(0, logits) - Y * logits).sum() + 0.5 * (x**2).sum()
+        R = 1 / (1 + np.exp(-logits)) - Y  # (n_models, n_items)
+        grad = np.concatenate([(R.T @ theta).ravel(), -R.sum(axis=0), (R @ A).ravel()]) + x
+        return nll, grad
 
-    res = minimize(nll, x0, method="L-BFGS-B", options={"maxiter": 500})
+    res = minimize(nll_grad, x0, jac=True, method="L-BFGS-B", options={"maxiter": 500})
     A = res.x[: n_items * D].reshape(n_items, D)
-    B = res.x[n_items * D : 2 * n_items * D].reshape(n_items, D)
-    return np.hstack([A, B])  # (n_items, 2*D)
+    b = res.x[n_items * D : n_items * D + n_items]
+    return np.hstack([A, b[:, None]])
 
 
 def tiny_benchmarks_budgets(data: Data, budgets: Budgets, method: str, seed: int = 0, **kwargs) -> ModelScoresAtBudget:
@@ -68,7 +79,7 @@ def tiny_benchmarks_budgets(data: Data, budgets: Budgets, method: str, seed: int
     if method == "clustering":
         X = Y  # (n_items, n_models)
     elif method == "irt":
-        X = _fit_irt(Y.T)  # (n_items, 2)
+        X = _fit_irt(Y.T, seed=seed)  # (n_items, D+1)
     else:
         raise ValueError(f"Unknown method: {method!r}")
 
@@ -78,6 +89,10 @@ def tiny_benchmarks_budgets(data: Data, budgets: Budgets, method: str, seed: int
         if k >= n_items:
             results.append({m: [item["scores"][m] for item in data] for m in models})
             continue
-        anchors = _kmeans_anchors(X, k, seed=seed)
-        results.append({m: [data[i]["scores"][m] for i in anchors] for m in models})
+        anchors, labels = _kmeans(X, k, seed=seed)
+        # each anchor stands for its cluster's share of items
+        weights = np.bincount(labels, minlength=k) / n_items
+        results.append(
+            {m: subset_scores(data, m, anchors, estimate=sum(w * data[i]["scores"][m] for i, w in zip(anchors, weights))) for m in models}
+        )
     return results

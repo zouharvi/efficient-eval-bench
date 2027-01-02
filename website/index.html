@@ -6,53 +6,97 @@
   <meta name="description" content="Explore efficient model evaluation across synthetic scenarios and four evaluation objectives.">
   <meta name="theme-color" content="#ffffff">
   <title>Efficient Eval Bench</title>
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=3">
-  <script src="scenarios.js?v=3" defer></script>
-  <script src="results-parser.js?v=3" defer></script>
-  <script src="results-view.js?v=3" defer></script>
-  <script src="app.js?v=3" defer></script>
+  <link rel="stylesheet" href="style.css?v=8">
+  <link rel="stylesheet" href="visualizations.css?v=8">
+  <script src="scenarios.js?v=8" defer></script>
+  <script src="methods.js?v=8" defer></script>
+  <script src="results-parser.js?v=8" defer></script>
+  <script src="results-view.js?v=8" defer></script>
+  <script src="app.js?v=8" defer></script>
+  <script src="visualizations.js?v=8" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#results">Skip to results</a>
   <div class="page">
     <header class="masthead">
       <h1 id="page-title">Efficient Eval Bench</h1>
-      <nav aria-label="Main navigation">
-        <a href="index.html" aria-current="page">Results</a>
-        <a href="visualizations.html">Visualizations</a>
-        <a href="https://github.com/zouharvi/efficient-eval-bench">GitHub</a>
+      <nav aria-label="External links">
+        <a href="https://arxiv.org/abs/0000.00000" target="_blank" rel="noopener">arXiv</a>
+        <a href="https://huggingface.co/datasets/zouhar/efficient-eval-bench" target="_blank" rel="noopener">Hugging Face</a>
+        <a href="https://github.com/zouharvi/efficient-eval-bench" target="_blank" rel="noopener">GitHub</a>
       </nav>
     </header>
     <main>
-      <section id="results" class="results" aria-labelledby="page-title">
-        <p id="load-error" role="alert" hidden></p>
-        <div class="controls">
-          <div class="select-wrap">
-            <select id="scenario" aria-label="Scenario">
-              <option value="base">Loading…</option>
-            </select>
-          </div>
-          <a class="download-link" href="../computed/01-results_all.toml" download="efficient-eval-bench-results.toml">Download</a>
+      <section id="abstract" class="page-section abstract" aria-labelledby="abstract-heading">
+        <h2 id="abstract-heading">Abstract</h2>
+        <p>Efficient evaluation methods promise accurate model score predictions and rankings at a fraction of the full cost, yet practitioners still largely rely on exhaustive evaluation or random sampling from large benchmarks. To test whether this skepticism is warranted, we unify published efficient evaluation approaches under a scenario-based framework and benchmark them across four objectives: item-level score estimation, model-level score estimation, global model ranking, and top-weighted model ranking. We find that most methods outperform random sampling by only a slim margin. Worse, they break predictably under realistic evaluation scenarios, such as evaluating only a few models, presence of heteroscedastic noise, noisy automated metrics, or annotator drift. By connecting these failure modes to the assumptions of each method, we provide guidelines for when to use efficient evaluation in practice and which method to choose. We release this reproducible environment as EfficientEvalBench along with a public leaderboard of methods.</p>
+      </section>
+
+      <section id="results" class="page-section results" aria-labelledby="results-heading">
+        <h2 id="results-heading">Results</h2>
+        <p class="section-intro">The table below compares 50 efficient evaluation methods across 26 scenarios, reporting scores averaged over 10%–50% evaluation budgets on four objectives. Cell shading compares each method with Random (uniform), where green is better and red is worse.</p>
+        <p id="load-error" class="error-banner" role="alert" hidden></p>
+        <div class="scenario-picker">
+          <div id="scenario-tiles" class="scenario-tiles" role="group" aria-label="Scenario"></div>
+          <p id="scenario-description" class="scenario-description"></p>
         </div>
         <div class="table-scroll" tabindex="0" role="region" aria-label="Benchmark results. Scroll horizontally on small screens.">
           <table>
             <caption id="table-caption">Scores averaged across evaluation budgets and runs. Select a column heading to sort.</caption>
+            <colgroup>
+              <col class="col-method">
+              <col class="col-metric">
+              <col class="col-metric">
+              <col class="col-metric">
+              <col class="col-metric">
+            </colgroup>
             <thead>
               <tr>
-                <th scope="col" class="method-column" aria-sort="none"><button type="button" data-sort="method">Method<span class="sort-mark" aria-hidden="true"></span></button></th>
-                <th scope="col" aria-sort="none"><button type="button" data-sort="mae_item">Item-level Score Estimation<span class="sort-mark" aria-hidden="true"></span><span class="metric-label">MAE ↓</span></button></th>
-                <th scope="col" aria-sort="none"><button type="button" data-sort="mae_model">Benchmark-level Score Estimation<span class="sort-mark" aria-hidden="true"></span><span class="metric-label">MAE ↓</span></button></th>
-                <th scope="col" aria-sort="descending"><button type="button" data-sort="corr_tau">Global Model Ranking<span class="sort-mark" aria-hidden="true"></span><span class="metric-label">Kendall’s τ ↑</span></button></th>
-                <th scope="col" aria-sort="none"><button type="button" data-sort="corr_wtau">Top-Weighted Model Ranking<span class="sort-mark" aria-hidden="true"></span><span class="metric-label">Weighted τ ↑</span></button></th>
+                <th scope="col" class="method-column" aria-sort="ascending"><button type="button" data-sort="method">Method<span class="sort-mark" aria-hidden="true"></span></button></th>
+                <th scope="col" aria-sort="none"><button type="button" data-sort="mae_item">Item Score<span class="sort-mark" aria-hidden="true"></span><span class="metric-label">MAE ↓</span></button></th>
+                <th scope="col" aria-sort="none"><button type="button" data-sort="mae_model">Model Score<span class="sort-mark" aria-hidden="true"></span><span class="metric-label">MAE ↓</span></button></th>
+                <th scope="col" aria-sort="none"><button type="button" data-sort="corr_tau">Global Ranking<span class="sort-mark" aria-hidden="true"></span><span class="metric-label">Kendall’s τ ↑</span></button></th>
+                <th scope="col" aria-sort="none"><button type="button" data-sort="corr_wtau">Top Ranking<span class="sort-mark" aria-hidden="true"></span><span class="metric-label">Weighted τ ↑</span></button></th>
               </tr>
             </thead>
             <tbody id="result-rows"></tbody>
           </table>
         </div>
         <p id="result-status" class="sr-only" role="status" aria-live="polite">Loading results…</p>
-        <noscript><p>Enable JavaScript to explore results, or download the TOML using the download link.</p></noscript>
       </section>
+
+      <section id="visualizations" class="page-section visualizations" aria-labelledby="visualizations-heading">
+        <h2 id="visualizations-heading">Distributions by Evaluation Budget</h2>
+        <p class="section-intro">Score distributions of all methods relative to Random (uniform), marked with vertical black line, across all 26 scenarios at each evaluation budget from 10% to 50%.</p>
+        <p id="viz-load-error" class="error-banner" role="alert" hidden></p>
+        <div class="toolbar">
+          <div class="controls">
+            <label class="budget">Samples <input id="budget" type="range" min="0" step="1" disabled> <output id="budget-value" for="budget"></output></label>
+            <div class="legend">
+              <span><i class="worse"></i>Worse</span>
+              <span><i class="random"></i>Random</span>
+              <span><i class="better"></i>Better</span>
+            </div>
+          </div>
+          <div id="objectives" class="row" aria-hidden="true"></div>
+        </div>
+        <div id="charts"></div>
+        <div id="tooltip" hidden></div>
+      </section>
+
+      <section id="citation" class="page-section citation" aria-labelledby="citation-heading">
+        <h2 id="citation-heading">Citation</h2>
+        If you use this work, please cite as:
+        <br>
+        <br>
+        <pre class="bibtex"><code>@misc{zouhar2026efficientevalbench,
+  title={When and How does Efficient Benchmarking Fail?},
+  author={Vilém Zouhar and Ruchira Dhar and Antonio Purificato and Nishant Balepur and Fabrizio Silvestri and Mrinmaya Sachan},
+  year={2026},
+}</code></pre>
+      </section>
+
+      <noscript><p>Enable JavaScript to explore results and visualizations.</p></noscript>
     </main>
   </div>
 </body>

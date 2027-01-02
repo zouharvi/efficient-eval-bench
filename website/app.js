@@ -2,71 +2,122 @@
   "use strict";
   const { metrics, lowerIsBetter, averageScenarios, scoreColor } = BenchmarkView;
   const resultsSection = document.getElementById("results");
-  const controls = document.querySelectorAll(".controls select, [data-sort]");
+  const sortButtons = document.querySelectorAll("[data-sort]");
   resultsSection.setAttribute("aria-busy", "true");
-  controls.forEach(control => { control.disabled = true; });
+  sortButtons.forEach(button => { button.disabled = true; });
   let data;
   try {
-    const response = await fetch("../computed/01-results_all.toml", { cache: "no-store" });
+    const response = await fetch("computed/01-results_all.toml", { cache: "no-store" });
     if (!response.ok) throw new Error(`Results request failed (HTTP ${response.status}).`);
     const results = parseResultsToml(await response.text());
     const available = new Set(Object.values(results).flatMap(entries => Object.keys(entries)));
     const scenarios = window.BENCHMARK_SCENARIOS.filter(item => available.has(item.key));
     const known = new Set(scenarios.map(item => item.key));
     for (const key of [...available].sort()) {
-      if (!known.has(key)) scenarios.push({ key, label: key, group: "Other scenarios", description: "See the repository for this scenario’s definition." });
+      if (!known.has(key)) scenarios.push({ key, label: key, shortLabel: key, group: "Other scenarios", description: "See the repository for this scenario’s definition." });
     }
     const averages = Object.fromEntries(Object.entries(results).map(([method, entries]) => [method, averageScenarios(entries, [...available])]));
     scenarios.unshift({
-      key: "all", label: "All scenarios", group: "Overview",
-      description: "Equal-weight mean across scenarios; missing values excluded.",
+      key: "all",
+      label: "All scenarios",
+      shortLabel: "All scenarios",
+      group: "Overview",
+      description: "Average across all 26 scenarios.",
     });
     data = { results, scenarios, averages, scenarioCount: available.size };
   } catch (error) {
     document.getElementById("result-status").textContent = "Results could not be loaded.";
     const message = document.getElementById("load-error");
     message.textContent = window.location.protocol === "file:"
-      ? "To load the results, run python3 website/run.py from the repository root, then open http://localhost:8000/website/."
-      : `${error.message} Make sure computed/01-results_all.toml is served alongside website/, then reload this page.`;
+      ? "Serve the website directory over HTTP (for example: php -S localhost:8000 -t website), then open http://localhost:8000/."
+      : `${error.message} Make sure computed/01-results_all.toml is present inside website/computed/, then reload this page.`;
     message.hidden = false;
     return;
   } finally {
     resultsSection.setAttribute("aria-busy", "false");
   }
 
-  const baseline = "Random (uniform)";
   const metricNames = {
-    method: "method name", corr_tau: "Global Model Ranking", corr_wtau: "Top-Weighted Model Ranking",
-    mae_model: "Benchmark-level Score Estimation", mae_item: "Item-level Score Estimation",
+    method: "average rank",
+    mae_item: "Item Score",
+    mae_model: "Model Score",
+    corr_tau: "Global Ranking",
+    corr_wtau: "Top Ranking",
   };
-  const scenario = document.getElementById("scenario");
+  const tilesContainer = document.getElementById("scenario-tiles");
+  const scenarioDescription = document.getElementById("scenario-description");
   const status = document.getElementById("result-status");
-  const groups = new Map();
-  scenario.replaceChildren();
-  for (const item of data.scenarios) {
-    if (!groups.has(item.group)) {
-      const group = document.createElement("optgroup");
-      group.label = item.group;
-      groups.set(item.group, group);
-      scenario.append(group);
-    }
-    groups.get(item.group).append(new Option(item.label, item.key));
-  }
-  controls.forEach(control => { control.disabled = false; });
-  let sortKey = "corr_tau";
-  let ascending = false;
+
   const requestedScenario = new URLSearchParams(window.location.search).get("scenario");
-  scenario.value = data.scenarios.some(item => item.key === requestedScenario) ? requestedScenario : "base";
+  let currentScenario = data.scenarios.some(item => item.key === requestedScenario) ? requestedScenario : "base";
+  let sortKey = "method";
+  let ascending = true;
+
+  const tileButtons = [];
+  const scenarioRows = new Map();
+  for (const item of data.scenarios) {
+    const group = item.group || "Other scenarios";
+    if (!scenarioRows.has(group)) {
+      const row = document.createElement("div");
+      row.className = "scenario-row";
+      scenarioRows.set(group, row);
+    }
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "scenario-tile";
+    button.dataset.scenario = item.key;
+    button.textContent = item.shortLabel || item.label;
+    button.title = item.description ? `${item.label} — ${item.description}` : item.label;
+    button.addEventListener("click", () => {
+      if (currentScenario === item.key) return;
+      currentScenario = item.key;
+      render();
+      const url = new URL(window.location.href);
+      if (currentScenario === "base") url.searchParams.delete("scenario");
+      else url.searchParams.set("scenario", currentScenario);
+      try { window.history.replaceState(null, "", url); } catch { /* File previews may restrict history. */ }
+    });
+    scenarioRows.get(group).append(button);
+    tileButtons.push(button);
+  }
+  tilesContainer.replaceChildren(...scenarioRows.values());
+  sortButtons.forEach(button => { button.disabled = false; });
 
   function numericValue(method, key) {
-    return scenario.value === "all"
+    return currentScenario === "all"
       ? data.averages[method]?.[key]?.value ?? null
-      : data.results[method]?.[scenario.value]?.[key] ?? null;
+      : data.results[method]?.[currentScenario]?.[key] ?? null;
+  }
+
+  function averageRanks(allMethods) {
+    const rankSums = Object.fromEntries(allMethods.map(method => [method, 0]));
+    for (const key of metrics) {
+      const lower = lowerIsBetter(key);
+      const finite = [];
+      for (const method of allMethods) {
+        const value = numericValue(method, key);
+        if (Number.isFinite(value)) finite.push({ method, value });
+        else rankSums[method] += allMethods.length + 1;
+      }
+      finite.sort((a, b) => lower ? a.value - b.value : b.value - a.value);
+      for (let i = 0; i < finite.length; ) {
+        let j = i + 1;
+        while (j < finite.length && finite[j].value === finite[i].value) j++;
+        const tieRank = (i + 1 + j) / 2;
+        for (let k = i; k < j; k++) rankSums[finite[k].method] += tieRank;
+        i = j;
+      }
+    }
+    return Object.fromEntries(allMethods.map(method => [method, rankSums[method] / metrics.length]));
   }
 
   function sortedMethods() {
-    return Object.keys(data.results).sort((a, b) => {
-      if (sortKey === "method") return (ascending ? 1 : -1) * a.localeCompare(b);
+    const allMethods = Object.keys(data.results);
+    if (sortKey === "method") {
+      const ranks = averageRanks(allMethods);
+      return allMethods.sort((a, b) => (ranks[a] - ranks[b]) || a.localeCompare(b));
+    }
+    return allMethods.sort((a, b) => {
       const av = numericValue(a, sortKey);
       const bv = numericValue(b, sortKey);
       if (!Number.isFinite(av)) return Number.isFinite(bv) ? 1 : a.localeCompare(b);
@@ -83,10 +134,19 @@
 
   function makeRow(method) {
     const row = document.createElement("tr");
-    if (method === baseline) row.className = "baseline-row";
     const name = document.createElement("th");
     name.scope = "row";
-    name.textContent = method;
+    const href = window.BENCHMARK_METHOD_LINKS?.[method];
+    if (href) {
+      const link = document.createElement("a");
+      link.href = href;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = method;
+      name.append(link);
+    } else {
+      name.textContent = method;
+    }
     row.append(name);
     for (const key of metrics) {
       const cell = document.createElement("td");
@@ -94,7 +154,7 @@
       cell.style.backgroundColor = scoreColor(key, value);
       cell.textContent = format(value);
       cell.title = `${metricNames[key]}: ${Number.isFinite(value) ? value : "not available"}`;
-      if (scenario.value === "all") {
+      if (currentScenario === "all") {
         cell.title += `; ${data.averages[method][key].count} of ${data.scenarioCount} scenarios`;
       }
       row.append(cell);
@@ -103,31 +163,28 @@
   }
 
   function render() {
-    const current = data.scenarios.find(item => item.key === scenario.value);
+    const current = data.scenarios.find(item => item.key === currentScenario);
+    for (const button of tileButtons) {
+      button.setAttribute("aria-pressed", String(button.dataset.scenario === currentScenario));
+    }
+    scenarioDescription.textContent = current.description ? `${current.label}: ${current.description}` : current.label;
     document.getElementById("table-caption").textContent = `${current.label}. Absolute scores. Sorted by ${metricNames[sortKey]}, ${ascending ? "ascending" : "descending"}.`;
     const all = sortedMethods();
     document.getElementById("result-rows").replaceChildren(...all.map(makeRow));
     status.textContent = `${current.label}. ${all.length} methods, sorted by ${metricNames[sortKey]}, ${ascending ? "ascending" : "descending"}.`;
-    for (const button of document.querySelectorAll("[data-sort]")) {
+    for (const button of sortButtons) {
       const key = button.dataset.sort;
       const direction = key === sortKey ? (ascending ? "ascending" : "descending") : "none";
       button.parentElement.setAttribute("aria-sort", direction);
-      button.setAttribute("aria-label", `Sort by ${metricNames[key]}`);
+      button.setAttribute("aria-label", `Sort by ${metricNames[key]} (best to worst)`);
     }
   }
 
-  scenario.addEventListener("change", () => {
-    render();
-    const url = new URL(window.location.href);
-    if (scenario.value === "base") url.searchParams.delete("scenario");
-    else url.searchParams.set("scenario", scenario.value);
-    try { window.history.replaceState(null, "", url); } catch { /* File previews may restrict history. */ }
-  });
-  document.querySelectorAll("[data-sort]").forEach(button => {
+  sortButtons.forEach(button => {
     button.addEventListener("click", () => {
       const key = button.dataset.sort;
-      ascending = key === sortKey ? !ascending : key === "method" || lowerIsBetter(key);
       sortKey = key;
+      ascending = key === "method" || lowerIsBetter(key);
       render();
     });
   });

@@ -1,4 +1,4 @@
-// Pure calculations shared by the results table, visualizations, and tests.
+// Pure calculations shared by the results table and visualizations.
 (() => {
   "use strict";
   const metrics = ["mae_item", "mae_model", "corr_tau", "corr_wtau"];
@@ -14,41 +14,56 @@
     }));
   }
 
-  // Color anchors sampled from Tables 1–4 of paperdraft/draft_2411.pdf.
-  // Fixed absolute scales keep the meaning of a color stable across scenarios.
-  const scales = {
-    corr_tau: [
-      [0.8, [255, 207, 199]], [0.82, [252, 210, 192]],
-      [0.84, [241, 212, 187]], [0.86, [231, 213, 181]],
-      [0.88, [222, 215, 177]], [0.9, [214, 216, 172]],
-      [0.92, [206, 217, 168]], [0.94, [199, 218, 165]],
-      [0.96, [192, 219, 161]], [0.99, [183, 220, 156]],
-      [1, [180, 220, 155]],
-    ],
-    mae_item: [
-      [0, [169, 221, 150]], [0.01, [170, 221, 151]],
-      [0.1, [183, 220, 156]], [0.2, [198, 218, 164]],
-      [0.3, [216, 216, 173]], [0.4, [237, 212, 185]],
-      [0.5, [255, 207, 199]],
-    ],
-    mae_model: [
-      [0, [183, 220, 156]], [0.01, [195, 218, 162]],
-      [0.02, [209, 217, 169]], [0.03, [224, 215, 177]],
-      [0.04, [242, 212, 187]], [0.05, [255, 207, 199]],
-    ],
+  // Diverging Oklab cell coloring matching typst/macros.typ (div_color + cell_colored_*).
+  const toLinear = c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  const fromLinear = c => c <= 0.0031308 ? 12.92 * c : 1.055 * (c ** (1 / 2.4)) - 0.055;
+
+  function hexToOklab(hex) {
+    const n = parseInt(hex.slice(1), 16);
+    const r = toLinear(((n >> 16) & 255) / 255);
+    const g = toLinear(((n >> 8) & 255) / 255);
+    const b = toLinear((n & 255) / 255);
+    const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+    const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+    const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+    return [
+      0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
+      1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
+      0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s,
+    ];
+  }
+
+  function oklabToRgb([L, a, b]) {
+    const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+    const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+    const s = (L - 0.0894841775 * a - 1.2914855480 * b) ** 3;
+    const toByte = c => Math.round(Math.min(1, Math.max(0, fromLinear(c))) * 255);
+    const r = toByte(+4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s);
+    const g = toByte(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s);
+    const bl = toByte(-0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s);
+    return `rgb(${r}, ${g}, ${bl})`;
+  }
+
+  const NEUTRAL = hexToOklab("#eceff3");
+  const GOOD = hexToOklab("#68e397");
+  const BAD = hexToOklab("#ff8f8f");
+  const anchors = {
+    corr_tau: [0.62, 0.78, 0.92],
+    corr_wtau: [0.65, 0.82, 0.94],
+    mae_item: [0.38, 0.30, 0.14],
+    mae_model: [0.10, 0.03, 0.01],
   };
-  scales.corr_wtau = scales.corr_tau;
 
   function scoreColor(key, value) {
-    if (!Number.isFinite(value) || !scales[key]) return "";
-    const stops = scales[key];
-    const clamped = Math.max(stops[0][0], Math.min(stops[stops.length - 1][0], value));
-    const upper = stops.findIndex(([limit]) => limit >= clamped);
-    if (upper === 0) return `rgb(${stops[0][1].join(", ")})`;
-    const [low, from] = stops[upper - 1];
-    const [high, to] = stops[upper];
-    const t = (clamped - low) / (high - low);
-    return `rgb(${from.map((channel, i) => Math.round(channel + (to[i] - channel) * t)).join(", ")})`;
+    if (!Number.isFinite(value) || !anchors[key]) return "";
+    const [worst, mid, best] = anchors[key];
+    const v = Math.sign(value) * Math.round((Math.abs(value) + Number.EPSILON) * 100) / 100;
+    const isGood = best > worst ? v >= mid : v <= mid;
+    const endpoint = isGood ? GOOD : BAD;
+    const span = (isGood ? best : worst) - mid;
+    const t = Math.min(1, Math.max(0, (v - mid) / span));
+    const p = Math.pow(t, 0.75);
+    return oklabToRgb(NEUTRAL.map((c, i) => (1 - p) * c + p * endpoint[i]));
   }
 
   const baselineName = "Random (uniform)";
